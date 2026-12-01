@@ -425,3 +425,6 @@ SLAM <https://www.youtube.com/watch?v=xqjVTE7QvOg>`_ (Kai Nakamura)
 walks through a full project. Fair warning: it moves fast into real
 implementation detail, so it's worth having the concepts above settled
 first.
+
+For the software plumbing a robot like this typically runs on, see
+:doc:`ros1_vs_ros2_interactive`.

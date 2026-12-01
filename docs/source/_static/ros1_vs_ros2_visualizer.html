@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ROS 1 vs ROS 2 Architecture — Interactive Migration Visualizer</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            slate: {
+              950: '#070b14',
+              900: '#0d1322',
+              850: '#131c31',
+              800: '#1b2640',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #070b14;
+      color: #f8fafc;
+      overflow-x: hidden;
+    }
+
+    /* Subtle grid background for engineering aesthetic */
+    .bg-tech-grid {
+      background-size: 32px 32px;
+      background-image: 
+        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0d1322;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+
+    /* Glowing pulse for active tabs */
+    .tab-active {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.16));
+      border-color: rgba(56, 189, 248, 0.6);
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+  </style>
+</head>
+<body class="bg-tech-grid flex flex-col justify-between antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Top Navigation & Header -->
+  <header class="border-b border-slate-800/80 bg-slate-950/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-sky-500/20">
+          <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">ROS 1 &rarr; ROS 2 Architecture Visualizer</h1>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              Interactive Migration Guide
+            </span>
+          </div>
+          <p class="text-xs text-slate-400">Compare centralized <code class="text-sky-400 font-mono">roscore</code> vs decentralized <code class="text-emerald-400 font-mono">DDS</code> across Topics, Services &amp; Parameters</p>
+        </div>
+      </div>
+
+      <!-- Interactive Mode Tabs -->
+      <nav class="flex flex-wrap items-center gap-1.5" aria-label="Architecture Modes">
+        <button data-mode="overview" class="mode-tab tab-active px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium text-white transition-all flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-sky-400"></span>
+          <span>1. Discovery &amp; Core</span>
+        </button>
+        <button data-mode="topics" class="mode-tab px-3 py-2 rounded-xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800/80 text-xs font-medium text-slate-300 transition-all flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+          <span>2. Topics (Pub/Sub)</span>
+        </button>
+        <button data-mode="services" class="mode-tab px-3 py-2 rounded-xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800/80 text-xs font-medium text-slate-300 transition-all flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-purple-400"></span>
+          <span>3. Services (Req/Res)</span>
+        </button>
+        <button data-mode="parameters" class="mode-tab px-3 py-2 rounded-xl border border-slate-800 bg-slate-900/80 hover:bg-slate-800/80 text-xs font-medium text-slate-300 transition-all flex items-center gap-1.5 cursor-pointer">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span>4. Parameters</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Interactive Stage -->
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 flex-1 flex flex-col gap-5">
+
+    <!-- Dynamic Mode Banner + Action Controls -->
+    <div class="rounded-2xl bg-slate-900/90 border border-slate-800 p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+      <div class="space-y-1 max-w-3xl">
+        <div class="flex items-center gap-2">
+          <span id="mode-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
+            01 // Architecture &amp; Discovery
+          </span>
+          <h2 id="mode-title" class="text-sm sm:text-base font-semibold text-white">
+            Centralized Master (roscore) vs. Decentralized DDS Discovery
+          </h2>
+        </div>
+        <p id="mode-description" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+          In ROS 1, every node must register with a single <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC before finding peers. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is eliminated—nodes automatically discover each other peer-to-peer over the network using <strong class="text-white">DDS (Data Distribution Service)</strong> multicast.
+        </p>
+      </div>
+
+      <!-- Contextual Interactive Triggers -->
+      <div id="action-controls" class="flex flex-wrap items-center gap-2.5 shrink-0">
+        <!-- Populated dynamically per tab -->
+      </div>
+    </div>
+
+    <!-- Side-by-Side Architecture Comparison Canvas -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      
+      <!-- LEFT PANEL: ROS 1 -->
+      <section class="rounded-2xl bg-slate-900/95 border border-sky-500/25 overflow-hidden flex flex-col shadow-2xl relative">
+        <!-- Panel Header -->
+        <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800/90 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-sky-500/15 border border-sky-500/30 text-sky-400 font-mono text-xs font-bold">
+              ROS 1
+            </span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-semibold text-slate-100">Centralized Master Architecture</h3>
+              <p class="text-[11px] text-slate-400 font-mono">roscore + XML-RPC + TCPROS/UDPROS</p>
+            </div>
+          </div>
+          <div id="ros1-status-pill" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>roscore: ONLINE</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="relative w-full h-[360px] sm:h-[400px] bg-slate-950/40">
+          <canvas id="canvas-ros1"></canvas>
+          <!-- Legend Overlay -->
+          <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px] font-mono text-slate-400 bg-slate-950/75 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-800/80">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-amber-400 inline-block"></span>XML-RPC (Lookup/Param)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-sky-400 inline-block"></span>TCPROS (Direct Stream)</span>
+            </div>
+            <span class="text-sky-300/80">Single Point of Failure</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: ROS 2 -->
+      <section class="rounded-2xl bg-slate-900/95 border border-emerald-500/25 overflow-hidden flex flex-col shadow-2xl relative">
+        <!-- Panel Header -->
+        <div class="px-4 py-3 bg-slate-950/70 border-b border-slate-800/90 flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-mono text-xs font-bold">
+              ROS 2
+            </span>
+            <div>
+              <h3 class="text-xs sm:text-sm font-semibold text-slate-100">Decentralized DDS Architecture</h3>
+              <p class="text-[11px] text-slate-400 font-mono">No Master • DDS RTPS + Configurable QoS</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            <span>DDS Mesh: ACTIVE</span>
+          </div>
+        </div>
+
+        <!-- Canvas Container -->
+        <div class="relative w-full h-[360px] sm:h-[400px] bg-slate-950/40">
+          <canvas id="canvas-ros2"></canvas>
+          <!-- Legend Overlay -->
+          <div class="absolute bottom-2.5 left-3 right-3 flex flex-wrap items-center justify-between gap-2 pointer-events-none text-[11px] font-mono text-slate-400 bg-slate-950/75 backdrop-blur-sm px-3 py-1.5 rounded-xl border border-slate-800/80">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-teal-400 inline-block"></span>DDS Discovery (RTPS)</span>
+              <span class="flex items-center gap-1.5"><span class="w-2.5 h-0.5 bg-emerald-400 inline-block"></span>DDS Data + QoS</span>
+            </div>
+            <span class="text-emerald-300/80">No Central Master</span>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- One-Glance Migration Cheat-Sheet Cards -->
+    <section aria-label="Migration Cheat Sheet" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      
+      <!-- Card 1: roscore -->
+      <div data-card="overview" class="summary-card rounded-2xl bg-slate-900/85 border border-sky-500/40 p-4 transition-all hover:border-sky-400/60 cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-sky-400">1. Master / Discovery</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Core Shift</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+            <span class="text-sky-400 font-semibold block mb-0.5">ROS 1:</span>
+            <span class="text-slate-300">Requires <code class="text-sky-300 font-mono">roscore</code> running. If it crashes, new nodes cannot connect or look up topics.</span>
+          </div>
+          <div class="p-2 rounded-lg bg-emerald-950/25 border border-emerald-500/20">
+            <span class="text-emerald-400 font-semibold block mb-0.5">ROS 2:</span>
+            <span class="text-slate-200"><strong>No <code class="text-emerald-300 font-mono">roscore</code>!</strong> Nodes find peers automatically via DDS multicast discovery.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Topics -->
+      <div data-card="topics" class="summary-card rounded-2xl bg-slate-900/85 border border-slate-800 p-4 transition-all hover:border-cyan-400/50 cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-cyan-400">2. Topics (Pub/Sub)</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">+ QoS</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+            <span class="text-sky-400 font-semibold block mb-0.5">ROS 1:</span>
+            <span class="text-slate-300">Master introduces Pub &amp; Sub via XML-RPC, then streams over TCPROS/UDPROS.</span>
+          </div>
+          <div class="p-2 rounded-lg bg-emerald-950/25 border border-emerald-500/20">
+            <span class="text-emerald-400 font-semibold block mb-0.5">ROS 2:</span>
+            <span class="text-slate-200">Direct DDS Pub/Sub with tunable <strong>QoS policies</strong> (Reliable, Best-Effort, Durability).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Services -->
+      <div data-card="services" class="summary-card rounded-2xl bg-slate-900/85 border border-slate-800 p-4 transition-all hover:border-purple-400/50 cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-purple-400">3. Services (Req/Res)</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Async Ready</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+            <span class="text-sky-400 font-semibold block mb-0.5">ROS 1:</span>
+            <span class="text-slate-300">Client queries <code class="text-sky-300 font-mono">roscore</code> for Server URI, then makes a blocking TCP call.</span>
+          </div>
+          <div class="p-2 rounded-lg bg-emerald-950/25 border border-emerald-500/20">
+            <span class="text-emerald-400 font-semibold block mb-0.5">ROS 2:</span>
+            <span class="text-slate-200">Discovered via DDS; built atop two underlying DDS topics (<code class="text-emerald-300 font-mono">rq/</code> &amp; <code class="text-emerald-300 font-mono">rr/</code>) with async clients.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Parameters -->
+      <div data-card="parameters" class="summary-card rounded-2xl bg-slate-900/85 border border-slate-800 p-4 transition-all hover:border-amber-400/50 cursor-pointer">
+        <div class="flex items-center justify-between mb-2">
+          <span class="text-xs font-mono font-bold uppercase tracking-wider text-amber-400">4. Parameters</span>
+          <span class="text-[11px] px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">Biggest Change</span>
+        </div>
+        <div class="space-y-2 text-xs">
+          <div class="p-2 rounded-lg bg-slate-950/70 border border-slate-800/80">
+            <span class="text-sky-400 font-semibold block mb-0.5">ROS 1:</span>
+            <span class="text-slate-300">Single <strong>Global Parameter Server</strong> hosted inside <code class="text-sky-300 font-mono">roscore</code> shared by all nodes.</span>
+          </div>
+          <div class="p-2 rounded-lg bg-emerald-950/25 border border-emerald-500/20">
+            <span class="text-emerald-400 font-semibold block mb-0.5">ROS 2:</span>
+            <span class="text-slate-200"><strong>Per-Node Local Parameters!</strong> Each node owns its own params, accessed via built-in param services.</span>
+          </div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script>
+    /**
+     * ROS 1 vs ROS 2 Interactive Architecture Visualizer
+     * Renders synchronized side-by-side animated network topologies on HTML5 Canvases.
+     */
+    (function () {
+      // --- State Management ---
+      const state = {
+        mode: 'overview', // 'overview' | 'topics' | 'services' | 'parameters'
+        roscoreAlive: true,
+        qosProfile: 'RELIABLE', // 'RELIABLE' | 'BEST_EFFORT'
+        paramValue: 1.5,
+        speedMultiplier: 0.1, // 1/10th speed (10x slower) so every message, topic, service, and param flow can be read clearly
+        servicePulseTimer: 0,
+        discoveryWaveTimer: 0,
+        lastTime: performance.now(),
+        packets1: [],
+        packets2: [],
+        ripples1: [],
+        ripples2: [],
+        spawnTimers: {
+          overview: 0,
+          topics: 0,
+          services: 0,
+          parameters: 0
+        }
+      };
+
+      // --- Mode Metadata & Controls Configuration ---
+      const modeConfigs = {
+        overview: {
+          badge: '01 // Architecture & Discovery',
+          badgeColor: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+          title: 'Centralized Master (roscore) vs. Decentralized DDS Discovery',
+          desc: 'In ROS 1, every node registers with a central <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is gone—nodes dynamically discover peers over the network using <strong class="text-white">DDS RTPS multicast</strong>.',
+          renderControls: () => `
+            <button id="btn-toggle-roscore" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center gap-2 ${
+              state.roscoreAlive
+                ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/40 shadow-lg shadow-rose-500/10'
+                : 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 shadow-lg shadow-emerald-500/10'
+            }">
+              <span>${state.roscoreAlive ? '⚡ Kill roscore (Test Failure)' : '🔄 Restart roscore &amp; relaunch nodes'}</span>
+            </button>
+            <button id="btn-announce-node" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/40 transition-all cursor-pointer">
+              + Spawn / Announce Node
+            </button>
+          `
+        },
+        topics: {
+          badge: '02 // Topics (Publish / Subscribe)',
+          badgeColor: 'bg-cyan-500/15 text-cyan-300 border-cyan-500/30',
+          title: 'XML-RPC Handshake + TCPROS vs. Direct DDS Discovery & QoS',
+          desc: 'In ROS 1, Publisher &amp; Subscriber first register with <code class="text-sky-400 font-mono">roscore</code>, learn each other through it (the subscriber gets publisher URIs in the reply, or later via <code class="text-amber-300 font-mono">publisherUpdate()</code>), and negotiate <code class="text-amber-300 font-mono">requestTopic()</code> before opening a direct <code class="text-sky-300 font-mono">TCPROS</code> socket. In ROS 2, DDS discovers and matches <strong class="text-emerald-400">QoS policies</strong> peer-to-peer.',
+          renderControls: () => `
+            <button id="btn-replay-topic-handshake" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/40 transition-all cursor-pointer flex items-center gap-1.5">
+              <span>↺ Replay Topic Discovery</span>
+            </button>
+            <div class="flex items-center bg-slate-950/90 p-1 rounded-xl border border-slate-800">
+              <button id="btn-qos-reliable" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+                state.qosProfile === 'RELIABLE'
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
+                  : 'text-slate-400 hover:text-slate-200'
+              }">
+                QoS: RELIABLE
+              </button>
+              <button id="btn-qos-best-effort" class="px-3 py-1.5 rounded-lg text-xs font-mono font-semibold transition-all cursor-pointer ${
+                state.qosProfile === 'BEST_EFFORT'
+                  ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                  : 'text-slate-400 hover:text-slate-200'
+              }">
+                QoS: BEST_EFFORT
+              </button>
+            </div>
+          `
+        },
+        services: {
+          badge: '03 // Services (Request / Response)',
+          badgeColor: 'bg-purple-500/15 text-purple-300 border-purple-500/30',
+          title: 'Master URI Lookup vs. DDS Request/Response Topics',
+          desc: 'In ROS 1, a Service Client asks <code class="text-sky-400 font-mono">roscore</code> where the Service Server lives before sending a synchronous TCP request. In ROS 2, services use DDS discovery and communicate asynchronously over hidden <code class="text-emerald-400 font-mono">rq/</code> and <code class="text-emerald-400 font-mono">rr/</code> topics.',
+          renderControls: () => `
+            <button id="btn-trigger-service" class="px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-purple-500/20 hover:bg-purple-500/30 text-purple-200 border border-purple-500/40 shadow-lg shadow-purple-500/10 transition-all cursor-pointer flex items-center gap-2">
+              <span>▶ Call /compute_ik Service</span>
+            </button>
+          `
+        },
+        parameters: {
+          badge: '04 // Parameters (Global vs. Node-Scoped)',
+          badgeColor: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+          title: 'Central Global Parameter Server vs. Distributed Per-Node Parameters',
+          desc: 'In ROS 1, all parameters live in one <strong class="text-sky-300">Global Parameter Server</strong> inside <code class="text-sky-400 font-mono">roscore</code>. In ROS 2, there is no global server—<strong>every node stores its own parameters</strong>, and external nodes modify them via auto-generated <code class="text-emerald-400 font-mono">~/set_parameters</code> services.',
+          renderControls: () => `
+            <button id="btn-update-param" class="px-4 py-2 rounded-xl text-xs font-mono font-semibold bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 shadow-lg shadow-amber-500/10 transition-all cursor-pointer flex items-center gap-2">
+              <span>✎ Set max_vel = ${(state.paramValue + 0.5 > 4.0 ? 1.0 : state.paramValue + 0.5).toFixed(1)} m/s</span>
+            </button>
+          `
+        }
+      };
+
+      // Add topic handshake state tracker
+      state.topicHandshakeDone1 = false;
+      state.topicHandshakeDone2 = false;
+      state.topicPhaseLabel1 = '';
+      state.topicPhaseLabel2 = '';
+
+      // --- Canvas Setup ---
+      const canvas1 = document.getElementById('canvas-ros1');
+      const canvas2 = document.getElementById('canvas-ros2');
+      const ctx1 = canvas1.getContext('2d');
+      const ctx2 = canvas2.getContext('2d');
+
+      function resizeCanvases() {
+        [canvas1, canvas2].forEach((canvas) => {
+          const rect = canvas.parentElement.getBoundingClientRect();
+          const dpr = window.devicePixelRatio || 1;
+          canvas.width = rect.width * dpr;
+          canvas.height = rect.height * dpr;
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        });
+      }
+
+      window.addEventListener('resize', resizeCanvases);
+      resizeCanvases();
+      if (window.ResizeObserver) {
+        const observer = new ResizeObserver(resizeCanvases);
+        [canvas1, canvas2].forEach((canvas) => observer.observe(canvas.parentElement));
+      }
+
+      // --- UI Binding & Mode Switching ---
+      const tabButtons = document.querySelectorAll('.mode-tab');
+      const summaryCards = document.querySelectorAll('.summary-card');
+      const modeBadgeEl = document.getElementById('mode-badge');
+      const modeTitleEl = document.getElementById('mode-title');
+      const modeDescEl = document.getElementById('mode-description');
+      const controlsEl = document.getElementById('action-controls');
+      const ros1StatusEl = document.getElementById('ros1-status-pill');
+
+      function updateRos1StatusPill() {
+        if (state.roscoreAlive) {
+          ros1StatusEl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-[11px] font-mono text-emerald-400';
+          ros1StatusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span><span>roscore: ONLINE</span>';
+        } else {
+          ros1StatusEl.className = 'flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-500/15 border border-rose-500/40 text-[11px] font-mono text-rose-400';
+          ros1StatusEl.innerHTML = '<span class="w-2 h-2 rounded-full bg-rose-500"></span><span>roscore: DEAD (CRASHED)</span>';
+        }
+      }
+
+      function bindControlEvents() {
+        const btnKill = document.getElementById('btn-toggle-roscore');
+        if (btnKill) {
+          btnKill.addEventListener('click', () => {
+            state.roscoreAlive = !state.roscoreAlive;
+            updateRos1StatusPill();
+            renderControls();
+            triggerDiscoveryBurst();
+          });
+        }
+
+        const btnAnnounce = document.getElementById('btn-announce-node');
+        if (btnAnnounce) {
+          btnAnnounce.addEventListener('click', () => {
+            triggerDiscoveryBurst();
+          });
+        }
+
+        const btnReplayTopic = document.getElementById('btn-replay-topic-handshake');
+        if (btnReplayTopic) {
+          btnReplayTopic.addEventListener('click', () => {
+            triggerTopicHandshake();
+          });
+        }
+
+        const btnReliable = document.getElementById('btn-qos-reliable');
+        if (btnReliable) {
+          btnReliable.addEventListener('click', () => {
+            state.qosProfile = 'RELIABLE';
+            renderControls();
+          });
+        }
+
+        const btnBestEffort = document.getElementById('btn-qos-best-effort');
+        if (btnBestEffort) {
+          btnBestEffort.addEventListener('click', () => {
+            state.qosProfile = 'BEST_EFFORT';
+            renderControls();
+          });
+        }
+
+        const btnService = document.getElementById('btn-trigger-service');
+        if (btnService) {
+          btnService.addEventListener('click', () => {
+            triggerServiceCall();
+          });
+        }
+
+        const btnParam = document.getElementById('btn-update-param');
+        if (btnParam) {
+          btnParam.addEventListener('click', () => {
+            state.paramValue = Number((state.paramValue + 0.5).toFixed(1));
+            if (state.paramValue > 4.0) state.paramValue = 1.0;
+            renderControls();
+            triggerParameterUpdate();
+          });
+        }
+      }
+
+      function renderControls() {
+        const cfg = modeConfigs[state.mode];
+        controlsEl.innerHTML = cfg.renderControls();
+        bindControlEvents();
+      }
+
+      function setMode(newMode) {
+        state.mode = newMode;
+        state.generation = (state.generation || 0) + 1;
+        state.packets1 = [];
+        state.packets2 = [];
+        state.ripples1 = [];
+        state.ripples2 = [];
+
+        const cfg = modeConfigs[newMode];
+        modeBadgeEl.textContent = cfg.badge;
+        modeBadgeEl.className = `px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider border ${cfg.badgeColor}`;
+        modeTitleEl.textContent = cfg.title;
+        modeDescEl.innerHTML = cfg.desc;
+
+        tabButtons.forEach((btn) => {
+          if (btn.dataset.mode === newMode) {
+            btn.classList.add('tab-active', 'text-white');
+            btn.classList.remove('bg-slate-900/80', 'text-slate-300', 'border-slate-800');
+          } else {
+            btn.classList.remove('tab-active', 'text-white');
+            btn.classList.add('bg-slate-900/80', 'text-slate-300', 'border-slate-800');
+          }
+        });
+
+        summaryCards.forEach((card) => {
+          if (card.dataset.card === newMode) {
+            card.classList.add('border-sky-400/70', 'bg-slate-850/90', 'shadow-lg');
+            card.classList.remove('border-slate-800');
+          } else {
+            card.classList.remove('border-sky-400/70', 'bg-slate-850/90', 'shadow-lg');
+            card.classList.add('border-slate-800');
+          }
+        });
+
+        renderControls();
+
+        // Trigger initial demonstrative sequence immediately on tab switch
+        if (newMode === 'overview') triggerDiscoveryBurst();
+        if (newMode === 'topics') triggerTopicHandshake();
+        if (newMode === 'services') triggerServiceCall();
+        if (newMode === 'parameters') triggerParameterUpdate();
+      }
+
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      summaryCards.forEach((card) => {
+        card.addEventListener('click', () => setMode(card.dataset.card));
+      });
+
+      // --- Node Layout Helpers (Clean 3-Node Triangle Layout — Zero Crossing Lines) ---
+      function getRos1Nodes(w, h) {
+        return {
+          master: { x: w * 0.5,  y: h * 0.45, w: 154, h: 74, label: 'roscore (Master)', sub: 'XML-RPC + Param Server' },
+          cam:    { x: w * 0.21, y: h * 0.19, w: 132, h: 54, label: '/camera_node', sub: 'Topic Publisher' },
+          lidar:  { x: w * 0.79, y: h * 0.19, w: 138, h: 54, label: '/planner_node', sub: 'Sub / Srv & Param Client' },
+          ctrl:   { x: w * 0.5,  y: h * 0.77, w: 136, h: 54, label: '/ik_service', sub: 'Service Server' }
+        };
+      }
+
+      function getRos2Nodes(w, h) {
+        return {
+          ddsBus: { x: w * 0.5,  y: h * 0.45 },
+          cam:    { x: w * 0.21, y: h * 0.19, w: 134, h: 56, label: '/camera_node', sub: 'DDS Participant', param: 'fps: 30' },
+          lidar:  { x: w * 0.79, y: h * 0.19, w: 140, h: 56, label: '/planner_node', sub: 'DDS Participant', param: 'algo: A*' },
+          ctrl:   { x: w * 0.5,  y: h * 0.77, w: 138, h: 56, label: '/ik_service', sub: 'DDS Participant', param: `max_vel: ${state.paramValue}` }
+        };
+      }
+
+      // --- Packet & Ripple Spawners ---
+      function spawnPacket(list, from, to, options = {}) {
+        list.push({
+          x1: from.x,
+          y1: from.y,
+          x2: to.x,
+          y2: to.y,
+          cx: options.cx !== undefined ? options.cx : null,
+          cy: options.cy !== undefined ? options.cy : null,
+          progress: 0,
+          speed: (options.speed || 0.85) * state.speedMultiplier,
+          color: options.color || '#38bdf8',
+          label: options.label || '',
+          failAtMid: options.failAtMid || false,
+          failed: false,
+          failTimer: 0,
+          onComplete: options.onComplete || null
+        });
+      }
+
+      function spawnRipple(list, x, y, color) {
+        list.push({ x, y, radius: 10, maxRadius: 155, alpha: 0.85, color });
+      }
+
+      function triggerDiscoveryBurst() {
+        const generation = state.generation;
+        const w1 = canvas1.clientWidth;
+        const h1 = canvas1.clientHeight;
+        const n1 = getRos1Nodes(w1, h1);
+
+        // ROS 1: 3 nodes register with roscore via XML-RPC
+        ['cam', 'lidar', 'ctrl'].forEach((key, idx) => {
+          setTimeout(() => {
+            if (generation !== state.generation) return;
+            spawnPacket(state.packets1, n1[key], n1.master, {
+              speed: 0.95,
+              color: state.roscoreAlive ? '#fbbf24' : '#f43f5e',
+              label: 'register()',
+              failAtMid: !state.roscoreAlive,
+              onComplete: () => {
+                if (state.roscoreAlive) {
+                  spawnPacket(state.packets1, n1.master, n1[key], {
+                    speed: 1.1,
+                    color: '#38bdf8',
+                    label: 'URI OK'
+                  });
+                }
+              }
+            });
+          }, idx * 750);
+        });
+
+        // ROS 2: Peer-to-peer RTPS Multicast Discovery Waves across 3 nodes
+        const w2 = canvas2.clientWidth;
+        const h2 = canvas2.clientHeight;
+        const n2 = getRos2Nodes(w2, h2);
+        ['cam', 'lidar', 'ctrl'].forEach((key, idx) => {
+          setTimeout(() => {
+            if (generation !== state.generation) return;
+            spawnRipple(state.ripples2, n2[key].x, n2[key].y, '#10b981');
+            const peers = ['cam', 'lidar', 'ctrl'].filter((p) => p !== key);
+            peers.forEach((peerKey) => {
+              spawnPacket(state.packets2, n2[key], n2[peerKey], {
+                speed: 1.15,
+                color: '#2dd4bf',
+                label: idx === 0 ? 'RTPS SPDP' : ''
+              });
+            });
+          }, idx * 800);
+        });
+      }
+
+      function triggerTopicHandshake() {
+        state.packets1 = [];
+        state.packets2 = [];
+        state.topicHandshakeDone1 = false;
+        state.topicHandshakeDone2 = false;
+        state.topicPhaseLabel1 = 'Step 1/3: XML-RPC Register with roscore';
+        state.topicPhaseLabel2 = 'Step 1/2: DDS Multicast Topic & QoS Match';
+
+        const n1 = getRos1Nodes(canvas1.clientWidth, canvas1.clientHeight);
+        const n2 = getRos2Nodes(canvas2.clientWidth, canvas2.clientHeight);
+
+        // --- ROS 1 Topic Discovery & Connection Sequence ---
+        // Step 1: Publisher (/camera_node) & Subscriber (/planner_node) register with roscore
+        spawnPacket(state.packets1, n1.cam, n1.master, {
+          speed: 1.1,
+          color: '#fbbf24',
+          label: 'registerPub(/image)',
+          failAtMid: !state.roscoreAlive
+        });
+
+        spawnPacket(state.packets1, n1.lidar, n1.master, {
+          speed: 1.0,
+          color: '#fbbf24',
+          label: 'registerSub(/image)',
+          failAtMid: !state.roscoreAlive,
+          onComplete: () => {
+            if (!state.roscoreAlive) {
+              state.topicPhaseLabel1 = 'FAILED: roscore offline (Cannot discover publisher)';
+              return;
+            }
+            // Step 2: roscore sends publisherUpdate() with /camera_node's XML-RPC URI to /planner_node
+            state.topicPhaseLabel1 = 'Step 2/3: Master replies to Sub with publisher URIs';
+            spawnPacket(state.packets1, n1.master, n1.lidar, {
+              speed: 1.1,
+              color: '#fbbf24',
+              label: 'reply: [cam_URI]',
+              onComplete: () => {
+                // Step 3: Subscriber negotiates TCPROS port directly with Publisher via requestTopic()
+                state.topicPhaseLabel1 = 'Step 3/3: Direct requestTopic() -> TCPROS Port';
+                spawnPacket(state.packets1, n1.lidar, n1.cam, {
+                  speed: 1.15,
+                  color: '#fbbf24',
+                  label: 'requestTopic(TCPROS)',
+                  onComplete: () => {
+                    spawnPacket(state.packets1, n1.cam, n1.lidar, {
+                      speed: 1.2,
+                      color: '#fbbf24',
+                      label: 'reply: TCP port',
+                      onComplete: () => {
+                        state.topicHandshakeDone1 = true;
+                        state.topicPhaseLabel1 = 'Connected: Direct TCPROS /image Stream (Bypasses roscore)';
+                      }
+                    });
+                  }
+                });
+              }
+            });
+          }
+        });
+
+        // --- ROS 2 Topic Discovery & QoS Match Sequence ---
+        // Step 1: Direct DDS endpoint discovery & QoS compatibility check (no master!)
+        spawnRipple(state.ripples2, n2.cam.x, n2.cam.y, '#2dd4bf');
+        spawnPacket(state.packets2, n2.cam, n2.lidar, {
+          speed: 1.05,
+          color: '#2dd4bf',
+          label: `DDS Pub Offer [${state.qosProfile}]`
+        });
+        spawnPacket(state.packets2, n2.lidar, n2.cam, {
+          speed: 1.05,
+          color: '#2dd4bf',
+          label: `DDS Sub Match [${state.qosProfile}]`,
+          onComplete: () => {
+            state.topicHandshakeDone2 = true;
+            state.topicPhaseLabel2 = `Connected: Direct DDS /image Stream [${state.qosProfile}]`;
+          }
+        });
+      }
+
+      function triggerServiceCall() {
+        const n1 = getRos1Nodes(canvas1.clientWidth, canvas1.clientHeight);
+        const n2 = getRos2Nodes(canvas2.clientWidth, canvas2.clientHeight);
+
+        // ROS 1: Client (/planner_node) first queries roscore for /ik_service URI, then calls server directly
+        spawnPacket(state.packets1, n1.lidar, n1.master, {
+          speed: 1.15,
+          color: '#fbbf24',
+          label: 'lookupService(/ik)',
+          failAtMid: !state.roscoreAlive,
+          onComplete: () => {
+            if (!state.roscoreAlive) return;
+            spawnPacket(state.packets1, n1.master, n1.lidar, {
+              speed: 1.2,
+              color: '#38bdf8',
+              label: 'srv_URI',
+              onComplete: () => {
+                // Direct TCPROS service call from /planner_node to /ik_service
+                spawnPacket(state.packets1, n1.lidar, n1.ctrl, {
+                  speed: 1.1,
+                  color: '#c084fc',
+                  label: 'TCP Req: get_ik',
+                  onComplete: () => {
+                    spawnPacket(state.packets1, n1.ctrl, n1.lidar, {
+                      speed: 1.1,
+                      color: '#38bdf8',
+                      label: 'Res: joints[]'
+                    });
+                  }
+                });
+              }
+            });
+          }
+        });
+
+        // ROS 2: No master lookup — direct DDS request/response topics (rq/ and rr/)
+        spawnPacket(state.packets2, n2.lidar, n2.ctrl, {
+          speed: 1.1,
+          color: '#c084fc',
+          label: 'DDS rq/compute_ik',
+          onComplete: () => {
+            spawnPacket(state.packets2, n2.ctrl, n2.lidar, {
+              speed: 1.1,
+              color: '#10b981',
+              label: 'DDS rr/joints[]'
+            });
+          }
+        });
+      }
+
+      function triggerParameterUpdate() {
+        const n1 = getRos1Nodes(canvas1.clientWidth, canvas1.clientHeight);
+        const n2 = getRos2Nodes(canvas2.clientWidth, canvas2.clientHeight);
+
+        // ROS 1: Planner writes to Central Parameter Server in roscore, then /ik_service reads it from roscore
+        spawnPacket(state.packets1, n1.lidar, n1.master, {
+          speed: 1.1,
+          color: '#fbbf24',
+          label: `setParam(${state.paramValue})`,
+          failAtMid: !state.roscoreAlive,
+          onComplete: () => {
+            if (!state.roscoreAlive) return;
+            spawnRipple(state.ripples1, n1.master.x, n1.master.y, '#fbbf24');
+            spawnPacket(state.packets1, n1.ctrl, n1.master, {
+              speed: 1.15,
+              color: '#fbbf24',
+              label: 'getParam(max_vel)?',
+              failAtMid: !state.roscoreAlive,
+              onComplete: () => {
+                if (!state.roscoreAlive) return;
+                spawnPacket(state.packets1, n1.master, n1.ctrl, {
+                  speed: 1.15,
+                  color: '#38bdf8',
+                  label: `value: ${state.paramValue}`
+                });
+              }
+            });
+          }
+        });
+
+        // ROS 2: Planner directly calls /ik_service/set_parameters service; parameter lives inside /ik_service
+        spawnPacket(state.packets2, n2.lidar, n2.ctrl, {
+          speed: 1.1,
+          color: '#fbbf24',
+          label: `srv: set_params(${state.paramValue})`,
+          onComplete: () => {
+            spawnRipple(state.ripples2, n2.ctrl.x, n2.ctrl.y, '#fbbf24');
+            spawnPacket(state.packets2, n2.ctrl, n2.lidar, {
+              speed: 1.2,
+              color: '#10b981',
+              label: 'result: success'
+            });
+          }
+        });
+      }
+
+      // --- Drawing Utilities ---
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.lineTo(x + w - r, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+        ctx.lineTo(x + w, y + h - r);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+        ctx.lineTo(x + r, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+        ctx.lineTo(x, y + r);
+        ctx.quadraticCurveTo(x, y, x + r, y);
+        ctx.closePath();
+      }
+
+      function drawLine(ctx, p1, p2, color, dashed = false, width = 1.5, cp = null) {
+        ctx.save();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width;
+        if (dashed) ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        if (cp) {
+          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+        } else {
+          ctx.lineTo(p2.x, p2.y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawNodeBox(ctx, node, accentColor, isMaster = false, isDead = false) {
+        const left = node.x - node.w / 2;
+        const top = node.y - node.h / 2;
+
+        ctx.save();
+        // Outer glow
+        ctx.shadowColor = isDead ? 'rgba(244, 63, 94, 0.35)' : accentColor;
+        ctx.shadowBlur = isMaster ? 18 : 10;
+
+        drawRoundedRect(ctx, left, top, node.w, node.h, 12);
+        ctx.fillStyle = isDead ? 'rgba(76, 5, 25, 0.85)' : isMaster ? 'rgba(15, 23, 42, 0.96)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = isMaster ? 2 : 1.5;
+        ctx.strokeStyle = isDead ? '#f43f5e' : accentColor;
+        ctx.stroke();
+
+        // Title
+        ctx.fillStyle = isDead ? '#fda4af' : '#f8fafc';
+        ctx.font = '600 12px "JetBrains Mono", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText(node.label, node.x, top + 21);
+
+        // Subtitle
+        ctx.fillStyle = isDead ? '#fb7185' : '#94a3b8';
+        ctx.font = '400 10px "Inter", sans-serif';
+        ctx.fillText(isDead ? 'OFFLINE (No Discovery)' : node.sub, node.x, top + 36);
+
+        // Optional local parameter pill for ROS 2 nodes in Parameters mode
+        if (node.param && state.mode === 'parameters') {
+          const pillW = node.w - 16;
+          const pillH = 18;
+          const pillX = node.x - pillW / 2;
+          const pillY = top + node.h - 22;
+          drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.fill();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = '#fcd34d';
+          ctx.font = '600 9.5px "JetBrains Mono", monospace';
+          ctx.fillText(`param: ${node.param}`, node.x, pillY + 12);
+        }
+
+        // Global Param Server badge inside ROS 1 Master
+        if (isMaster && !isDead) {
+          const badgeText = state.mode === 'parameters'
+            ? `Global Params: max_vel=${state.paramValue}`
+            : 'Global Parameter Server';
+          const badgeW = node.w - 14;
+          const badgeH = 18;
+          const badgeX = node.x - badgeW / 2;
+          const badgeY = top + node.h - 23;
+          drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 6);
+          ctx.fillStyle = state.mode === 'parameters' ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.12)';
+          ctx.fill();
+          ctx.strokeStyle = state.mode === 'parameters' ? 'rgba(245, 158, 11, 0.6)' : 'rgba(56, 189, 248, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+
+          ctx.fillStyle = state.mode === 'parameters' ? '#fde68a' : '#7dd3fc';
+          ctx.font = '500 9.5px "JetBrains Mono", monospace';
+          ctx.fillText(badgeText, node.x, badgeY + 12.5);
+        }
+
+        ctx.restore();
+      }
+
+      function drawPacketsAndRipples(ctx, packets, ripples, dt) {
+        // Ripples
+        for (let i = ripples.length - 1; i >= 0; i--) {
+          const r = ripples[i];
+          r.radius += 110 * state.speedMultiplier * dt;
+          r.alpha -= 0.75 * state.speedMultiplier * dt;
+          if (r.alpha <= 0) {
+            ripples.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+          ctx.strokeStyle = r.color;
+          ctx.globalAlpha = Math.max(0, r.alpha);
+          ctx.lineWidth = 1.75;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Packets
+        for (let i = packets.length - 1; i >= 0; i--) {
+          const p = packets[i];
+          if (!p.failed) {
+            p.progress += p.speed * dt;
+            if (p.failAtMid && p.progress >= 0.55) {
+              p.failed = true;
+              p.failTimer = 0.75;
+            }
+          } else {
+            p.failTimer -= dt;
+            if (p.failTimer <= 0) {
+              packets.splice(i, 1);
+              continue;
+            }
+          }
+
+          if (p.progress >= 1 && !p.failed) {
+            if (p.onComplete) p.onComplete();
+            packets.splice(i, 1);
+            continue;
+          }
+
+          const t = Math.min(p.progress, 1);
+          let curX, curY;
+          if (p.cx !== null && p.cy !== null) {
+            const invT = 1 - t;
+            curX = invT * invT * p.x1 + 2 * invT * t * p.cx + t * t * p.x2;
+            curY = invT * invT * p.y1 + 2 * invT * t * p.cy + t * t * p.y2;
+          } else {
+            curX = p.x1 + (p.x2 - p.x1) * t;
+            curY = p.y1 + (p.y2 - p.y1) * t;
+          }
+
+          ctx.save();
+          if (p.failed) {
+            // Draw red X explosion where packet failed due to dead roscore
+            ctx.strokeStyle = '#f43f5e';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(curX - 7, curY - 7);
+            ctx.lineTo(curX + 7, curY + 7);
+            ctx.moveTo(curX + 7, curY - 7);
+            ctx.lineTo(curX - 7, curY + 7);
+            ctx.stroke();
+
+            ctx.fillStyle = '#fda4af';
+            ctx.font = '600 10px "JetBrains Mono", monospace';
+            ctx.textAlign = 'center';
+            ctx.fillText('ERR: No Master', curX, curY - 12);
+          } else {
+            // Glowing packet dot
+            ctx.shadowColor = p.color;
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(curX, curY, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Packet label pill
+            if (p.label) {
+              ctx.shadowBlur = 0;
+              ctx.font = '600 10px "JetBrains Mono", monospace';
+              const textW = ctx.measureText(p.label).width;
+              const pillW = textW + 10;
+              const pillH = 16;
+              drawRoundedRect(ctx, curX - pillW / 2, curY - 22, pillW, pillH, 5);
+              ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+              ctx.fill();
+              ctx.strokeStyle = p.color;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+
+              ctx.fillStyle = '#f8fafc';
+              ctx.textAlign = 'center';
+              ctx.fillText(p.label, curX, curY - 11);
+            }
+          }
+          ctx.restore();
+        }
+      }
+
+      // --- Main Simulation & Render Loop ---
+      function updateAndRender(now) {
+        const dt = Math.min((now - state.lastTime) / 1000, 0.05);
+        state.lastTime = now;
+
+        const w1 = canvas1.clientWidth;
+        const h1 = canvas1.clientHeight;
+        const w2 = canvas2.clientWidth;
+        const h2 = canvas2.clientHeight;
+
+        const n1 = getRos1Nodes(w1, h1);
+        const n2 = getRos2Nodes(w2, h2);
+
+        // Periodic automatic packet generation based on current mode
+        state.spawnTimers[state.mode] += dt * state.speedMultiplier;
+
+        if (state.mode === 'overview' && state.spawnTimers.overview > 2.4) {
+          state.spawnTimers.overview = 0;
+          triggerDiscoveryBurst();
+        }
+
+        if (state.mode === 'topics' && state.spawnTimers.topics > 0.75) {
+          state.spawnTimers.topics = 0;
+          // Continuous topic streaming starts once initial discovery handshake completes
+          if (state.topicHandshakeDone1) {
+            spawnPacket(state.packets1, n1.cam, n1.lidar, {
+              speed: 1.05,
+              color: '#38bdf8',
+              label: 'TCPROS /image'
+            });
+          }
+
+          if (state.topicHandshakeDone2) {
+            const qosColor = state.qosProfile === 'RELIABLE' ? '#10b981' : '#fbbf24';
+            const qosTag = state.qosProfile === 'RELIABLE' ? 'DDS /image [Reliable]' : 'DDS /image [BestEffort]';
+            spawnPacket(state.packets2, n2.cam, n2.lidar, {
+              speed: 1.15,
+              color: qosColor,
+              label: qosTag
+            });
+          }
+        }
+
+        if (state.mode === 'services' && state.spawnTimers.services > 3.6) {
+          state.spawnTimers.services = 0;
+          triggerServiceCall();
+        }
+
+        if (state.mode === 'parameters' && state.spawnTimers.parameters > 2.6) {
+          state.spawnTimers.parameters = 0;
+          triggerParameterUpdate();
+        }
+
+        // ================= DRAW ROS 1 CANVAS =================
+        ctx1.clearRect(0, 0, w1, h1);
+
+        // Phase status banner at top center in Topics mode
+        if (state.mode === 'topics' && state.topicPhaseLabel1) {
+          ctx1.save();
+          ctx1.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx1.textAlign = 'center';
+          ctx1.fillStyle = state.topicHandshakeDone1 ? '#38bdf8' : '#fbbf24';
+          ctx1.fillText(state.topicPhaseLabel1, w1 * 0.5, 20);
+          ctx1.restore();
+        }
+
+        // Star topology XML-RPC control lines to roscore (3 nodes)
+        ['cam', 'lidar', 'ctrl'].forEach((key) => {
+          drawLine(
+            ctx1,
+            n1[key],
+            n1.master,
+            state.roscoreAlive ? 'rgba(251, 191, 36, 0.25)' : 'rgba(244, 63, 94, 0.2)',
+            true,
+            1.4
+          );
+        });
+
+        // Mode-specific direct peer lines in ROS 1 (Clean triangle edges — never crosses roscore!)
+        if (state.mode === 'topics') {
+          drawLine(
+            ctx1,
+            n1.cam,
+            n1.lidar,
+            state.topicHandshakeDone1 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.18)',
+            !state.topicHandshakeDone1,
+            2
+          );
+        } else if (state.mode === 'services') {
+          drawLine(ctx1, n1.lidar, n1.ctrl, 'rgba(192, 132, 252, 0.45)', true, 1.8);
+        }
+
+        // Draw ROS 1 Nodes (3 nodes + center master)
+        drawNodeBox(ctx1, n1.master, '#38bdf8', true, !state.roscoreAlive);
+        drawNodeBox(ctx1, n1.cam, state.mode === 'topics' ? '#22d3ee' : '#0284c7');
+        drawNodeBox(ctx1, n1.lidar, state.mode === 'services' ? '#c084fc' : '#0284c7');
+        drawNodeBox(ctx1, n1.ctrl, state.mode === 'services' ? '#c084fc' : '#0284c7');
+
+        drawPacketsAndRipples(ctx1, state.packets1, state.ripples1, dt);
+
+        // ================= DRAW ROS 2 CANVAS =================
+        ctx2.clearRect(0, 0, w2, h2);
+
+        // Phase status banner at top center in Topics mode
+        if (state.mode === 'topics' && state.topicPhaseLabel2) {
+          ctx2.save();
+          ctx2.font = '600 10.5px "JetBrains Mono", monospace';
+          ctx2.textAlign = 'center';
+          ctx2.fillStyle = state.topicHandshakeDone2 ? '#34d399' : '#2dd4bf';
+          ctx2.fillText(state.topicPhaseLabel2, w2 * 0.5, 20);
+          ctx2.restore();
+        }
+
+        // Draw clean decentralized DDS peer-to-peer triangle links (3 nodes)
+        const peerKeys = ['cam', 'lidar', 'ctrl'];
+        for (let i = 0; i < peerKeys.length; i++) {
+          for (let j = i + 1; j < peerKeys.length; j++) {
+            drawLine(ctx2, n2[peerKeys[i]], n2[peerKeys[j]], 'rgba(45, 212, 191, 0.18)', true, 1.2);
+          }
+        }
+
+        // Center DDS Middleware Layer indicator (NOT a master server—just shared transport protocol)
+        ctx2.save();
+        ctx2.beginPath();
+        ctx2.arc(n2.ddsBus.x, n2.ddsBus.y, 44, 0, Math.PI * 2);
+        ctx2.fillStyle = 'rgba(16, 185, 129, 0.06)';
+        ctx2.fill();
+        ctx2.setLineDash([4, 4]);
+        ctx2.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx2.lineWidth = 1.2;
+        ctx2.stroke();
+        ctx2.setLineDash([]);
+
+        ctx2.fillStyle = '#34d399';
+        ctx2.font = '700 10.5px "JetBrains Mono", monospace';
+        ctx2.textAlign = 'center';
+        ctx2.fillText('DDS BUS', n2.ddsBus.x, n2.ddsBus.y - 3);
+        ctx2.fillStyle = '#6ee7b7';
+        ctx2.font = '400 9px "Inter", sans-serif';
+        ctx2.fillText('Peer-to-Peer', n2.ddsBus.x, n2.ddsBus.y + 10);
+        ctx2.restore();
+
+        // Highlight active channels per mode
+        if (state.mode === 'topics') {
+          const lineCol = state.qosProfile === 'RELIABLE' ? 'rgba(16, 185, 129, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+          drawLine(ctx2, n2.cam, n2.lidar, lineCol, !state.topicHandshakeDone2, 2);
+        } else if (state.mode === 'services') {
+          drawLine(ctx2, n2.lidar, n2.ctrl, 'rgba(192, 132, 252, 0.5)', false, 2);
+        } else if (state.mode === 'parameters') {
+          drawLine(ctx2, n2.lidar, n2.ctrl, 'rgba(251, 191, 36, 0.5)', true, 2);
+        }
+
+        // Draw ROS 2 Nodes (3 nodes in a clean triangle)
+        const nodeH = state.mode === 'parameters' ? 68 : 54;
+        peerKeys.forEach((key) => {
+          n2[key].h = nodeH;
+          let borderCol = '#10b981';
+          if (state.mode === 'services' && (key === 'lidar' || key === 'ctrl')) borderCol = '#c084fc';
+          if (state.mode === 'parameters' && key === 'ctrl') borderCol = '#fbbf24';
+          drawNodeBox(ctx2, n2[key], borderCol, false, false);
+        });
+
+        drawPacketsAndRipples(ctx2, state.packets2, state.ripples2, dt);
+
+        requestAnimationFrame(updateAndRender);
+      }
+
+      // Initialize default view and kick off animation
+      setMode('overview');
+      requestAnimationFrame(updateAndRender);
+    })();
+  </script>
+  <script>
+    (function () {
+      function send() {
+        if (window.parent !== window) {
+          window.parent.postMessage({ rosVizHeight: Math.ceil(document.body.getBoundingClientRect().height) }, '*');
+        }
+      }
+      window.addEventListener('load', send);
+      if (window.ResizeObserver) new ResizeObserver(send).observe(document.body);
+    })();
+  </script>
+</body>
+</html>

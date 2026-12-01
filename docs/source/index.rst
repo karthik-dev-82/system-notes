@@ -170,6 +170,7 @@ worth writing down and coming back to.
    lidar_slam
    lidar_pointcloud_interactive
    slam_scan_matching_interactive
+   ros1_vs_ros2_interactive
 
 .. toctree::
    :hidden:
@@ -617,6 +618,9 @@ Robotics
    * - :doc:`slam_scan_matching_interactive`
      - Play With It: odometry drift vs. ICP scan-matching correction, live
      - ICP, point-to-point matching, pose estimation, dead reckoning
+   * - :doc:`ros1_vs_ros2_interactive`
+     - Play With It: ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters
+     - ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters
 
 C++ Notes
 -----------------

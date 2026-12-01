@@ -158,4 +158,6 @@ claim on faith.
 
 See :doc:`lidar_pointcloud_interactive` for the sensor half of this
 picture on its own, and :doc:`lidar_slam` for the full write-up both
-widgets are built from.
+widgets are built from. See :doc:`ros1_vs_ros2_interactive` for how
+the programs on a robot find each other and pass data like these
+scans around.
