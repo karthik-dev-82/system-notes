@@ -86,6 +86,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[CDN (Interactive)](docs/source/cdn_interactive.rst)** | The real thundering-herd/request-coalescing mechanism on a cold edge POP, and cache-key composition's two opposite failure modes, fuzz-verified | CDN, edge POP, thundering herd, request coalescing, cache key, origin pull |
 | 🎮 **[Resilience Patterns (Interactive)](docs/source/resilience_patterns_interactive.rst)** | A real closed/open/half-open circuit breaker across 8 service instances (fixed vs. jittered reset timeouts), plus bulkhead pool isolation | circuit breaker, half-open probe, jittered backoff, thundering herd, bulkhead, noisy neighbor |
 | 🧩 **[URL Shortener Case Study (Interactive)](docs/source/url_shortener_interactive.rst)** | A worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling | short-code generation, base62, capacity estimation, system design synthesis |
+| 🎮 **[Message Brokers (Interactive)](docs/source/message_broker_interactive.rst)** | Why a broker exists, via a greenhouse fan-out (MQTT) and an image-job queue (ZeroMQ), with a decision helper and the costs | pub/sub, fan-out, work queue, retained message, QoS, lease, retry |
 | 🎮 **[Bitcoin Mining (Interactive)](docs/source/bitcoin_mining_interactive.rst)** | Interactive Bitcoin mining -- real SHA-256 in your browser, tamper with a block and watch the cascade | proof of work, SHA-256, block hashing, 51% attack cost |
 | ₿ **[Bitcoin, Distributed Ledgers & Zcash](docs/source/bitcoin_distributed_ledgers_zcash.rst)** | Bitcoin, distributed ledgers, and Zcash explained with analogies | blockchain, proof of work, mining, zero-knowledge proofs |
 
@@ -234,6 +235,7 @@ system-notes/
         ├── cdn_interactive.rst
         ├── resilience_patterns_interactive.rst
         ├── url_shortener_interactive.rst
+        ├── message_broker_interactive.rst
         ├── bitcoin_mining_interactive.rst
         ├── bitcoin_distributed_ledgers_zcash.rst
         ├── spdlog_sinks_architecture.rst
@@ -324,6 +326,7 @@ system-notes/
             ├── cdn_widget.html
             ├── resilience_patterns_widget.html
             ├── url_shortener_widget.html
+            ├── broker_architecture_visualizer.html
             ├── lidar_pointcloud_widget.html
             ├── slam_scan_matching_widget.html
             ├── ros1_vs_ros2_visualizer.html

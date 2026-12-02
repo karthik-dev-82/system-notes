@@ -161,6 +161,7 @@ worth writing down and coming back to.
    cdn_interactive
    resilience_patterns_interactive
    url_shortener_interactive
+   message_broker_interactive
 
 .. toctree::
    :hidden:
@@ -597,6 +598,9 @@ System Design
    * - :doc:`url_shortener_interactive`
      - Case study: a worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling, and where sharding, caching, rate limiting, and consensus each actually fit
      - short-code generation, base62, capacity estimation, system design synthesis
+   * - :doc:`message_broker_interactive`
+     - Play With It: why a broker exists, shown through a greenhouse fan-out (MQTT topics, retained values, QoS 1 duplicates) and an image-job queue (ready workers, leases, retries), plus a decision helper and the costs
+     - message broker, pub/sub, fan-out, work queue, MQTT, ZeroMQ, retained message, QoS, lease
 
 Robotics
 -----------------

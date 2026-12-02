@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Broker Architecture Visualizer</title>
+<style>
+  :root {
+    --bg: #eef1ee; --panel: #ffffff; --border: #cdd6cc; --ink: #1c231d; --muted: #5c675d;
+    --burg: #7a2f3d; --green: #3d5c3d; --blue: #2f5d8a; --amber: #a67c1f; --red: #b0432a; --soft: #f7f6f2;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--ink);
+    font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; }
+  body { padding: 14px; }
+  h2 { margin: 0 0 4px; font-family: Georgia, "Iowan Old Style", serif; font-weight: 400; font-size: 1.3rem; color: var(--burg); }
+  .lead { margin: 0 0 12px; color: var(--muted); line-height: 1.5; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; flex: 1; }
+  .tab { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px;
+    font-weight: 700; font-size: .82rem; color: var(--muted); cursor: pointer; }
+  .tab.active { color: #fff; background: var(--burg); border-color: var(--burg); }
+  .speed { display: flex; gap: 6px; align-items: center; font-size: .8rem; color: var(--muted); }
+  select, input[type=text] { font: inherit; padding: 5px 8px; border: 1px solid var(--border); border-radius: 6px; background: #fff; color: var(--ink); }
+  button.btn { background: var(--burg); color: #fff; border: 0; border-radius: 7px; padding: 8px 13px;
+    font-weight: 700; font-size: .82rem; cursor: pointer; }
+  button.btn.alt { background: transparent; color: var(--ink); border: 1px solid var(--border); }
+  button.btn.green { background: var(--green); }
+  button.btn.red { background: var(--red); }
+  button.btn:disabled { opacity: .45; cursor: default; }
+  button.btn:focus-visible, .tab:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .controls { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; background: var(--panel);
+    border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; margin-bottom: 10px; }
+  .controls label { display: flex; gap: 5px; align-items: center; font-size: .8rem; color: var(--muted); cursor: pointer; }
+  .controls .sep { width: 1px; align-self: stretch; background: var(--border); }
+  .stage { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 6px; margin-bottom: 10px; }
+  svg { width: 100%; height: auto; display: block; }
+  svg text { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 760px) { .row { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; line-height: 1.5; }
+  .card h3 { margin: 0 0 6px; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--burg); }
+  .log { font-family: ui-monospace, Menlo, monospace; font-size: .74rem; color: #2a2a24; min-height: 7.5em; }
+  .log div { padding: 1px 0; border-bottom: 1px dashed #e5e2d8; }
+  .log div:first-child { font-weight: 700; }
+  .metric { display: flex; justify-content: space-between; gap: 10px; padding: 4px 0; border-bottom: 1px solid #ecebe4; font-size: .85rem; }
+  .metric:last-child { border-bottom: 0; }
+  .metric b { font-family: ui-monospace, Menlo, monospace; font-size: 1.05rem; }
+  .good { color: var(--green); } .bad { color: var(--red); } .warn { color: var(--amber); }
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-weight: 700; font-size: .8rem; }
+  .badge.ok { background: #dfeedd; color: var(--green); } .badge.no { background: #f5ddd6; color: var(--red); }
+  .note { color: var(--muted); font-size: .82rem; margin: 2px 0 8px; line-height: 1.5; }
+  code { font-family: ui-monospace, Menlo, monospace; background: #f2f0ea; border: 1px solid #d8d4c8; padding: 0 4px; border-radius: 3px; font-size: .9em; }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .76rem; color: var(--muted); margin: 2px 4px 6px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; vertical-align: -1px; }
+  .wgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
+  @media (max-width: 760px) { .wgrid { grid-template-columns: 1fr; } }
+  .wbox { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+  .wbox b { font-size: .82rem; }
+  .wbox .bt { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .wbox button { padding: 5px 9px; font-size: .75rem; }
+  .q { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .q label { display: block; font-weight: 700; font-size: .8rem; margin-bottom: 4px; }
+  .q select { width: 100%; }
+  .verdict { border-left: 4px solid var(--burg); background: var(--soft); padding: 10px 14px; border-radius: 0 8px 8px 0; line-height: 1.55; }
+  .verdict h3 { margin: 0 0 4px; font-family: Georgia, serif; font-weight: 400; font-size: 1.1rem; color: var(--burg); text-transform: none; letter-spacing: 0; }
+  @keyframes dash { to { stroke-dashoffset: -20; } }
+  .newline { stroke: var(--red) !important; stroke-width: 2.4 !important; stroke-dasharray: 6 4; animation: dash .8s linear infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
+  .pulse { animation: pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion: reduce) { .newline, .pulse { animation: none; } }
+</style>
+</head>
+<body>
+<h2>Message Brokers: Play With It</h2>
+<p class="lead">Four tabs. Start at "Why a broker?", then watch the two fictional stories run. Everything here is a simplified, slowed-down model, not a real broker.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist" id="tabs">
+    <button class="tab active" role="tab" data-t="1">1 · Why a broker?</button>
+    <button class="tab" role="tab" data-t="2">2 · Greenhouse (EMQX)</button>
+    <button class="tab" role="tab" data-t="3">3 · Image jobs (ZeroMQ)</button>
+    <button class="tab" role="tab" data-t="4">4 · Do I need one?</button>
+  </div>
+  <div class="speed">
+    Speed
+    <select id="speed" aria-label="Animation speed">
+      <option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option>
+    </select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label><input type="radio" name="mode" value="direct" checked> Direct (no broker)</label>
+    <label><input type="radio" name="mode" value="broker"> With a broker</label>
+    <span class="sep"></span>
+    <button class="btn alt" id="t1addP">+ Producer</button>
+    <button class="btn" id="t1addC">+ Add a consumer</button>
+    <button class="btn alt" id="t1remC">− Consumer</button>
+    <button class="btn green" id="t1send">Producer 1 publishes</button>
+    <button class="btn alt" id="t1reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 760 380" role="img" aria-label="Producers connected to consumers directly or through a broker"><g id="s1lines"></g><g id="s1nodes"></g><g id="s1pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Counting the wiring</h3>
+      <div class="metric"><span>Places each producer must know about</span><b id="m1a"></b></div>
+      <div class="metric"><span>Links drawn (logical, not necessarily TCP connections)</span><b id="m1b"></b></div>
+      <div class="metric"><span>Messages one producer sends per publish</span><b id="m1c"></b></div>
+    </div>
+    <div class="card"><h3>What happened when you added a consumer?</h3><div id="t1msg">Press "+ Add a consumer" in both modes and compare.</div></div>
+  </div>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="p2">
+  <p class="note">Fan-out: every matching subscriber gets its own copy. Three zone devices publish; consumers subscribe with topic filters. <code>+</code> matches exactly one level.</p>
+  <div class="controls">
+    <label><input type="checkbox" id="t2auto" checked> Devices publish automatically</label>
+    <button class="btn alt" id="t2now">Publish now (zone-07)</button>
+    <button class="btn alt" id="t2heat">Heat wave in zone-07: OFF</button>
+    <span class="sep"></span>
+    <button class="btn green" id="t2energy">Add energy-analysis subscriber</button>
+    <button class="btn green" id="t2late">Open a new dashboard</button>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="t2retain" checked> Broker retains latest value per topic</label>
+    <label><input type="checkbox" id="t2flaky"> Historian's acknowledgement gets lost (QoS 1 resends)</label>
+    <label><input type="checkbox" id="t2dedupe" checked> Historian de-duplicates</label>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 500" role="img" aria-label="Zone devices publish through an MQTT broker to subscribers"><g id="s2base"></g><g id="s2pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>published reading</span><span><i style="background:#3d5c3d"></i>delivered copy</span><span><i style="background:#7a2f3d"></i>retained value sent to a new subscriber</span><span><i style="background:#b0432a"></i>duplicate resend</span></div>
+  <div class="row">
+    <div class="card"><h3>Event log</h3><div class="log" id="t2log"></div></div>
+    <div class="card"><h3>Try the topic filter</h3>
+      <div style="display:grid;gap:6px">
+        <label>Filter <input type="text" id="t2f" value="greenhouse/site-a/+/telemetry" style="width:100%"></label>
+        <label>Topic <input type="text" id="t2t" value="greenhouse/site-a/zone-07/telemetry" style="width:100%"></label>
+        <div id="t2res"></div>
+        <div class="bt" style="display:flex;gap:6px;flex-wrap:wrap">
+          <button class="btn alt" data-f="greenhouse/+/+/telemetry" data-t="greenhouse/site-b/zone-01/telemetry">All sites</button>
+          <button class="btn alt" data-f="greenhouse/site-a/+/telemetry" data-t="greenhouse/site-b/zone-01/telemetry">Site A vs site B topic</button>
+          <button class="btn alt" data-f="greenhouse/site-a/+/telemetry" data-t="greenhouse/site-a/zone-07/humidity/raw">Too deep for +</button>
+          <button class="btn alt" data-f="greenhouse/site-a/#" data-t="greenhouse/site-a/zone-07/humidity/raw"># matches the rest</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="p3">
+  <p class="note">Work distribution: each job goes to <b>one</b> ready worker. The broker keeps a ready-worker queue and a lease (a deadline) per assignment. Try killing a worker, or making one slow.</p>
+  <div class="controls">
+    <button class="btn green" id="t3a">Station A submits a job</button>
+    <button class="btn green" id="t3b">Station B submits a job</button>
+    <label><input type="checkbox" id="t3auto" checked> Stations submit automatically</label>
+    <span class="sep"></span>
+    <button class="btn red" id="t3restart">Restart the broker</button>
+  </div>
+  <div class="wgrid" id="t3w"></div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 470" role="img" aria-label="Inspection stations, a broker process and GPU workers"><g id="s3base"></g><g id="s3pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>job</span><span><i style="background:#3d5c3d"></i>READY</span><span><i style="background:#7a2f3d"></i>result</span><span><i style="background:#a67c1f"></i>re-sent job (new attempt)</span></div>
+  <div class="row">
+    <div class="card"><h3>Event log</h3><div class="log" id="t3log"></div></div>
+    <div class="card"><h3>Scoreboard</h3>
+      <div class="metric"><span>Jobs accepted at stations</span><b id="m3a">0</b></div>
+      <div class="metric"><span>Lease expiries (job re-queued)</span><b id="m3b">0</b></div>
+      <div class="metric"><span>Late duplicate results discarded</span><b id="m3c">0</b></div>
+      <div class="metric"><span>Jobs silently lost to a dead worker</span><b id="m3d">0</b></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="panel" id="p4">
+  <p class="note">Choose the semantics first, then the technology. Answer three questions about your own message.</p>
+  <div class="q">
+    <div><label for="q1">Who should receive it?</label>
+      <select id="q1"><option value="all">Every interested consumer</option><option value="one">Exactly one worker from a pool</option><option value="named">One specific service that must answer</option></select></div>
+    <div><label for="q2">If a receiver is offline?</label>
+      <select id="q2"><option value="drop">Missing it is fine</option><option value="latest">It only needs the latest value</option><option value="queue">It must catch up on what it missed</option><option value="replay">It must be able to replay history</option></select></div>
+    <div><label for="q3">How much will senders and receivers change?</label>
+      <select id="q3"><option value="stable">Few, stable peers</option><option value="changing">Many, or changing often</option></select></div>
+  </div>
+  <div class="verdict" id="verdict"></div>
+  <h3 style="margin:16px 0 6px;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--burg)">What a broker costs you</h3>
+  <div class="row" id="costs"></div>
+</section>
+
+<script>
+'use strict';
+/* ---------------- tiny simulation engine ---------------- */
+const NS = 'http://www.w3.org/2000/svg';
+const Sim = { speed: 1, paused: false, now: 0, timers: [], tweens: [], last: null };
+Sim.after = (ms, fn) => { const t = { at: Sim.now + ms, fn }; Sim.timers.push(t); return t; };
+Sim.every = (ms, fn) => { (function s() { Sim.after(ms, () => { fn(); s(); }); })(); };
+Sim.tween = (dur, upd, done) => { Sim.tweens.push({ t0: Sim.now, dur, upd, done }); };
+Sim.clear = () => { Sim.timers = []; Sim.tweens = []; };
+function frame(ts) {
+  if (Sim.last == null) Sim.last = ts;
+  let dt = Math.min(60, ts - Sim.last); Sim.last = ts;
+  if (!Sim.paused) {
+    Sim.now += dt * Sim.speed;
+    for (const tw of Sim.tweens.slice()) {
+      const p = Math.min(1, (Sim.now - tw.t0) / tw.dur);
+      tw.upd(p);
+      if (p >= 1) { const i = Sim.tweens.indexOf(tw); if (i >= 0) Sim.tweens.splice(i, 1); if (tw.done) tw.done(); }
+    }
+    const due = Sim.timers.filter(t => t.at <= Sim.now);
+    Sim.timers = Sim.timers.filter(t => t.at > Sim.now);
+    due.sort((a, b) => a.at - b.at).forEach(t => t.fn());
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in (attrs || {})) e.setAttribute(k, attrs[k]);
+  if (text != null) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function fly(layer, a, b, o, done) {
+  const g = el('g', {}, layer);
+  el('circle', { r: o.r || 7, fill: o.color, stroke: '#fff', 'stroke-width': 1.5 }, g);
+  if (o.label) el('text', { 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: o.color, y: -12 }, g, o.label);
+  Sim.tween(o.dur || 800, p => {
+    const e = p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    g.setAttribute('transform', 'translate(' + (a.x + (b.x - a.x) * e) + ',' + (a.y + (b.y - a.y) * e) + ')');
+  }, () => { g.remove(); if (done) done(); });
+}
+function box(parent, x, y, w, h, o) {
+  o = o || {};
+  return el('rect', { x, y, width: w, height: h, rx: 10, fill: o.fill || '#f7f6f2', stroke: o.stroke || '#cdd6cc',
+    'stroke-width': o.sw || 2, 'stroke-dasharray': o.dash || '' }, parent);
+}
+function addLog(arr, node, msg) {
+  arr.unshift(msg); if (arr.length > 7) arr.pop();
+  node.innerHTML = '';
+  arr.forEach(m => { const d = document.createElement('div'); d.textContent = m; node.appendChild(d); });
+}
+const $ = id => document.getElementById(id);
+const ys = (n, top, bot) => n === 1 ? [(top + bot) / 2] : Array.from({ length: n }, (_, i) => top + i * (bot - top) / (n - 1));
+
+/* ---------------- TAB 1 ---------------- */
+const T1 = { P: 3, M: 3, mode: 'direct', flash: -1 };
+function t1Render() {
+  const lines = $('s1lines'), nodes = $('s1nodes');
+  lines.innerHTML = ''; nodes.innerHTML = ''; $('s1pk').innerHTML = '';
+  const py = ys(T1.P, 50, 330), cy = ys(T1.M, 50, 330), B = { x: 380, y: 190 };
+  const brk = T1.mode === 'broker';
+  for (let i = 0; i < T1.P; i++) {
+    if (brk) el('line', { x1: 130, y1: py[i], x2: 320, y2: B.y, stroke: '#9aa89a', 'stroke-width': 1.6 }, lines);
+    else for (let j = 0; j < T1.M; j++)
+      el('line', { x1: 130, y1: py[i], x2: 630, y2: cy[j], stroke: '#9aa89a', 'stroke-width': 1.4, class: j === T1.flash ? 'newline' : '' }, lines);
+  }
+  if (brk) for (let j = 0; j < T1.M; j++)
+    el('line', { x1: 440, y1: B.y, x2: 630, y2: cy[j], stroke: '#9aa89a', 'stroke-width': 1.6, class: j === T1.flash ? 'newline' : '' }, lines);
+  if (brk) {
+    box(nodes, 320, 150, 120, 80, { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 });
+    el('text', { x: 380, y: 187, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 15, fill: '#7a2f3d' }, nodes, 'Broker');
+    el('text', { x: 380, y: 206, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, nodes, 'knows how to distribute');
+  }
+  for (let i = 0; i < T1.P; i++) {
+    box(nodes, 20, py[i] - 20, 110, 40, { fill: '#e6edf5', stroke: '#2f5d8a' });
+    el('text', { x: 75, y: py[i] + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#2f5d8a' }, nodes, 'Producer ' + (i + 1));
+  }
+  for (let j = 0; j < T1.M; j++) {
+    box(nodes, 630, cy[j] - 20, 110, 40, { fill: '#e4eee4', stroke: '#3d5c3d' });
+    el('text', { x: 685, y: cy[j] + 5, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 700, fill: '#3d5c3d' }, nodes, 'Consumer ' + String.fromCharCode(65 + j));
+  }
+  $('m1a').textContent = brk ? '1' : String(T1.M);
+  $('m1b').textContent = brk ? (T1.P + ' + ' + T1.M + ' = ' + (T1.P + T1.M)) : (T1.P + ' × ' + T1.M + ' = ' + (T1.P * T1.M));
+  $('m1c').textContent = brk ? '1 (broker copies it)' : String(T1.M);
+}
+function t1Send() {
+  const py = ys(T1.P, 50, 330), cy = ys(T1.M, 50, 330), L = $('s1pk'), brk = T1.mode === 'broker';
+  const from = { x: 130, y: py[0] };
+  if (brk) fly(L, from, { x: 320, y: 190 }, { color: '#2f5d8a', label: 'msg', dur: 700 }, () => {
+    for (let j = 0; j < T1.M; j++) fly(L, { x: 440, y: 190 }, { x: 630, y: cy[j] }, { color: '#3d5c3d', label: 'copy', dur: 700 });
+  });
+  else for (let j = 0; j < T1.M; j++) fly(L, from, { x: 630, y: cy[j] }, { color: '#2f5d8a', label: 'msg', dur: 1100 });
+}
+function t1Add() {
+  if (T1.M >= 6) return;
+  T1.M++; T1.flash = T1.M - 1; t1Render();
+  $('t1msg').innerHTML = T1.mode === 'direct'
+    ? '<span class="bad"><b>' + T1.P + ' producers must be changed</b></span>: each one needs the new consumer\'s address, credentials and delivery rules (red dashed lines).'
+    : '<span class="good"><b>0 producers changed.</b></span> The new consumer subscribed to the broker (one red dashed line). Producers never noticed.';
+  setTimeout(() => { T1.flash = -1; if (state.tab === 1) t1Render(); }, 2500);
+}
+document.querySelectorAll('input[name=mode]').forEach(r => r.addEventListener('change', () => { T1.mode = r.value; T1.flash = -1; t1Render(); }));
+$('t1addC').onclick = t1Add;
+$('t1remC').onclick = () => { if (T1.M > 1) { T1.M--; T1.flash = -1; t1Render(); } };
+$('t1addP').onclick = () => { if (T1.P < 6) { T1.P++; T1.flash = -1; t1Render(); } };
+$('t1send').onclick = t1Send;
+$('t1reset').onclick = () => { T1.P = 3; T1.M = 3; T1.flash = -1; $('t1msg').textContent = 'Press "+ Add a consumer" in both modes and compare.'; t1Render(); };
+
+/* ---------------- TAB 2: greenhouse ---------------- */
+const T2 = {};
+function t2Init() {
+  Sim.clear();
+  Object.assign(T2, {
+    devs: [
+      { id: 'a03', zone: 'zone-03', site: 'site-a', base: 24, y: 120, seq: 0 },
+      { id: 'a07', zone: 'zone-07', site: 'site-a', base: 26, y: 260, seq: 0 },
+      { id: 'b01', zone: 'zone-01', site: 'site-b', base: 23, y: 400, seq: 0 }],
+    subs: [
+      { id: 'dash', name: 'Grower dashboard', filter: 'greenhouse/site-a/+/telemetry', active: true, y: 80, status: 'waiting…' },
+      { id: 'alert', name: 'Alert service', filter: 'greenhouse/+/+/telemetry', active: true, y: 170, status: 'all calm' },
+      { id: 'hist', name: 'Historian', filter: 'greenhouse/+/+/telemetry', active: true, y: 260, status: 'rows 0' },
+      { id: 'energy', name: 'Energy analysis', filter: 'greenhouse/+/+/telemetry', active: false, y: 350, status: '' },
+      { id: 'late', name: 'New dashboard', filter: 'greenhouse/site-a/+/telemetry', active: false, y: 440, status: '' }],
+    retained: {}, hot: false, log: [], rows: 0, dupStored: 0, dupRejected: 0, seen: new Set(), streak: {}, alarm: '',
+    energyCount: 0, devChanges: 0, rr: 0, dashVals: {}
+  });
+  $('t2log').innerHTML = ''; $('s2pk').innerHTML = '';
+  $('t2heat').textContent = 'Heat wave in zone-07: OFF'; $('t2late').textContent = 'Open a new dashboard';
+  $('t2energy').disabled = false;
+  t2Draw();
+  Sim.every(2600, () => { if (!$('t2auto').checked) return; const d = T2.devs[T2.rr++ % 3]; t2Publish(d); });
+  Sim.after(400, () => t2Publish(T2.devs[0]));
+}
+function t2Log(m) { addLog(T2.log, $('t2log'), m); }
+const SUBX = 650, BRX = 330, BRW = 170;
+function t2Draw() {
+  const g = $('s2base'); g.innerHTML = '';
+  box(g, BRX, 40, BRW, 440, { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 });
+  el('text', { x: BRX + BRW / 2, y: 68, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 16, fill: '#7a2f3d' }, g, 'EMQX broker');
+  el('text', { x: BRX + BRW / 2, y: 86, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'matches topics to subscriptions');
+  el('text', { x: BRX + 12, y: 125, 'font-size': 10.5, 'font-weight': 700, fill: '#7a2f3d' }, g, 'RETAINED (latest per topic)');
+  const keys = ['a03', 'a07', 'b01'];
+  keys.forEach((k, i) => {
+    const d = T2.devs.find(x => x.id === k), r = T2.retained[k];
+    el('text', { x: BRX + 12, y: 148 + i * 20, 'font-size': 11.5, fill: r ? '#1c231d' : '#9aa09a' }, g,
+      d.site.slice(-1).toUpperCase() + '/' + d.zone + ': ' + (r ? r.temp.toFixed(1) + ' °C' : (retainOn() ? '—' : 'off')));
+  });
+  T2.devs.forEach(d => {
+    box(g, 20, d.y - 32, 130, 64, { fill: '#e6edf5', stroke: '#2f5d8a' });
+    el('text', { x: 85, y: d.y - 8, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, d.zone);
+    el('text', { x: 85, y: d.y + 8, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, d.site + ' · publisher');
+    el('text', { x: 85, y: d.y + 23, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'seq ' + d.seq);
+    el('line', { x1: 150, y1: d.y, x2: BRX, y2: d.y, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
+  });
+  T2.subs.forEach(s => {
+    if (s.active) el('line', { x1: BRX + BRW, y1: s.y, x2: SUBX, y2: s.y, stroke: '#9aa89a', 'stroke-width': 1.6 }, g);
+    box(g, SUBX, s.y - 34, 180, 68, { fill: s.active ? '#e4eee4' : '#fafaf7', stroke: s.active ? '#3d5c3d' : '#cdd6cc', dash: s.active ? '' : '6 4' });
+    el('text', { x: SUBX + 90, y: s.y - 16, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 12.5, fill: s.active ? '#3d5c3d' : '#9aa09a' }, g, s.name);
+    el('text', { x: SUBX + 90, y: s.y - 2, 'text-anchor': 'middle', 'font-size': 8.6, fill: '#5c675d', 'font-family': 'ui-monospace,Menlo,monospace' }, g, s.active ? s.filter.replace('greenhouse', 'gh') : 'not subscribed yet');
+    const st = el('text', { x: SUBX + 90, y: s.y + 20, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700,
+      fill: (s.id === 'alert' && T2.alarm) ? '#b0432a' : (s.id === 'hist' && T2.dupStored) ? '#b0432a' : '#1c231d' }, g, s.active ? t2Status(s) : '');
+    s.stEl = st;
+  });
+  el('text', { x: 85, y: 488, 'text-anchor': 'middle', 'font-size': 11, fill: '#5c675d' }, g, 'devices reconfigured: ' + T2.devChanges);
+}
+function retainOn() { return $('t2retain').checked; }
+function t2Status(s) {
+  if (s.id === 'alert') return T2.alarm || ('streak ' + Math.max(0, ...Object.values(T2.streak).concat([0])) + '/3 hot');
+  if (s.id === 'hist') return 'rows ' + T2.rows + (T2.dupStored ? ' (' + T2.dupStored + ' dups!)' : '') + (T2.dupRejected ? ' · skipped ' + T2.dupRejected : '');
+  if (s.id === 'energy') return 'received ' + T2.energyCount;
+  return s.status;
+}
+function t2Refresh() { T2.subs.forEach(s => { if (s.stEl && s.active) { s.stEl.textContent = t2Status(s);
+  s.stEl.setAttribute('fill', (s.id === 'alert' && T2.alarm) || (s.id === 'hist' && T2.dupStored) ? '#b0432a' : '#1c231d'); } }); }
+
+function topicMatch(filter, topic) {
+  const f = filter.split('/'), t = topic.split('/');
+  for (let i = 0; i < f.length; i++) {
+    if (f[i] === '#') return i === f.length - 1;
+    if (i >= t.length) return false;
+    if (f[i] !== '+' && f[i] !== t[i]) return false;
+  }
+  return f.length === t.length;
+}
+function t2Publish(d) {
+  d.seq++;
+  const hot = T2.hot && d.id === 'a07';
+  const temp = hot ? 31.2 + Math.random() * 1.5 : d.base + (Math.random() - .5) * 1.2;
+  const m = { dev: d.id, zone: d.zone, seq: d.seq, temp, topic: 'greenhouse/' + d.site + '/' + d.zone + '/telemetry' };
+  t2Draw();
+  fly($('s2pk'), { x: 150, y: d.y }, { x: BRX, y: d.y }, { color: '#2f5d8a', label: temp.toFixed(1) + '°C', dur: 800 }, () => {
+    if (retainOn()) { T2.retained[d.id] = m; }
+    t2Draw();
+    const targets = T2.subs.filter(s => s.active && topicMatch(s.filter, m.topic));
+    t2Log(d.zone + ' #' + d.seq + ' (' + temp.toFixed(1) + '°C) → ' + (targets.length ? targets.map(s => s.id).join(', ') : 'nobody'));
+    targets.forEach(s => t2Send(s, m, false, false));
+  });
+}
+function t2Send(s, m, dup, retained) {
+  fly($('s2pk'), { x: BRX + BRW, y: T2.devs[0].y * 0 + s.y }, { x: SUBX, y: s.y },
+    { color: retained ? '#7a2f3d' : dup ? '#b0432a' : '#3d5c3d', label: dup ? 'DUP' : retained ? 'retained' : '', dur: 800 }, () => {
+      if (!s.active) return;
+      t2Deliver(s, m, dup, retained);
+      if (s.id === 'hist' && !dup && $('t2flaky').checked) {
+        Sim.after(1500, () => { t2Log('ack lost → broker resends ' + m.zone + ' #' + m.seq + ' to historian'); t2Send(s, m, true, false); });
+      }
+    });
+}
+function t2Deliver(s, m, dup, retained) {
+  if (s.id === 'dash' || s.id === 'late') {
+    T2.dashVals[s.id] = T2.dashVals[s.id] || {};
+    T2.dashVals[s.id][m.zone] = m.temp;
+    s.status = m.zone + ' ' + m.temp.toFixed(1) + '°C' + (retained ? ' (old)' : '');
+  } else if (s.id === 'alert') {
+    T2.streak[m.dev] = m.temp >= 30 ? (T2.streak[m.dev] || 0) + 1 : 0;
+    if (T2.streak[m.dev] >= 3) T2.alarm = '⚠ WARNING ' + m.zone;
+    else if (Object.values(T2.streak).every(v => v < 3)) T2.alarm = '';
+  } else if (s.id === 'hist') {
+    const key = m.dev + '#' + m.seq;
+    if (dup && $('t2dedupe').checked && T2.seen.has(key)) { T2.dupRejected++; t2Log('historian: ' + key + ' already stored, skipped'); }
+    else { T2.rows++; if (dup) { T2.dupStored++; t2Log('historian stored a DUPLICATE row for ' + key); } T2.seen.add(key); }
+  } else if (s.id === 'energy') T2.energyCount++;
+  t2Refresh();
+}
+$('t2now').onclick = () => t2Publish(T2.devs[1]);
+$('t2heat').onclick = () => {
+  T2.hot = !T2.hot; $('t2heat').textContent = 'Heat wave in zone-07: ' + (T2.hot ? 'ON' : 'OFF');
+  t2Log(T2.hot ? 'zone-07 now reads above 30°C. The alert rule needs 3 in a row.' : 'zone-07 cooling down');
+};
+$('t2energy').onclick = () => {
+  const s = T2.subs.find(x => x.id === 'energy'); s.active = true; s.status = ''; $('t2energy').disabled = true;
+  t2Log('Energy analysis subscribed. Devices changed: ' + T2.devChanges + '. No firmware touched.'); t2Draw();
+};
+$('t2late').onclick = () => {
+  const s = T2.subs.find(x => x.id === 'late');
+  if (s.active) { s.active = false; $('t2late').textContent = 'Open a new dashboard'; t2Draw(); return; }
+  s.active = true; $('t2late').textContent = 'Close the new dashboard'; s.status = 'connected, no data yet'; T2.dashVals.late = {};
+  t2Draw();
+  const ret = Object.values(T2.retained).filter(m => topicMatch(s.filter, m.topic));
+  if (retainOn() && ret.length) { t2Log('new dashboard subscribed: broker sends ' + ret.length + ' retained value(s) at once'); ret.forEach(m => t2Send(s, m, false, true)); }
+  else t2Log('new dashboard subscribed: ' + (retainOn() ? 'nothing retained yet' : 'retain is OFF, so it stays blank until the next reading (up to ~8 s)'));
+};
+$('t2retain').onchange = () => { if (!retainOn()) T2.retained = {}; t2Draw(); };
+function t2Test() {
+  const ok = topicMatch($('t2f').value.trim(), $('t2t').value.trim());
+  $('t2res').innerHTML = '<span class="badge ' + (ok ? 'ok' : 'no') + '">' + (ok ? 'MATCH: subscriber gets it' : 'NO MATCH: not delivered') + '</span>';
+}
+$('t2f').oninput = t2Test; $('t2t').oninput = t2Test;
+document.querySelectorAll('#p2 button[data-f]').forEach(b => b.onclick = () => { $('t2f').value = b.dataset.f; $('t2t').value = b.dataset.t; t2Test(); });
+
+/* ---------------- TAB 3: ZeroMQ job broker ---------------- */
+const T3 = {}; const LEASE = 7000;
+function t3Init() {
+  Sim.clear();
+  Object.assign(T3, {
+    epoch: 0, nextId: 1042, readyQ: [], pendingQ: [], leases: [], log: [],
+    stations: [{ n: 'Station A', y: 130, pend: [], done: 0 }, { n: 'Station B', y: 340, pend: [], done: 0 }],
+    workers: [0, 1, 2].map(i => ({ i, n: 'Worker ' + (i + 1), y: [90, 235, 380][i], state: 'idle', job: null, text: 'idle' })),
+    accepted: new Set(), jobs: {}, expiries: 0, dups: 0, lost: 0
+  });
+  $('s3pk').innerHTML = ''; $('t3log').innerHTML = '';
+  t3Buttons(); t3Draw(); t3Score();
+  T3.workers.forEach((w, k) => Sim.after(300 + k * 350, () => t3Ready(w)));
+  Sim.every(250, () => t3Draw());
+  Sim.every(2300, () => { if ($('t3auto').checked) t3Submit(Math.random() < .5 ? 0 : 1); });
+}
+function t3Log(m) { addLog(T3.log, $('t3log'), m); }
+function t3Buttons() {
+  const c = $('t3w'); c.innerHTML = '';
+  T3.workers.forEach(w => {
+    const d = document.createElement('div'); d.className = 'wbox';
+    d.innerHTML = '<b>' + w.n + '</b><div class="bt"></div>';
+    [['Kill', 'red', () => { w.state = 'dead'; w.text = 'DEAD'; t3Log(w.n + ' died. The broker has not been told.'); t3Draw(); }],
+     ['Make slow', 'alt', () => { if (w.state !== 'dead') { w.state = 'slow'; t3Log(w.n + ' is now slow (3× the lease time), not dead.'); } t3Draw(); }],
+     ['Heal', 'green', () => { const wasDead = w.state === 'dead'; w.state = 'idle'; w.text = 'idle'; t3Log(w.n + ' healed' + (wasDead ? ', says READY again' : '')); if (wasDead && !T3.readyQ.includes(w.i)) t3Ready(w); t3Draw(); }]
+    ].forEach(([lab, cls, fn]) => { const b = document.createElement('button'); b.className = 'btn ' + cls; b.textContent = lab; b.onclick = fn; d.querySelector('.bt').appendChild(b); });
+    c.appendChild(d);
+  });
+}
+const B3 = { x: 310, w: 210 };
+function t3Draw() {
+  const g = $('s3base'); g.innerHTML = '';
+  box(g, B3.x, 30, B3.w, 410, { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 });
+  el('text', { x: B3.x + B3.w / 2, y: 58, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 15, fill: '#7a2f3d' }, g, 'Broker process');
+  el('text', { x: B3.x + B3.w / 2, y: 75, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'ROUTER sockets · your own code');
+  const sec = (y, title, txt, col) => {
+    el('text', { x: B3.x + 14, y, 'font-size': 10.5, 'font-weight': 700, fill: '#7a2f3d' }, g, title);
+    el('text', { x: B3.x + 14, y: y + 20, 'font-size': 13, fill: col || '#1c231d', 'font-weight': 700 }, g, txt);
+  };
+  sec(115, 'READY WORKERS', T3.readyQ.length ? T3.readyQ.map(i => 'W' + (i + 1)).join('  ') : 'none', T3.readyQ.length ? '#3d5c3d' : '#9aa09a');
+  sec(185, 'PENDING JOBS (no worker free)', T3.pendingQ.length ? T3.pendingQ.slice(0, 3).map(j => '#' + j.id).join('  ') + (T3.pendingQ.length > 3 ? '  +' + (T3.pendingQ.length - 3) : '') : 'none', T3.pendingQ.length ? '#a67c1f' : '#9aa09a');
+  el('text', { x: B3.x + 14, y: 255, 'font-size': 10.5, 'font-weight': 700, fill: '#7a2f3d' }, g, 'LEASES (deadline per assignment)');
+  if (!T3.leases.length) el('text', { x: B3.x + 14, y: 275, 'font-size': 12, fill: '#9aa09a' }, g, 'none');
+  T3.leases.slice(0, 6).forEach((l, i) => {
+    const left = Math.max(0, (l.deadline - Sim.now) / 1000);
+    el('text', { x: B3.x + 14, y: 275 + i * 19, 'font-size': 12, 'font-family': 'ui-monospace,Menlo,monospace', fill: left < 2 ? '#b0432a' : '#1c231d' }, g,
+      '#' + l.job.id + ' → W' + (l.w.i + 1) + '  try ' + l.job.attempt + '  ' + left.toFixed(1) + 's');
+  });
+  T3.stations.forEach(s => {
+    box(g, 20, s.y - 45, 150, 90, { fill: '#e6edf5', stroke: '#2f5d8a' });
+    el('text', { x: 95, y: s.y - 24, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, s.n);
+    el('text', { x: 95, y: s.y - 6, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'keeps jobs until a result');
+    el('text', { x: 95, y: s.y + 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, g, 'waiting: ' + (s.pend.length ? s.pend.slice(0, 2).map(j => '#' + j).join(' ') + (s.pend.length > 2 ? ' +' + (s.pend.length - 2) : '') : '—'));
+    el('text', { x: 95, y: s.y + 30, 'text-anchor': 'middle', 'font-size': 11, fill: '#3d5c3d', 'font-weight': 700 }, g, 'accepted: ' + s.done);
+    el('line', { x1: 170, y1: s.y, x2: B3.x, y2: s.y, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
+  });
+  T3.workers.forEach(w => {
+    const col = w.state === 'dead' ? '#b0432a' : w.state === 'slow' ? '#a67c1f' : '#3d5c3d';
+    box(g, 660, w.y - 42, 160, 84, { fill: w.state === 'dead' ? '#f5e3de' : '#e4eee4', stroke: col, dash: w.state === 'dead' ? '6 4' : '' });
+    el('text', { x: 740, y: w.y - 20, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: col }, g, w.n + ' (GPU)');
+    el('text', { x: 740, y: w.y - 2, 'text-anchor': 'middle', 'font-size': 11, fill: '#5c675d' }, g, w.state === 'dead' ? 'DEAD · silent' : w.state === 'slow' ? 'SLOW · alive' : 'healthy');
+    el('text', { x: 740, y: w.y + 18, 'text-anchor': 'middle', 'font-size': 11.5, 'font-weight': 700 }, g, w.job ? 'processing #' + w.job.id : w.text === 'DEAD' ? '—' : 'idle');
+    el('line', { x1: B3.x + B3.w, y1: w.y, x2: 660, y2: w.y, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
+  });
+}
+function t3Score() { $('m3a').textContent = T3.accepted.size; $('m3b').textContent = T3.expiries; $('m3c').textContent = T3.dups; $('m3d').textContent = T3.lost; }
+const bx = B3.x, bxr = B3.x + B3.w;
+function t3Ready(w) {
+  const ep = T3.epoch;
+  fly($('s3pk'), { x: 660, y: w.y }, { x: bxr, y: w.y }, { color: '#3d5c3d', label: 'READY', dur: 700 }, () => {
+    if (ep !== T3.epoch) return;
+    if (!T3.readyQ.includes(w.i)) T3.readyQ.push(w.i);
+    t3Dispatch(); t3Draw();
+  });
+}
+function t3Submit(si, again) {
+  const s = T3.stations[si], job = again || { id: T3.nextId++, st: si, attempt: 0 };
+  if (!again) { s.pend.push(job.id); T3.jobs[job.id] = job; t3Log('Station ' + 'AB'[si] + ' submits #' + job.id); }
+  const ep = T3.epoch;
+  fly($('s3pk'), { x: 170, y: s.y }, { x: bx, y: s.y }, { color: '#2f5d8a', label: '#' + job.id, dur: 800 }, () => {
+    if (ep !== T3.epoch) return;
+    T3.pendingQ.push(job); t3Dispatch(); t3Draw();
+  });
+  t3Draw();
+}
+function t3Dispatch() {
+  while (T3.readyQ.length && T3.pendingQ.length) {
+    const job = T3.pendingQ.shift(), w = T3.workers[T3.readyQ.shift()];
+    if (T3.accepted.has(job.id)) continue;
+    job.attempt++;
+    const lease = { job, w, deadline: Sim.now + LEASE, live: true };
+    T3.leases.push(lease);
+    const ep = T3.epoch;
+    Sim.after(LEASE, () => {
+      if (ep !== T3.epoch || !lease.live) return;
+      lease.live = false; T3.leases = T3.leases.filter(l => l !== lease); T3.expiries++;
+      t3Log('Lease for #' + job.id + ' on W' + (w.i + 1) + ' expired → back in the queue (W' + (w.i + 1) + ' no longer trusted)');
+      if (!T3.accepted.has(job.id)) { T3.pendingQ.unshift(job); }
+      t3Dispatch(); t3Draw(); t3Score();
+    });
+    fly($('s3pk'), { x: bxr, y: w.y }, { x: 660, y: w.y }, { color: job.attempt > 1 ? '#a67c1f' : '#2f5d8a', label: '#' + job.id + (job.attempt > 1 ? ' try ' + job.attempt : ''), dur: 800 }, () => {
+      if (w.state === 'dead') { T3.lost++; t3Log('#' + job.id + ' sent to W' + (w.i + 1) + ': silence. It said READY, but it was dead.'); t3Score(); t3Draw(); return; }
+      w.job = job; t3Draw();
+      const dur = w.state === 'slow' ? LEASE * 2.4 : 2400 + Math.random() * 2000;
+      Sim.after(dur, () => {
+        if (w.state === 'dead') { w.job = null; t3Draw(); return; }
+        w.job = null; t3Draw();
+        fly($('s3pk'), { x: 660, y: w.y }, { x: bxr, y: w.y }, { color: '#7a2f3d', label: 'result #' + job.id, dur: 700 }, () => {
+          if (ep !== T3.epoch) return;
+          const l = T3.leases.find(x => x.job === job && x.live); if (l) { l.live = false; T3.leases = T3.leases.filter(x => x !== l); }
+          const st = T3.stations[job.st];
+          fly($('s3pk'), { x: bx, y: st.y }, { x: 170, y: st.y }, { color: '#7a2f3d', label: '#' + job.id, dur: 700 }, () => {
+            if (T3.accepted.has(job.id)) { T3.dups++; t3Log('Late result for #' + job.id + ' discarded (already accepted)'); }
+            else { T3.accepted.add(job.id); st.done++; st.pend = st.pend.filter(x => x !== job.id); t3Log('Station ' + 'AB'[job.st] + ' accepted #' + job.id + ' (try ' + job.attempt + ')'); }
+            t3Draw(); t3Score();
+          });
+          t3Draw();
+        });
+        t3Ready(w);
+      });
+    });
+  }
+}
+$('t3a').onclick = () => t3Submit(0);
+$('t3b').onclick = () => t3Submit(1);
+$('t3restart').onclick = () => {
+  T3.epoch++; T3.readyQ = []; T3.pendingQ = []; T3.leases = [];
+  $('s3pk').innerHTML = '';
+  t3Log('Broker restarted: all its queues are gone.');
+  t3Draw();
+  T3.workers.forEach((w, k) => { if (w.state !== 'dead') Sim.after(600 + k * 300, () => t3Ready(w)); });
+  Sim.after(1400, () => {
+    const pend = Object.values(T3.jobs).filter(j => !T3.accepted.has(j.id));
+    if (pend.length) t3Log('Stations resubmit ' + pend.length + ' unfinished job(s).');
+    pend.forEach((j, k) => Sim.after(k * 250, () => t3Submit(j.st, j)));
+  });
+};
+
+/* ---------------- TAB 4: decision helper ---------------- */
+const COSTS = [
+  ['Extra network hop', 'More latency and jitter; payloads pass through a middleman.'],
+  ['Shared failure domain', 'One broker down can affect many apps. Redundancy must be built and tested.'],
+  ['Capacity bottleneck', 'Fan-out, queues, TLS and big payloads all use the broker\'s CPU, memory and bandwidth.'],
+  ['Operational burden', 'Someone owns deployment, upgrades, certificates, monitoring and recovery.'],
+  ['Hidden queue delays', 'A connected consumer can still receive old data. Keep timestamps and deadlines.'],
+  ['Delivery ambiguity', 'The broker receiving your message is not the same as the work being done.'],
+  ['Contract coupling', 'Topic names and schemas are still shared. Versioning still matters.'],
+  ['Security concentration', 'A bad access rule can expose or disrupt many streams at once.'],
+  ['Debugging complexity', 'The path is now producer, broker, consumer. You need correlation IDs and observability.']
+];
+function t4Update() {
+  const who = $('q1').value, off = $('q2').value, ch = $('q3').value;
+  let title, body, extra = '';
+  if (who === 'named') {
+    title = 'Probably direct request and reply';
+    body = 'A broker spreads messages around. You want one specific service to answer you, and an intermediary adds a hop without removing much work.';
+  } else if (who === 'all') {
+    if (off === 'drop') { title = 'Publish/subscribe broker'; body = 'Fan-out with no catch-up is the simplest case. Think EMQX-style MQTT with fire-and-forget or QoS 1 delivery.'; }
+    else if (off === 'latest') { title = 'Publish/subscribe broker with a retained value'; body = 'New subscribers get the latest value instantly. Remember a retained message is one value per topic, not a history. Show its timestamp and mark it stale.'; }
+    else if (off === 'queue') { title = 'Publish/subscribe broker with persistent sessions'; body = 'A subscriber that reconnects can catch up, but only within session expiry and queue limits. Size those on purpose, and keep device-side storage if long outages must lose nothing.'; }
+    else { title = 'A durable log, not just a broker'; body = 'Replay means keeping history. A queue forgets a message once it is consumed. Look at a replayable event log (Kafka-style systems are the usual example; that example is my addition) or write to a database.'; }
+  } else {
+    if (off === 'drop') { title = 'A small broker you build, if jobs are replayable'; body = 'This is the ZeroMQ story: a ready-worker queue, leases and station-side resubmission. You own scheduling, monitoring and security.'; }
+    else if (off === 'latest') { title = 'Re-think: is it a job or a state?'; body = 'If only the latest matters, you are really sharing state (a setpoint, a status). Consider pub/sub with a retained value instead of a job queue.'; }
+    else if (off === 'queue') { title = 'A durable task broker'; body = 'Accepted jobs must survive a restart and be acknowledged. RabbitMQ with persistence and acknowledgements is the example the notes use. It is a different design from the ZeroMQ story.'; }
+    else { title = 'A durable task broker plus a ledger'; body = 'Keep a record of every accepted job, make workers idempotent, and expect some jobs to run twice.'; }
+    extra = ' Also ask: is the work safe to repeat? A timeout does not prove the first worker stopped. Payments and actuator commands are not.';
+  }
+  if (ch === 'stable' && who !== 'one') extra += ' With only a few stable peers, you may not need a broker at all. Direct communication has fewer parts to run and no extra hop.';
+  if (ch === 'changing' && who === 'named') extra += ' Many changing peers do add discovery pain. A gateway or service registry may help, and that is broker-like work too.';
+  $('verdict').innerHTML = '<h3>' + title + '</h3>' + body + (extra ? '<br><span class="warn">' + extra + '</span>' : '');
+}
+['q1', 'q2', 'q3'].forEach(i => $(i).onchange = t4Update);
+COSTS.forEach(([a, b]) => { const d = document.createElement('div'); d.className = 'card'; d.innerHTML = '<h3></h3><span></span>'; d.querySelector('h3').textContent = a; d.querySelector('span').textContent = b; $('costs').appendChild(d); });
+
+/* ---------------- shell ---------------- */
+const state = { tab: 1 };
+function show(n) {
+  state.tab = n;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.t === n));
+  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+  Sim.clear();
+  if (n === 1) { T1.flash = -1; t1Render(); }
+  if (n === 2) { t2Init(); t2Test(); }
+  if (n === 3) t3Init();
+  if (n === 4) t4Update();
+  post();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(+t.dataset.t));
+$('speed').onchange = e => { Sim.speed = +e.target.value; };
+$('pause').onclick = () => { Sim.paused = !Sim.paused; $('pause').textContent = Sim.paused ? 'Resume' : 'Pause'; };
+function post() { try { window.parent.postMessage({ brokerVizHeight: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); } catch (e) {} }
+new ResizeObserver(post).observe(document.body);
+show(1);
+</script>
+</body>
+</html>
