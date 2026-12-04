@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amortization Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .stats { display:flex; flex-wrap:wrap; gap:6px 26px; margin:6px 0 10px; }
+  .stat b { display:block; font:700 1.35rem Georgia,serif; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:.74rem; color:var(--muted); }
+  .bars2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  @media (max-width:760px) { .bars2 { grid-template-columns:1fr; } }
+</style>
+</head>
+<body data-viz="amortViz">
+<h2>Amortization: Play With It</h2>
+<p class="lead">Three tabs. Tab 1 is the money version, tab 2 is the std::vector version (watch it copy), tab 3 shows when the average is not good enough. All numbers are made up for the demo.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Mortgage</button>
+    <button class="tab" role="tab" data-t="2">2 · push_back</button>
+    <button class="tab" role="tab" data-t="3">3 · When it breaks down</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label class="sl">Loan <b id="m-loan-v"></b><input type="range" id="m-loan" min="100000" max="600000" step="10000" value="300000"></label>
+    <label class="sl">Interest rate <b id="m-rate-v"></b><input type="range" id="m-rate" min="1" max="9" step="0.1" value="4.4"></label>
+    <label class="sl">Years <b id="m-years-v"></b><input type="range" id="m-years" min="10" max="30" step="1" value="30"></label>
+  </div>
+  <div class="stage">
+    <svg id="s1" viewBox="0 0 840 250" role="img" aria-label="Each year's payments split into interest and principal"></svg>
+  </div>
+  <div class="legend"><span><i style="background:#a67c1f"></i>Interest</span><span><i style="background:#2f5d8a"></i>Principal</span></div>
+  <div class="controls">
+    <button class="btn green" id="m-play">Play through the years</button>
+    <label class="sl">Look at year <b id="m-year-v"></b><input type="range" id="m-year" min="1" max="30" step="1" value="1"></label>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Every month, the same payment</h3>
+      <div class="stats"><div class="stat"><b id="m-pay"></b><span>monthly payment</span></div><div class="stat"><b id="m-tint"></b><span>total interest over the loan</span></div></div>
+    </div>
+    <div class="card"><h3 id="m-yt">That year</h3>
+      <div class="stats"><div class="stat"><b id="m-yi"></b><span>of payments is interest</span></div><div class="stat"><b id="m-yp"></b><span>is principal</span></div><div class="stat"><b id="m-yb"></b><span>loan left at year end</span></div></div>
+    </div>
+  </div>
+  <p class="note">Early on most of the payment is interest, later most is principal, yet you pay the same amount every month. That is amortization.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <button class="btn green" id="v-push">push_back</button>
+    <button class="btn" id="v-auto">Auto-push to 17</button>
+    <button class="btn alt" id="v-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 250" role="img" aria-label="A vector's memory block, copied into a bigger one when full"><g id="s2base"></g><g id="s2pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>item in the block</span><span><i style="background:#a67c1f"></i>item being copied</span></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>size (items stored)</span><b id="v-size">0</b></div>
+      <div class="metric"><span>cap (slots reserved)</span><b id="v-cap">0</b></div>
+      <div class="metric"><span>cost of last push (1 + copies)</span><b id="v-last">-</b></div>
+      <div class="metric"><span>total copies so far</span><b id="v-copies">0</b></div>
+      <div class="metric"><span>average cost per push</span><b id="v-avg">-</b></div>
+    </div>
+    <div class="card"><h3>Cost of each push (orange) and the running average (blue)</h3>
+      <svg id="s2c" viewBox="0 0 400 150" role="img" aria-label="Cost of each push with running average"></svg>
+      <div class="log" id="v-log" style="min-height:3em;max-height:5em"><div>Press push_back. Newest line on top.</div></div>
+    </div>
+  </div>
+  <p class="note">Watch for pushes 1, 2, 3, 5, 9, 17: those are the ones that copy. Everything between is cheap.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <label class="sl">Number of push_backs <b id="r-n-v"></b><select id="r-n"><option>100</option><option selected>1000</option><option>10000</option><option>100000</option></select></label>
+    <button class="btn green" id="r-run">Run both</button>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Plain push_back</h3><div id="r-a"></div></div>
+    <div class="card"><h3>reserve(N) first</h3><div id="r-b"></div></div>
+  </div>
+  <div class="verdict" id="r-v"><h3>Press "Run both"</h3>The average looks the same. Compare the worst single push.</div>
+  <p class="note">The guarantee is amortized O(1): on average, not for any single call. Real-time and robotics code cares about the worst call, so it reserves first.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+const money=n=>'$'+Math.round(n).toLocaleString('en-US');
+
+/* ---------- Tab 1: mortgage ---------- */
+function mortgage(){
+  const P=+$('#m-loan').value, r=+$('#m-rate').value/1200, Y=+$('#m-years').value, n=Y*12;
+  const pay=P*r/(1-Math.pow(1+r,-n)); let bal=P; const yrs=[];
+  for(let y=0;y<Y;y++){let i=0,p=0;for(let m=0;m<12;m++){const a=bal*r,b=pay-a;i+=a;p+=b;bal-=b;}yrs.push({i,p,bal:Math.max(bal,0)});}
+  return {P,pay,Y,yrs,tint:pay*n-P};
+}
+function draw1(){
+  const m=mortgage(); $('#m-loan-v').textContent=money(m.P); $('#m-rate-v').textContent=(+$('#m-rate').value).toFixed(1)+'%'; $('#m-years-v').textContent=m.Y;
+  const ys=$('#m-year'); ys.max=m.Y; if(+ys.value>m.Y) ys.value=m.Y; const sel=+ys.value; $('#m-year-v').textContent=sel;
+  $('#m-pay').textContent=money(m.pay); $('#m-tint').textContent=money(m.tint);
+  const svg=$('#s1'); svg.innerHTML=''; const L=60,R=830,T=14,B=210,top=m.pay*12,bw=(R-L)/m.Y;
+  el('line',{x1:L,x2:R,y1:T,y2:T,stroke:'#cdd6cc'},svg); el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#cdd6cc'},svg);
+  svgText(svg,L-6,T+4,money(top),{'text-anchor':'end','font-size':11,fill:'#5c675d'}); svgText(svg,L-6,B+4,'$0',{'text-anchor':'end','font-size':11,fill:'#5c675d'});
+  m.yrs.forEach((d,k)=>{const x=L+k*bw+1,w=Math.max(bw-2,1),hp=d.p/top*(B-T),hi=d.i/top*(B-T),op=k+1===sel?1:.5;
+    el('rect',{x,y:B-hp,width:w,height:hp,fill:'#2f5d8a',opacity:op},svg); el('rect',{x,y:B-hp-hi,width:w,height:hi,fill:'#a67c1f',opacity:op},svg);});
+  svgText(svg,L,B+20,'Year 1',{'font-size':11,fill:'#5c675d'}); svgText(svg,R,B+20,'Year '+m.Y,{'text-anchor':'end','font-size':11,fill:'#5c675d'});
+  svgText(svg,L+(sel-1)*bw+bw/2,B+36,'▲ year '+sel,{'text-anchor':'middle','font-size':12,fill:'#7a2f3d','font-weight':700});
+  const d=m.yrs[sel-1],t=d.i+d.p; $('#m-yt').textContent='Year '+sel;
+  $('#m-yi').textContent=Math.round(d.i/t*100)+'%'; $('#m-yp').textContent=Math.round(d.p/t*100)+'%'; $('#m-yb').textContent=money(d.bal);
+}
+['#m-loan','#m-rate','#m-years','#m-year'].forEach(s=>$(s).addEventListener('input',draw1));
+$('#m-play').addEventListener('click',async()=>{cancelAll();const ys=$('#m-year');const max=+ys.max;ys.value=1;draw1();
+  for(let y=1;y<=max;y++){ys.value=y;draw1();if(!await sleep(260))return;}});
+draw1();
+
+/* ---------- Tab 2: push_back ---------- */
+const MAXP=40; let cap,size,copies,pushes,costs,rowA,rowB,busy;
+const base=$('#s2base'),pk=$('#s2pk');
+function reset2(){cancelAll();cap=0;size=0;copies=0;pushes=0;costs=[];rowA={cap:0,filled:0};rowB=null;busy=false;pk.innerHTML='';$('#v-log').innerHTML='<div>Press push_back. Newest line on top.</div>';draw2();}
+const cw=r=>Math.max(8,Math.min(30,Math.floor(760/Math.max(r.cap,1))-4));
+const slotC=(r,y,i)=>[40+i*(cw(r)+4)+cw(r)/2,y+15];
+function row(g,r,y,label,fillc){
+  svgText(g,40,y-8,label,{'font-size':11,fill:'#5c675d'});
+  for(let i=0;i<r.cap;i++){const w=cw(r);el('rect',{x:40+i*(w+4),y,width:w,height:30,rx:4,fill:i<r.filled?fillc:'#f7f6f2',stroke:i<r.filled?fillc:'#cdd6cc','stroke-dasharray':i<r.filled?'':'3 3'},g);}
+}
+function draw2(){
+  base.innerHTML=''; svgText(base,40,22,'Your item',{'font-size':11,fill:'#5c675d'}); el('rect',{x:40,y:28,width:30,height:30,rx:4,fill:'#7a2f3d'},base);
+  row(base,rowA,110,rowA.cap?`Heap block (cap ${rowA.cap})`:'Heap block (nothing allocated yet, cap 0)','#2f5d8a');
+  if(rowB) row(base,rowB,200,`New block (cap ${rowB.cap}), allocated by malloc`,'#2f5d8a');
+  $('#v-size').textContent=size;$('#v-cap').textContent=cap;$('#v-last').textContent=costs.length?costs[costs.length-1]:'-';$('#v-copies').textContent=copies;
+  $('#v-avg').textContent=pushes?((pushes+copies)/pushes).toFixed(2):'-';
+  $('#v-push').disabled=busy||pushes>=MAXP;$('#v-auto').disabled=busy||pushes>=MAXP;
+  const c=$('#s2c');c.innerHTML='';const mx=Math.max(6,...costs),bw=380/MAXP;
+  el('line',{x1:10,x2:390,y1:130,y2:130,stroke:'#cdd6cc'},c);svgText(c,10,12,'max '+mx,{'font-size':10,fill:'#5c675d'});
+  costs.forEach((v,k)=>{const h=v/mx*110;el('rect',{x:10+k*bw+.5,y:130-h,width:bw-1,height:h,fill:'#a67c1f'},c);});
+  if(costs.length>1){let cum=0,pts=[];costs.forEach((v,k)=>{cum+=v;pts.push((10+k*bw+bw/2).toFixed(1)+','+(130-cum/(k+1)/mx*110).toFixed(1));});el('polyline',{points:pts.join(' '),fill:'none',stroke:'#2f5d8a','stroke-width':2.5},c);}
+}
+const L2=m=>logTo($('#v-log'),m);
+async function push(){
+  if(busy||pushes>=MAXP) return; busy=true; draw2();
+  try{
+    let cost=1;
+    if(size===cap){
+      const ncap=cap===0?1:cap*2; L2(`push ${pushes+1}: size == cap (${cap}), full. malloc ${ncap}`);
+      rowB={cap:ncap,filled:0}; draw2(); if(!await sleep(500)) return;
+      const ms=Math.max(140,520-size*25);
+      for(let i=0;i<size;i++){
+        const a=slotC(rowA,110,i),b=slotC(rowB,200,i);
+        if(!await fly(pk,a,b,{color:'#a67c1f',r:6,ms})) return;
+        rowB.filled++;copies++;cost++;draw2();
+      }
+      if(size>0) L2(`copied ${size} item${size>1?'s':''}, free the old block`);
+      rowA=rowB;rowB=null;cap=ncap;draw2(); if(!await sleep(350)) return;
+    }
+    const from=[55,43],to=slotC(rowA,110,size);
+    if(!await fly(pk,from,to,{color:'#7a2f3d',r:7,ms:420})) return;
+    rowA.filled++;size++;pushes++;costs.push(cost);
+    L2(`push ${pushes}: cost ${cost}${cost>1?' (expensive)':' (cheap)'}`); draw2();
+  } finally { busy=false; draw2(); }
+}
+$('#v-push').addEventListener('click',push);
+$('#v-auto').addEventListener('click',async()=>{while(pushes<17&&!S.stop){await push(); if(busy)return; if(!await sleep(150))return;}});
+$('#v-reset').addEventListener('click',reset2);
+tabHooks[2]=reset2; reset2();
+
+/* ---------- Tab 3: reserve ---------- */
+function simulate(n,reserve){
+  let cap=reserve?n:0,size=0,copies=0,worst=1,reallocs=0;
+  for(let i=0;i<n;i++){let c=1;if(size===cap){const nc=cap===0?1:cap*2;c+=size;copies+=size;cap=nc;reallocs++;}size++;worst=Math.max(worst,c);}
+  return {worst,avg:(n+copies)/n,copies,reallocs};
+}
+function card(r,max){return `<div class="metric"><span>reallocations</span><b>${r.reallocs}</b></div><div class="metric"><span>total copies</span><b>${r.copies.toLocaleString()}</b></div><div class="metric"><span>average cost per push</span><b>${r.avg.toFixed(2)}</b></div><div class="metric"><span>worst single push</span><b class="${r.worst>10?'bad':'good'}">${r.worst.toLocaleString()}</b></div>`;}
+function run3(){const n=+$('#r-n').value;$('#r-n-v').textContent=n.toLocaleString();const a=simulate(n,false),b=simulate(n,true);
+  $('#r-a').innerHTML=card(a);$('#r-b').innerHTML=card(b);
+  $('#r-v').innerHTML=`<h3>Same average, very different worst case</h3>Plain: one push copies ${(a.worst-1).toLocaleString()} items in a single call (a stall). With reserve: the worst push costs ${b.worst}.`;}
+$('#r-run').addEventListener('click',run3); $('#r-n').addEventListener('change',run3); run3();
+</script>
+</body>
+</html>

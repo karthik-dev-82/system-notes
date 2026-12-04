@@ -25,6 +25,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🔌 **[Linux Devices](docs/source/linux_devices.rst)** | Block/char/network/terminal/pseudo devices, and USB layering | `/dev`, `lsblk`, `ttyACM`/`ttyUSB`, `udevadm`, PTYs |
 | 🎮 **[USB Device Binding (Interactive)](docs/source/usb_binding_interactive.rst)** | Interactive USB driver binding -- class vs. vendor-chip matching, live minor-number allocation | `cdc_acm`, `ftdi_sio`/`cp210x`/`ch341`/`pl2303`, `/dev/ttyUSB*` |
 | 🎮 **[Terminal Sessions (Interactive)](docs/source/tty_sessions_interactive.rst)** | Interactive PTY/console/serial session allocation -- shared pts pool, console switching, `who` | `/dev/pts/N`, `tty1`-`tty6`, `ttyS0`, `who` |
+| 🎮 **[APT vs Snap (Interactive)](docs/source/apt_vs_snap_interactive.rst)** | Shared pantry vs sealed meal kit -- watch what each installs and downloads, then spoil one library and see who breaks | APT, Snap, shared libraries, sandbox, `apt install`, `snap install` |
 | 🎮 **[Linux Filesystem Basics (Interactive)](docs/source/linux_fs_basics_interactive.rst)** | Interactive inodes/links and mounting/VFS -- the foundation OverlayFS builds on | inodes, hard links, symlinks, mount points, VFS |
 | 🎮 **[OverlayFS (Interactive)](docs/source/overlayfs_interactive.rst)** | Interactive OverlayFS -- read/write/delete across layers, watch copy-up and whiteouts | lowerdir, upperdir, merged view, copy-up, whiteouts |
 | 🎮 **[Process Address Space (Interactive)](docs/source/process_memory_layout_interactive.rst)** | Interactive process address space -- click code to see where it lands, then watch ASLR reshuffle it | text/data/bss/heap/mmap/stack segments, ASLR |
@@ -40,6 +41,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[LIDAR Point Clouds (Interactive)](docs/source/lidar_pointcloud_interactive.rst)** | Interactive LIDAR ray-casting -- real ray-vs-wall geometry, real round-trip time-of-flight math | ray casting, point cloud, terrestrial vs. mobile scanning |
 | 🎮 **[SLAM Scan Matching (Interactive)](docs/source/slam_scan_matching_interactive.rst)** | Interactive SLAM -- odometry drift vs. real ICP scan-matching correction, side by side, with a live 100-trial statistic | ICP, point-to-point matching, pose estimation, dead reckoning |
 | 🎮 **[ROS 1 vs ROS 2 (Interactive)](docs/source/ros1_vs_ros2_interactive.rst)** | ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters | ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters |
+| 🎮 **[ros_babel_fish (Interactive)](docs/source/ros_babel_fish_interactive.rst)** | Subscribe to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 `header.seq` break | ros_babel_fish, dynamic subscription, runtime vs compile-time errors, MQTT |
 | 🎮 **[SSH Handshake (Interactive)](docs/source/ssh_secure_shell_interactive.rst)** | Interactive SSH handshake -- a real toy-scale Diffie-Hellman exchange, host-key MITM detection, and both auth methods | Diffie-Hellman, host key fingerprints, password vs. public-key auth |
 | 🔐 **[SSH: Your Secret Internet Tunnel](docs/source/ssh_secure_shell.rst)** | How the SSH handshake, encryption, and key auth actually work | key exchange, host keys, password vs. key auth, tunneling |
 | 🎮 **[DNS Resolution (Interactive)](docs/source/dns_resolution_interactive.rst)** | Interactive DNS resolver -- walk root/TLD/authoritative, then watch layered TTL caching and CNAME-following in action | recursive resolver, referral chain, TTL caching, CNAME |
@@ -89,6 +91,13 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[Message Brokers (Interactive)](docs/source/message_broker_interactive.rst)** | Why a broker exists, via a greenhouse fan-out (MQTT) and an image-job queue (ZeroMQ), with a decision helper and the costs | pub/sub, fan-out, work queue, retained message, QoS, lease, retry |
 | 🎮 **[Bitcoin Mining (Interactive)](docs/source/bitcoin_mining_interactive.rst)** | Interactive Bitcoin mining -- real SHA-256 in your browser, tamper with a block and watch the cascade | proof of work, SHA-256, block hashing, 51% attack cost |
 | ₿ **[Bitcoin, Distributed Ledgers & Zcash](docs/source/bitcoin_distributed_ledgers_zcash.rst)** | Bitcoin, distributed ledgers, and Zcash explained with analogies | blockchain, proof of work, mining, zero-knowledge proofs |
+
+### Interesting Ideas
+
+| Reference Guide | Primary Focus | Key Utilities Covered |
+| --- | --- | --- |
+| 🎮 **[Amortization (Interactive)](docs/source/amortization_interactive.rst)** | One word, two worlds -- a mortgage's interest/principal split and `std::vector::push_back`'s doubling, with a live copy animation and the `reserve()` fix | amortized O(1), reallocation, `reserve`, principal, interest |
+| 🎮 **[Standard Deviation (Interactive)](docs/source/standard_deviation_interactive.rst)** | Standard deviation as a consistency meter -- darts, cookies, the recipe drawn as real squares, and 500 students on a bell curve | mean, SD, variance, 68-95-99.7 rule |
 
 ### C++ Notes
 
@@ -174,6 +183,7 @@ system-notes/
         ├── linux_devices.rst
         ├── usb_binding_interactive.rst
         ├── tty_sessions_interactive.rst
+        ├── apt_vs_snap_interactive.rst
         ├── linux_fs_basics_interactive.rst
         ├── overlayfs_interactive.rst
         ├── process_memory_layout_interactive.rst
@@ -189,8 +199,11 @@ system-notes/
         ├── lidar_pointcloud_interactive.rst
         ├── slam_scan_matching_interactive.rst
         ├── ros1_vs_ros2_interactive.rst
+        ├── ros_babel_fish_interactive.rst
         ├── ssh_secure_shell_interactive.rst
         ├── ssh_secure_shell.rst
+        ├── amortization_interactive.rst
+        ├── standard_deviation_interactive.rst
         ├── dns_resolution_interactive.rst
         ├── rest_api_interactive.rst
         ├── rest_vs_rpc_interactive.rst
@@ -270,6 +283,7 @@ system-notes/
             ├── poe_the_poet_widget.html
             ├── usb_binding_widget.html
             ├── tty_sessions_widget.html
+            ├── apt_vs_snap_visualizer.html
             ├── net_bridge_widget.html
             ├── net_tuntap_widget.html
             ├── net_vlan_widget.html
@@ -330,6 +344,9 @@ system-notes/
             ├── lidar_pointcloud_widget.html
             ├── slam_scan_matching_widget.html
             ├── ros1_vs_ros2_visualizer.html
+            ├── ros_babel_fish_visualizer.html
+            ├── amortization_visualizer.html
+            ├── standard_deviation_visualizer.html
             ├── spdlog_sinks_widget.html
             ├── cpp_memory_widget.html
             ├── cpp_unique_ptr_widget.html

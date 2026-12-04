@@ -17,6 +17,7 @@ worth writing down and coming back to.
    linux_devices
    usb_binding_interactive
    tty_sessions_interactive
+   apt_vs_snap_interactive
 
 .. toctree::
    :hidden:
@@ -166,12 +167,21 @@ worth writing down and coming back to.
 .. toctree::
    :hidden:
    :maxdepth: 2
+   :caption: Interesting Ideas
+
+   amortization_interactive
+   standard_deviation_interactive
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
    :caption: Robotics
 
    lidar_slam
    lidar_pointcloud_interactive
    slam_scan_matching_interactive
    ros1_vs_ros2_interactive
+   ros_babel_fish_interactive
 
 .. toctree::
    :hidden:
@@ -244,6 +254,9 @@ Shell & System Basics
    * - :doc:`tty_sessions_interactive`
      - Play With It: PTY/console/serial session allocation, live
      - ``/dev/pts/N``, ``tty1``-``tty6``, ``ttyS0``, ``who``
+   * - :doc:`apt_vs_snap_interactive`
+     - Play With It: a shared pantry (APT) vs sealed meal kits (Snap) -- watch what each downloads, then spoil one library and see who breaks
+     - APT, Snap, shared libraries, sandbox, ``apt install``, ``snap install``
 
 Networking
 -----------------
@@ -602,6 +615,24 @@ System Design
      - Play With It: why a broker exists, shown through a greenhouse fan-out (MQTT topics, retained values, QoS 1 duplicates) and an image-job queue (ready workers, leases, retries), plus a decision helper and the costs
      - message broker, pub/sub, fan-out, work queue, MQTT, ZeroMQ, retained message, QoS, lease
 
+Interesting Ideas
+-----------------
+
+.. list-table::
+   :class: longtable
+   :header-rows: 1
+   :widths: 25 30 45
+
+   * - Reference Guide
+     - Primary Focus
+     - Key Utilities Covered
+   * - :doc:`amortization_interactive`
+     - Play With It: one word, two worlds -- a mortgage's interest/principal split and ``std::vector::push_back`` doubling, with a live copy animation and the ``reserve()`` fix
+     - amortized O(1), reallocation, ``reserve``, principal, interest
+   * - :doc:`standard_deviation_interactive`
+     - Play With It: standard deviation as a consistency meter -- darts, cookies, the recipe drawn as real squares, and 500 students on a bell curve
+     - mean, SD, variance, 68-95-99.7 rule
+
 Robotics
 -----------------
 
@@ -625,6 +656,9 @@ Robotics
    * - :doc:`ros1_vs_ros2_interactive`
      - Play With It: ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters
      - ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters
+   * - :doc:`ros_babel_fish_interactive`
+     - Play With It: subscribing to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 header.seq break
+     - ros_babel_fish, dynamic subscription, runtime vs. compile-time errors, MQTT
 
 C++ Notes
 -----------------
