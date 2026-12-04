@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conan Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .picks { display:flex; flex-wrap:wrap; gap:6px 14px; }
+  .picks label { display:flex; gap:5px; align-items:center; font:600 .8rem ui-monospace,Menlo,monospace; color:var(--ink); cursor:pointer; }
+  .controls select { min-width:120px; }
+  .controls .fld { display:flex; flex-direction:column; gap:2px; font-size:.74rem; color:var(--muted); }
+  pre.code { background:var(--soft); border:1px solid var(--border); border-radius:8px; padding:8px 10px; margin:0; font:.78rem/1.5 ui-monospace,Menlo,monospace; overflow-x:auto; }
+</style>
+</head>
+<body data-viz="conanViz">
+<h2>Conan: Play With It</h2>
+<p class="lead">Three tabs. Tab 1 follows a shopping list through the cache and the warehouse. Tab 2 shows why your settings decide which prebuilt binary you get. Tab 3 shows what the generators write and why CMake needs them. The library list, versions and timings are simplified or invented for teaching.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Shopping trip</button>
+    <button class="tab" role="tab" data-t="2">2 · Settings vs binaries</button>
+    <button class="tab" role="tab" data-t="3">3 · Generators</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel active" id="p1">
+  <div class="controls">
+    <span class="note" style="margin:0">Your <code>[requires]</code> list:</span>
+    <div class="picks" id="picks"></div>
+  </div>
+  <div class="controls">
+    <button class="btn green" id="t1run">conan install .</button>
+    <button class="btn alt" id="t1clear">Clear local cache</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 840 350" role="img" aria-label="A project's requirements resolved through the local cache and the Conan Center warehouse"><g id="s1base"></g><g id="s1pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#cdd6cc"></i>waiting</span><span><i style="background:#a67c1f"></i>checking</span><span><i style="background:#3d5c3d"></i>found in local cache</span><span><i style="background:#2f5d8a"></i>downloaded from the warehouse</span></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>Packages Conan resolved</span><b id="m1a">0</b></div>
+      <div class="metric"><span>Brought in by dependencies (you did not ask)</span><b id="m1b">0</b></div>
+      <div class="metric"><span>Found in the local cache</span><b id="m1c">0</b></div>
+      <div class="metric"><span>Downloaded this run</span><b id="m1d">0</b></div>
+    </div>
+    <div class="card"><h3>Log</h3><div class="log" id="log1"><div>Press "conan install ." Newest line on top.</div></div></div>
+  </div>
+  <p class="note">Try this: run it once, then run it again. The second run downloads nothing because everything is already in the cache. Then tick one more library and run again: only the new package, plus anything it needs, is downloaded.</p>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="p2">
+  <div class="controls">
+    <div class="fld">OS<select id="os"><option>Linux</option><option>Windows</option><option>macOS</option></select></div>
+    <div class="fld">Compiler<select id="cc"><option>gcc-12</option><option>gcc-13</option><option>msvc-193</option><option>clang-15</option></select></div>
+    <div class="fld">Build type<select id="bt"><option>Release</option><option>Debug</option></select></div>
+    <div class="fld">Linking<select id="lk"><option>static</option><option>shared</option></select></div>
+    <span class="sep"></span>
+    <button class="btn green" id="t2a">conan install .</button>
+    <button class="btn" id="t2b">conan install . --build=missing</button>
+    <button class="btn alt" id="t2c">Clear</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 330" role="img" aria-label="Prebuilt binaries in the warehouse matched against your settings"><g id="s2base"></g><g id="s2pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Your request</h3>
+      <div class="metric"><span>Settings</span><b id="m2s" style="font-size:.85rem"></b></div>
+      <div class="metric"><span>package_id (illustrative hash)</span><b id="m2id"></b></div>
+      <div class="metric"><span>Prebuilt binary on the shelf?</span><b id="m2m"></b></div>
+    </div>
+    <div class="card"><h3>Log</h3><div class="log" id="log2"><div>Pick settings, then press an install button. Newest line on top.</div></div></div>
+  </div>
+  <div class="verdict" id="v2"><h3>Same library, different binary</h3>Conan turns your settings into a package_id. A prebuilt binary is only usable when its package_id matches yours exactly.</div>
+  <p class="note">Try this: leave Linux, gcc-12, Release, static and install (a match). Change to Debug, shared, or a different compiler: the id changes and the shelf has no match. Press the plain install, then the <code>--build=missing</code> one.</p>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="p3">
+  <div class="controls">
+    <label><input type="checkbox" id="g-tc" checked> CMakeToolchain</label>
+    <label><input type="checkbox" id="g-dp" checked> CMakeDeps</label>
+    <span class="sep"></span>
+    <button class="btn green" id="t3i">conan install .</button>
+    <button class="btn" id="t3c">cmake (configure)</button>
+    <button class="btn alt" id="t3r">Reset</button>
+  </div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 300" role="img" aria-label="Files written by Conan generators and read by CMake"><g id="s3base"></g><g id="s3pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Your CMakeLists.txt</h3>
+<pre class="code">find_package(ZLIB REQUIRED)
+find_package(fmt REQUIRED)
+add_executable(app src/main.cpp)
+target_link_libraries(app ZLIB::ZLIB fmt::fmt)</pre>
+      <p class="note" style="margin:6px 0 0">Configure command: <code>cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake</code></p>
+    </div>
+    <div class="card"><h3>Log</h3><div class="log" id="log3"><div>Press "conan install ." Newest line on top.</div></div></div>
+  </div>
+  <div class="verdict" id="v3"><h3>The translator</h3>Conan downloads the libraries. The generators translate that into files your build system understands.</div>
+  <p class="note">Try this: untick CMakeDeps, install, then run cmake. <code>find_package(fmt)</code> has nothing to read. Tick it back and repeat.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+/* ---------- shared drawing helpers ---------- */
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+
+/* ---------- Tab 1: shopping trip ---------- */
+const CAT={'fmt/10.1.0':[],'spdlog/1.12.0':['fmt/10.1.0'],'zlib/1.3':[],'openssl/3.1.2':['zlib/1.3'],'libcurl/8.2.1':['openssl/3.1.2','zlib/1.3'],'nlohmann_json/3.11.2':[],'catch2/3.4.0':[]};
+const NAMES=Object.keys(CAT);
+let sel=new Set(['spdlog/1.12.0','libcurl/8.2.1']), cache=new Set(), state={}, busy1=false, hits=0, dls=0;
+const b1=$('#s1base'), p1=$('#s1pk'), WH=[640,16,190,150], CA=[640,196,190,150], WHC=[735,91];
+$('#picks').innerHTML=NAMES.map(n=>`<label><input type="checkbox" value="${n}"${sel.has(n)?' checked':''}> ${n}</label>`).join('');
+function graph(){
+  const nodes=new Set(); const add=n=>{if(nodes.has(n))return;nodes.add(n);CAT[n].forEach(add);}; [...sel].forEach(add);
+  const depth={}; nodes.forEach(n=>depth[n]=sel.has(n)?0:1);
+  for(let k=0;k<6;k++) nodes.forEach(n=>CAT[n].forEach(d=>{ if(nodes.has(d)) depth[d]=Math.max(depth[d],depth[n]+1); }));
+  const cols={}; NAMES.filter(n=>nodes.has(n)).forEach(n=>{(cols[depth[n]]=cols[depth[n]]||[]).push(n);});
+  const pos={}; Object.keys(cols).forEach(d=>cols[d].forEach((n,i)=>{pos[n]=[210+d*135,30+i*46,122,34];}));
+  return {nodes:[...nodes],depth,pos};
+}
+const COLOR={pending:['#f7f6f2','#cdd6cc'],check:['#f3e8c9','#a67c1f'],hit:['#dfeedd','#3d5c3d'],dl:['#dce8f4','#2f5d8a']};
+function draw1(){
+  const G=graph(); b1.innerHTML='';
+  box(b1,[16,16,170,64+sel.size*18],'#ffffff','#7a2f3d'); T(b1,26,34,'conanfile.txt',{'font-weight':700,fill:'#7a2f3d'}); T(b1,26,52,'[requires]',{'font-size':11,fill:'#5c675d'});
+  [...sel].forEach((n,i)=>T(b1,26,70+i*18,n,{'font-size':11,'font-family':'ui-monospace,Menlo,monospace'}));
+  G.nodes.forEach(n=>CAT[n].forEach(d=>{ if(!G.pos[d]) return; const a=G.pos[n],c=G.pos[d]; el('line',{x1:a[0]+a[2],y1:a[1]+a[3]/2,x2:c[0],y2:c[1]+c[3]/2,stroke:'#9aa39b','stroke-width':1.5},b1); }));
+  G.nodes.forEach(n=>{ const r=G.pos[n],c=COLOR[state[n]||'pending']; box(b1,r,c[0],c[1],sel.has(n)?'':'4 3',6); T(b1,r[0]+r[2]/2,r[1]+21,n,{'text-anchor':'middle','font-size':10.5,'font-family':'ui-monospace,Menlo,monospace'}); });
+  T(b1,210,12,'dependency graph (dashed = you did not ask for it)',{'font-size':10,fill:'#5c675d'});
+  box(b1,WH,'#eef3f8','#2f5d8a'); T(b1,WH[0]+95,WH[1]+26,'Conan Center',{'text-anchor':'middle','font-weight':700,fill:'#2f5d8a','font-size':13}); T(b1,WH[0]+95,WH[1]+46,'the warehouse',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  T(b1,WH[0]+95,WH[1]+84,'all recipes and',{'text-anchor':'middle','font-size':11,fill:'#5c675d'}); T(b1,WH[0]+95,WH[1]+100,'prebuilt binaries',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  box(b1,CA,'#ffffff','#3d5c3d'); T(b1,CA[0]+95,CA[1]+22,'Local cache',{'text-anchor':'middle','font-weight':700,fill:'#3d5c3d','font-size':13});
+  if(!cache.size) T(b1,CA[0]+95,CA[1]+80,'empty',{'text-anchor':'middle','font-size':11,fill:'#9aa39b'});
+  [...cache].forEach((n,i)=>T(b1,CA[0]+12,CA[1]+44+i*15,n,{'font-size':10.5,'font-family':'ui-monospace,Menlo,monospace'}));
+  const direct=[...sel].length; $('#m1a').textContent=Object.keys(state).length?G.nodes.length:0; $('#m1b').textContent=Object.keys(state).length?G.nodes.length-direct:0; $('#m1c').textContent=hits; $('#m1d').textContent=dls;
+  $('#t1run').disabled=busy1||!sel.size; $$('#picks input').forEach(i=>i.disabled=busy1);
+}
+const L1=m=>logTo($('#log1'),m);
+async function run1(){
+  if(busy1||!sel.size) return; busy1=true; hits=0; dls=0; state={}; const G=graph(); G.nodes.forEach(n=>state[n]='pending'); draw1();
+  try{
+    L1(`conan install: ${[...sel].length} direct, ${G.nodes.length-sel.size} more through dependencies`);
+    const order=[...G.nodes].sort((a,b)=>G.depth[a]-G.depth[b]||NAMES.indexOf(a)-NAMES.indexOf(b));
+    for(const n of order){
+      state[n]='check'; draw1(); if(!await sleep(450)) return;
+      if(cache.has(n)){ state[n]='hit'; hits++; L1(`${n}: found in the local cache`); draw1(); if(!await sleep(250)) return; }
+      else { L1(`${n}: not in cache, downloading from Conan Center`); if(!await fly(p1,WHC,[CA[0]+95,CA[1]+75],{color:'#2f5d8a',ms:700})) return; cache.add(n); state[n]='dl'; dls++; draw1(); }
+    }
+    L1(`done: ${hits} from cache, ${dls} downloaded`);
+  } finally { busy1=false; draw1(); }
+}
+$('#picks').addEventListener('change',e=>{ if(e.target.checked) sel.add(e.target.value); else sel.delete(e.target.value); state={}; draw1(); });
+$('#t1run').addEventListener('click',run1);
+$('#t1clear').addEventListener('click',()=>{cancelAll();busy1=false;cache=new Set();state={};hits=0;dls=0;p1.innerHTML='';$('#log1').innerHTML='<div>Cache cleared. Press "conan install ."</div>';draw1();});
+tabHooks[1]=()=>{busy1=false;p1.innerHTML='';draw1();}; draw1();
+
+/* ---------- Tab 2: settings vs binaries ---------- */
+const SHELF=[['Linux','gcc-12','Release','static'],['Linux','gcc-12','Release','shared'],['Linux','gcc-12','Debug','static'],['Windows','msvc-193','Release','static'],['macOS','clang-15','Release','static']];
+const hid=a=>{let h=5381;const s=a.join('|');for(let i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(16).padStart(8,'0');};
+let local=[], busy2=false, pre=0, built=0, errs=0, secs=0;
+const b2=$('#s2base'), p2=$('#s2pk'), ROW=i=>[26,48+i*36,360,30], MACH=[470,10,350,310];
+const cur=()=>[$('#os').value,$('#cc').value,$('#bt').value,$('#lk').value];
+const matchIdx=()=>SHELF.findIndex(r=>r.join('|')===cur().join('|'));
+function draw2(hl){
+  const id=hid(cur()), mi=matchIdx(); b2.innerHTML='';
+  box(b2,[16,10,380,230],'#eef3f8','#2f5d8a'); T(b2,26,30,'Conan Center: prebuilt zlib/1.3 binaries (illustrative shelf)',{'font-weight':700,fill:'#2f5d8a','font-size':11.5});
+  SHELF.forEach((r,i)=>{const p=ROW(i),isM=i===mi,on=hl===i; box(b2,p,on?'#f3e8c9':isM?'#dfeedd':'#ffffff',on?'#a67c1f':isM?'#3d5c3d':'#cdd6cc','',6);
+    T(b2,p[0]+10,p[1]+19,r.join(' · '),{'font-size':11}); T(b2,p[0]+p[2]-10,p[1]+19,hid(r),{'text-anchor':'end','font-size':10.5,'font-family':'ui-monospace,Menlo,monospace',fill:'#5c675d'}); });
+  box(b2,[16,252,380,68],'#f7f6f2','#cdd6cc','5 4'); T(b2,26,274,'Source code and recipe (always available)',{'font-weight':700,fill:'#5c675d','font-size':11.5}); T(b2,26,294,'can be compiled on your machine, which is slow',{'font-size':11,fill:'#5c675d'});
+  box(b2,MACH,'#ffffff','#3d5c3d'); T(b2,MACH[0]+14,MACH[1]+24,'Your machine: local cache',{'font-weight':700,fill:'#3d5c3d','font-size':13});
+  if(!local.length) T(b2,MACH[0]+175,MACH[1]+110,'no zlib binary yet',{'text-anchor':'middle','font-size':11,fill:'#9aa39b'});
+  local.forEach((l,i)=>{ box(b2,[MACH[0]+14,MACH[1]+40+i*34,320,28],'#dfeedd','#3d5c3d','',6); T(b2,MACH[0]+24,MACH[1]+59+i*34,l.s.join(' · '),{'font-size':10.5}); T(b2,MACH[0]+326,MACH[1]+59+i*34,l.how,{'text-anchor':'end','font-size':10,fill:'#3d5c3d','font-weight':700}); });
+  $('#m2s').textContent=cur().join(' · '); $('#m2id').textContent=id; $('#m2m').innerHTML=mi>=0?'<span class="badge ok">yes</span>':'<span class="badge no">no match</span>';
+  $('#t2a').disabled=busy2; $('#t2b').disabled=busy2; $$('#p2 select').forEach(s=>s.disabled=busy2);
+}
+const L2=m=>logTo($('#log2'),m);
+function say2(h,t){$('#v2').innerHTML=`<h3>${h}</h3>${t}`;}
+async function install2(flag){
+  if(busy2) return; busy2=true; draw2();
+  const s=cur(), id=hid(s), mi=matchIdx();
+  try{
+    if(local.some(l=>l.s.join('|')===s.join('|'))){ L2(`zlib/1.3:${id} is already in your cache, nothing to do`); say2('Already cached','The matching binary is already on your machine, so Conan has nothing to fetch or build.'); return; }
+    L2(`conan install: need zlib/1.3 with package_id ${id}`); if(!await sleep(500)) return;
+    if(mi>=0){
+      draw2(mi); L2('a prebuilt binary matches. downloading it'); if(!await fly(p2,[ROW(mi)[0]+ROW(mi)[2],ROW(mi)[1]+15],[MACH[0]+175,MACH[1]+140],{color:'#2f5d8a',ms:900})) return;
+      local.push({s,how:'prebuilt'}); pre++; secs+=2; L2('done: prebuilt binary installed (about 2 s, illustrative)'); say2('Prebuilt binary used','Your settings match a binary someone already built. Fast: download, unpack, done.');
+    } else if(!flag){
+      errs++; L2(`ERROR: Missing binary: zlib/1.3:${id}`); L2('no prebuilt binary matches these settings'); say2('Missing binary','The library exists, but nobody has built it for exactly these settings. Plain <code>conan install</code> stops here. Re-run with <code>--build=missing</code>, or pick settings that match the shelf.');
+    } else {
+      L2('no prebuilt match, --build=missing: building from source'); if(!await fly(p2,[206,286],[MACH[0]+175,MACH[1]+210],{color:'#a67c1f',r:9,ms:900})) return;
+      const bar=el('rect',{x:MACH[0]+14,y:MACH[1]+262,width:0,height:16,rx:4,fill:'#a67c1f'},p2); T(p2,MACH[0]+14,MACH[1]+254,'compiling zlib from source...',{'font-size':11,fill:'#a67c1f','font-weight':700});
+      const ok=await animate(2600,p=>bar.setAttribute('width',p*322)); p2.innerHTML=''; if(!ok) return;
+      local.push({s,how:'built locally'}); built++; secs+=90; L2('done: built from source (about 90 s, illustrative)'); say2('Built from source','Conan compiled it for your exact settings. It works, but takes much longer. The result is now cached, so the next install is instant.');
+    }
+  } finally { busy2=false; p2.innerHTML=''; $('#m2m').parentElement.parentElement; draw2(); }
+}
+$('#t2a').addEventListener('click',()=>install2(false)); $('#t2b').addEventListener('click',()=>install2(true));
+$('#t2c').addEventListener('click',()=>{cancelAll();busy2=false;local=[];p2.innerHTML='';$('#log2').innerHTML='<div>Cleared. Pick settings, then press an install button.</div>';say2('Same library, different binary','Conan turns your settings into a package_id. A prebuilt binary is only usable when its package_id matches yours exactly.');draw2();});
+$$('#p2 select').forEach(s=>s.addEventListener('change',draw2));
+tabHooks[2]=()=>{busy2=false;p2.innerHTML='';draw2();}; draw2();
+
+/* ---------- Tab 3: generators ---------- */
+const b3=$('#s3base'), p3=$('#s3pk');
+let files=[], installed3=false, busy3=false, cmakeRes=null;
+function draw3(){
+  b3.innerHTML='';
+  box(b3,[16,16,200,150],'#ffffff','#7a2f3d'); T(b3,28,36,'conanfile.txt',{'font-weight':700,fill:'#7a2f3d'});
+  ['[requires]','zlib/1.3','fmt/10.1.0','[generators]'].forEach((s,i)=>T(b3,28,58+i*18,s,{'font-size':11,'font-family':'ui-monospace,Menlo,monospace',fill:s[0]==='['?'#5c675d':'#1c231d'}));
+  const gens=[$('#g-tc').checked&&'CMakeToolchain',$('#g-dp').checked&&'CMakeDeps'].filter(Boolean); gens.forEach((g,i)=>T(b3,28,130+i*16,g,{'font-size':11,'font-family':'ui-monospace,Menlo,monospace'})); if(!gens.length) T(b3,28,130,'(none)',{'font-size':11,fill:'#9aa39b'});
+  box(b3,[270,16,300,270],'#f7f6f2','#cdd6cc'); T(b3,282,36,'build/  (written by Conan)',{'font-weight':700,fill:'#5c675d'});
+  if(!files.length) T(b3,420,150,'empty',{'text-anchor':'middle','font-size':11,fill:'#9aa39b'});
+  files.forEach((f,i)=>{ box(b3,[284,46+i*34,272,28],'#dfeedd','#3d5c3d','',6); T(b3,294,65+i*34,f,{'font-size':10.5,'font-family':'ui-monospace,Menlo,monospace'}); });
+  box(b3,[620,16,204,270],'#ffffff','#2f5d8a'); T(b3,632,36,'CMake',{'font-weight':700,fill:'#2f5d8a'});
+  const rs=cmakeRes||[]; if(!rs.length) T(b3,722,150,'not run yet',{'text-anchor':'middle','font-size':11,fill:'#9aa39b'});
+  rs.forEach((r,i)=>{ const y=48+i*44; box(b3,[632,y,180,36],r.ok?'#dfeedd':'#f5ddd6',r.ok?'#3d5c3d':'#b0432a','',6); T(b3,640,y+15,r.a,{'font-size':10,'font-family':'ui-monospace,Menlo,monospace'}); T(b3,640,y+29,r.b,{'font-size':10,fill:r.ok?'#3d5c3d':'#b0432a','font-weight':700}); });
+  $('#t3i').disabled=busy3; $('#t3c').disabled=busy3||!installed3; $('#g-tc').disabled=$('#g-dp').disabled=busy3;
+}
+const L3=m=>logTo($('#log3'),m);
+function say3(h,t){$('#v3').innerHTML=`<h3>${h}</h3>${t}`;}
+async function install3(){
+  if(busy3) return; busy3=true; files=[]; cmakeRes=null; installed3=false; draw3();
+  const tc=$('#g-tc').checked, dp=$('#g-dp').checked, list=[];
+  if(tc){ list.push(['conan_toolchain.cmake','CMakeToolchain writes conan_toolchain.cmake']); list.push(['CMakePresets.json','CMakeToolchain may also write CMake presets']); }
+  if(dp){ list.push(['ZLIB config files','CMakeDeps writes CMake config files for zlib']); list.push(['fmt config files','CMakeDeps writes CMake config files for fmt']); }
+  try{
+    L3('conan install: dependencies are in the cache, now running generators'); if(!await sleep(500)) return;
+    if(!list.length){ L3('no generators listed: nothing is written'); say3('Nothing written','Conan has the libraries but produced no files telling CMake about them.'); installed3=true; return; }
+    for(const [f,msg] of list){ L3(msg); if(!await fly(p3,[216,90],[284+40,60+files.length*34],{color:'#7a2f3d',r:6,ms:500})) return; files.push(f); draw3(); if(!await sleep(150)) return; }
+    installed3=true; say3('Files written','Now CMake can read them. Press cmake (configure) to see what it finds.');
+  } finally { busy3=false; draw3(); }
+}
+async function cmake3(){
+  if(busy3||!installed3) return; busy3=true; cmakeRes=[]; draw3(); const tc=$('#g-tc').checked, dp=$('#g-dp').checked;
+  try{
+    L3('cmake .. -DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake'); if(!await sleep(500)) return;
+    if(tc){ cmakeRes.push({ok:true,a:'toolchain file',b:'settings match Conan'}); L3('toolchain: CMake uses the same settings Conan built the libraries with'); }
+    else { cmakeRes.push({ok:false,a:'toolchain file',b:'not found, defaults used'}); L3('no conan_toolchain.cmake: CMake falls back to its own defaults, which may not match the binaries'); }
+    draw3(); if(!await sleep(600)) return;
+    if(dp){ cmakeRes.push({ok:true,a:'find_package(ZLIB)',b:'found ZLIB::ZLIB'}); L3('find_package(ZLIB): found, from the file Conan wrote'); }
+    else { cmakeRes.push({ok:false,a:'find_package(ZLIB)',b:'may find a system copy'}); L3('find_package(ZLIB): CMake can look for a copy on the system by itself, which is not the one Conan prepared'); }
+    draw3(); if(!await sleep(600)) return;
+    if(dp){ cmakeRes.push({ok:true,a:'find_package(fmt)',b:'found fmt::fmt'}); L3('find_package(fmt): found'); }
+    else { cmakeRes.push({ok:false,a:'find_package(fmt)',b:'ERROR: no config file'}); L3('CMake Error: Could not find a package configuration file provided by "fmt"'); }
+    draw3();
+    if(dp&&tc) say3('Configured','Toolchain and per-library files were both found. <code>target_link_libraries</code> can use <code>ZLIB::ZLIB</code> and <code>fmt::fmt</code>.');
+    else if(!dp) say3('CMake cannot find the libraries','Without CMakeDeps there are no per-library files, so <code>find_package</code> has nothing to read. The generator is the translator between Conan and CMake.');
+    else say3('Libraries found, settings not applied','Without CMakeToolchain, CMake builds with its own defaults instead of the settings the libraries were built with.');
+  } finally { busy3=false; draw3(); }
+}
+function reset3(){cancelAll();busy3=false;files=[];cmakeRes=null;installed3=false;p3.innerHTML='';$('#log3').innerHTML='<div>Press "conan install ." Newest line on top.</div>';say3('The translator','Conan downloads the libraries. The generators translate that into files your build system understands.');draw3();}
+$('#t3i').addEventListener('click',install3); $('#t3c').addEventListener('click',cmake3); $('#t3r').addEventListener('click',reset3);
+['#g-tc','#g-dp'].forEach(s=>$(s).addEventListener('change',reset3));
+tabHooks[3]=()=>{busy3=false;p3.innerHTML='';draw3();}; draw3();
+</script>
+</body>
+</html>

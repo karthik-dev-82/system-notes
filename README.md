@@ -106,6 +106,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 📝 **[spdlog Sinks & Architecture](docs/source/spdlog_sinks_architecture.rst)** | spdlog logging architecture, sinks, and log levels | `spdlog`, sinks, formatters, log levels, rotation |
 | 🎮 **[spdlog Level Cascade (Interactive)](docs/source/spdlog_sinks_interactive.rst)** | Interactive spdlog level filtering -- logger gate first, then each sink's own gate independently | `set_level`, `trace`-`critical`/`off`, per-sink pattern |
 | 📦 **[Conan Package Manager Guide](docs/source/conan_package_manager.rst)** | Conan package manager for C++ -- conanfile structure, generators, and commands | `conanfile.txt`, `conanfile.py`, generators, ConanCenter |
+| 🎮 **[Conan (Interactive)](docs/source/conan_interactive.rst)** | A shopping trip through the local cache and Conan Center, why settings pick a prebuilt binary (and what `--build=missing` does), and what the CMake generators write | local cache, `package_id`, settings, `--build=missing`, `CMakeToolchain`, `CMakeDeps` |
 | 🎮 **[C++ Memory (Interactive)](docs/source/cpp_memory_interactive.rst)** | Interactive C++ memory bugs -- dangling references, heap leaks, use-after-free, double-free | stack frames, heap allocation, raw pointers, undefined behavior |
 | 🎮 **[C++ RAII & Smart Pointers (Interactive)](docs/source/cpp_raii_smart_pointers_interactive.rst)** | Interactive RAII and smart pointers -- unique_ptr ownership/move, shared_ptr refcounting and the circular-reference leak | RAII, unique_ptr, shared_ptr, weak_ptr, reference counting |
 | 🎮 **[unique_ptr vs shared_ptr vs weak_ptr (Interactive)](docs/source/cpp_smart_pointers_interactive.rst)** | Play With It: all three ownership models side by side -- the strong-count/weak-count control block, lock(), and why weak_ptr never keeps an object alive | unique_ptr, shared_ptr, weak_ptr, control block, lock(), expired() |
@@ -254,6 +255,7 @@ system-notes/
         ├── spdlog_sinks_architecture.rst
         ├── spdlog_sinks_interactive.rst
         ├── conan_package_manager.rst
+        ├── conan_interactive.rst
         ├── cpp_memory_interactive.rst
         ├── cpp_raii_smart_pointers_interactive.rst
         ├── cpp_smart_pointers_interactive.rst
@@ -348,6 +350,7 @@ system-notes/
             ├── amortization_visualizer.html
             ├── standard_deviation_visualizer.html
             ├── spdlog_sinks_widget.html
+            ├── conan_visualizer.html
             ├── cpp_memory_widget.html
             ├── cpp_unique_ptr_widget.html
             ├── cpp_shared_ptr_widget.html

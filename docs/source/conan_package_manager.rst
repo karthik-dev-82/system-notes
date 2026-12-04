@@ -221,13 +221,12 @@ Option 1: Simple conanfile.txt
 
    # === SPECIAL SETTINGS ===
    [options]
-   boost:shared=True    # Want Boost as shared library (.dll/.so)
-   openssl:shared=False # Want OpenSSL as static library (.lib/.a)
+   boost/*:shared=True    # Want Boost as shared library (.dll/.so)
+   openssl/*:shared=False # Want OpenSSL as static library (.lib/.a)
 
-   # === WHERE TO FIND PACKAGES ===
-   [imports]
-   bin, *.dll -> ./bin  # Copy all DLLs to my bin folder
-   lib, *.so -> ./lib   # Copy all .so files to my lib folder
+   # === WHERE FILES GO ===
+   [layout]
+   cmake_layout   # Predefined folder layout for CMake projects
 
 Option 2: Python conanfile.py (more power!)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,8 +250,8 @@ Option 2: Python conanfile.py (more power!)
 
        # === BUILD SETTINGS ===
        default_options = {
-           "sdl:shared": True,      # SDL as shared library
-           "bullet3:shared": False, # Bullet as static library
+           "sdl/*:shared": True,    # SDL as shared library
+           "bullet3/*:shared": False, # Bullet as static library
        }
 
        # === HOW TO BUILD ===
@@ -267,6 +266,15 @@ Option 2: Python conanfile.py (more power!)
    Conan 1.x -- those generator names were removed in 2.x in favor of
    ``CMakeToolchain``/``CMakeDeps``, shown throughout this page. Check
    ``conan --version`` if you're not sure which one a project expects.
+
+   Also note: Conan 2's ``conanfile.txt`` has no ``[imports]`` section.
+   Its sections are ``[requires]``, ``[tool_requires]``,
+   ``[test_requires]``, ``[generators]``, ``[options]`` and ``[layout]``.
+   Old tutorials that copy DLLs with ``[imports]`` are Conan 1.x; in
+   Conan 2 that file copying is done in a recipe's ``generate()``
+   method. Options are written ``package/*:option=value``, and the Conan
+   docs recommend setting option values in profile files rather than
+   ``conanfile.txt``.
 
 Key Sections Breakdown
 ------------------------------
@@ -294,11 +302,11 @@ Fine-tune how libraries are built: ``shared=True/False`` for dynamic
 (``.dll``/``.so``) vs. static (``.lib``/``.a``), ``with_ssl=True/False``
 to include SSL support or not.
 
-``[imports]`` -- File Organization
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``[layout]`` -- Folder Layout
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Tells Conan where to put files after download: ``pattern, files ->
-destination``.
+Picks a predefined folder layout by name (``cmake_layout`` or
+``vs_layout``) so generated files land in a predictable place.
 
 Essential Conan Commands
 ------------------------------
@@ -308,7 +316,7 @@ Essential Conan Commands
    # Install all dependencies from conanfile
    conan install .
 
-   # Install with specific build type
+   # Build from source any package whose prebuilt binary is missing
    conan install . --build=missing
 
    # Search for available packages on a remote
@@ -346,9 +354,9 @@ Real-World Example: Game Project
    CMakeDeps
 
    [options]
-   sdl:shared=True
-   libcurl:with_ssl=True
-   libcurl:with_zlib=True
+   sdl/*:shared=True
+   libcurl/*:with_ssl=True
+   libcurl/*:with_zlib=True
 
 Why Each Part Matters
 ------------------------------
@@ -370,9 +378,9 @@ Why Each Part Matters
    * - ``options``
      - Customizes libraries
      - You'd get default settings (might not work)
-   * - ``imports``
-     - Organizes files
-     - Files scattered everywhere
+   * - ``layout``
+     - Predefined folder layout
+     - You'd choose and manage the folder structure yourself
 
 Tips for Success
 ----------------------
@@ -444,3 +452,10 @@ Remember
 
 With Conan, setting up a complex C++ project goes from hours to
 minutes.
+
+See Also
+-------------
+
+:doc:`conan_interactive` to watch a shopping trip through the cache and
+the warehouse, see why your settings pick a binary, and see what the
+generators write.
