@@ -191,7 +191,6 @@ worth writing down and coming back to.
    spdlog_sinks_architecture
    spdlog_sinks_interactive
    conan_package_manager
-   conan_interactive
    cpp_memory_interactive
    cpp_raii_smart_pointers_interactive
    cpp_smart_pointers_interactive
@@ -679,11 +678,8 @@ C++ Notes
      - Play With It: logger-then-sink level cascade, live
      - ``set_level``, ``trace``-``critical``/``off``, per-sink pattern
    * - :doc:`conan_package_manager`
-     - Conan package manager for C++ -- conanfile structure, generators, and commands
-     - ``conanfile.txt``, ``conanfile.py``, generators, ConanCenter
-   * - :doc:`conan_interactive`
-     - Play With It: a shopping trip through the cache and Conan Center, why your settings pick a prebuilt binary (and what --build=missing does), and what the CMake generators write
-     - local cache, package_id, settings, --build=missing, CMakeToolchain, CMakeDeps
+     - Conan package manager for C++ in one page -- conanfile structure and commands, plus Play With It: shopping through the cache and warehouse, why settings pick a prebuilt binary, what the CMake generators write
+     - ``conanfile.txt``, ``conanfile.py``, local cache, ``package_id``, ``--build=missing``, generators, ConanCenter
    * - :doc:`cpp_memory_interactive`
      - Interactive C++ memory bugs -- dangling references, heap leaks, use-after-free, double-free
      - stack frames, heap allocation, raw pointers, undefined behavior
