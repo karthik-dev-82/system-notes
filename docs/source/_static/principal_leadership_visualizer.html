@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Principal Engineer: Leadership and Decisions</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font:700 1.35rem Georgia,serif; color:var(--burg); }
+  .bubbles { display:flex; flex-direction:column; gap:6px; min-height:7em; }
+  .bub { align-self:flex-end; background:#dfeedd; border-radius:10px 10px 2px 10px; padding:5px 10px; font-size:.85rem; }
+  .bub .tk { margin-left:8px; font-weight:700; color:#8a948b; } .bub .tk.rd { color:var(--blue); } .bub .tk.dl { color:#5c675d; }
+  .bub.in { align-self:flex-start; background:#fff; border:1px solid var(--border); border-radius:10px 10px 10px 2px; }
+  .bub.gap { background:#f3e8c9; border:1px dashed var(--amber); font-style:italic; }
+  .bub.dup { background:#f5ddd6; }
+  .phone { background:#fbfaf6; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .phone h4 { margin:0 0 6px; font:600 .78rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .comp { cursor:pointer; }
+  textarea, input[type=text] { width:100%; padding:7px 9px; border:1px solid var(--border); border-radius:6px; font:inherit; background:#fff; color:var(--ink); }
+  textarea { min-height:3.6em; resize:vertical; }
+  .doc { background:#fff; border:1px solid var(--border); border-radius:8px; padding:14px 18px; line-height:1.55; } .doc h4 { margin:10px 0 2px; font:700 .72rem system-ui,sans-serif; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); } .doc h4:first-child { margin-top:0; } .doc .ttl { font:700 1.1rem Georgia,serif; color:var(--ink); }
+  .chk { display:flex; gap:8px; align-items:flex-start; padding:4px 0; font-size:.86rem; } .chk i { flex:0 0 18px; height:18px; border-radius:50%; display:inline-block; text-align:center; font-style:normal; font-weight:700; color:#fff; line-height:18px; font-size:.7rem; } .chk i.y { background:var(--green); } .chk i.n { background:var(--red); }
+  .opt { display:block; width:100%; text-align:left; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:10px 12px; margin:6px 0; cursor:pointer; font:inherit; color:var(--ink); line-height:1.45; } .opt:hover { border-color:var(--blue); } .opt.s { border-color:var(--green); background:#eef6ec; } .opt.o { border-color:var(--amber); background:#faf3df; } .opt.w { border-color:var(--red); background:#f9e8e3; } .opt:disabled { cursor:default; }
+  .bar2 { height:14px; background:#ecebe4; border-radius:7px; overflow:hidden; margin:2px 0 8px; } .bar2 i { display:block; height:100%; }
+  .stp { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; } .stp button { flex:1 1 130px; text-align:left; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; cursor:pointer; font:600 .8rem system-ui,sans-serif; color:var(--ink); } .stp button.on { border-color:var(--burg); background:#f6eaec; } .stp button.done { border-color:var(--green); }
+  .stp small { display:block; font-weight:400; color:var(--muted); }
+  .tagc { display:inline-block; font:600 .7rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#fff; background:var(--blue); border-radius:999px; padding:2px 9px; margin-bottom:8px; }
+  input[type=number] { width:100%; padding:5px 7px; border:1px solid var(--border); border-radius:6px; font:inherit; background:#fff; }
+  .nf { display:flex; flex-direction:column; gap:2px; font-size:.78rem; color:var(--muted); }
+  .strat { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .scard { flex:1 1 220px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .scard.best { border-color:var(--green); box-shadow:0 0 0 2px #dfeedd; }
+  .scard h3 { margin:0 0 6px; } .scard .tag { font-size:.7rem; color:var(--muted); }
+  .meter { height:12px; background:#ecebe4; border-radius:6px; overflow:hidden; margin:3px 0 8px; } .meter i { display:block; height:100%; background:var(--blue); }
+  .meter.w i { background:var(--burg); }
+  .item { display:inline-block; font:600 .76rem ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--border); border-radius:6px; padding:3px 7px; margin:2px; }
+  .item.dup { background:#f5ddd6; border-color:var(--red); } .item.c { background:#f3e8c9; border-color:var(--amber); } .item.new { background:#dfeedd; border-color:var(--green); }
+  .pipe { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .step { flex:1 1 150px; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; min-height:96px; }
+  .step.on { border-color:var(--amber); background:#f3e8c9; } .step h4 { margin:0 0 4px; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+
+</style>
+</head>
+<body data-viz="plViz">
+<h2>Principal Engineer: Leadership and Decisions</h2>
+<p class="lead">A principal engineer is judged less by what they type and more by the decisions the whole team makes well. Seven tabs, each a skill you can practise: write decisions down, weigh build against buy, argue for paying down debt, handle hard situations, run a blameless review, sharpen your own stories, and drill the questions. These are common patterns, not rules; companies differ.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Decision records</button>
+    <button class="tab" role="tab" data-t="2">2 · Build vs buy</button>
+    <button class="tab" role="tab" data-t="3">3 · Tech debt</button>
+    <button class="tab" role="tab" data-t="4">4 · Hard situations</button>
+    <button class="tab" role="tab" data-t="5">5 · Blameless review</button>
+    <button class="tab" role="tab" data-t="6">6 · Your stories</button>
+    <button class="tab" role="tab" data-t="7">7 · Interview drill</button>
+  </div>
+  <div class="speed" style="display:none"><select id="speed"><option value="1" selected>1×</option></select><button id="pause" class="btn alt">Pause</button></div>
+</div>
+
+<!-- TAB 1 -->
+<section class="panel active" id="p1">
+  <div class="controls">
+    <button class="btn green" id="a-good">Load a strong example</button>
+    <button class="btn" id="a-weak">Load a weak example</button>
+    <button class="btn alt" id="a-clear">Clear</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Write the decision</h3>
+      <label class="nf">Title<input type="text" id="a-t"></label>
+      <label class="nf">Context: the situation, constraints and numbers<textarea id="a-c"></textarea></label>
+      <label class="nf">Options considered (one per line)<textarea id="a-o"></textarea></label>
+      <label class="nf">Decision and why<textarea id="a-d"></textarea></label>
+      <label class="nf">Good consequences<textarea id="a-g"></textarea></label>
+      <label class="nf">Bad consequences and risks<textarea id="a-b"></textarea></label>
+      <label class="nf">Revisit when (a trigger or date)<input type="text" id="a-r"></label>
+    </div>
+    <div>
+      <div class="card" style="margin-bottom:10px"><h3>Quality check (simple text checks)</h3><div id="a-chk"></div></div>
+      <div class="doc" id="a-doc"></div>
+    </div>
+  </div>
+  <p class="note">An architecture decision record (ADR) is a short note recording one decision and its reasoning. The common layout (title, status, context, decision, consequences) comes from Michael Nygard's write-up. The checks here are rough text checks, not a judgement of your thinking. Try this: load the weak example, see which checks fail, then fix them in the boxes.</p>
+</section>
+
+<!-- TAB 2 -->
+<section class="panel" id="p2">
+  <div class="controls">
+    <label>Decision <select id="b-s"></select></label>
+    <button class="btn alt" id="b-reset">Reset weights</button>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>How much does each factor matter to you? (0 to 5)</h3><div id="b-w"></div></div>
+    <div class="card"><h3>Weighted result (out of 5)</h3><div id="b-r"></div><div class="verdict" id="b-v" style="margin-top:8px"></div></div>
+  </div>
+  <div class="card"><h3>How fragile is the answer? Set one factor to zero and see if the winner changes.</h3><div id="b-f"></div></div>
+  <p class="note">Scores are illustrative for each scenario (1 poor, 5 good for that option). The point is the method: weights make your priorities explicit, and the fragility check shows whether the decision rests on one factor. Try this: move a weight and see whether the winner flips. If a small change flips it, the decision is close and deserves a conversation, not a spreadsheet.</p>
+</section>
+
+<!-- TAB 3 -->
+<section class="panel" id="p3">
+  <div class="controls">
+    <label class="sl">Engineer-days you can spend <b id="t-bv"></b><input type="range" id="t-b" min="0" max="160" step="5" value="60"></label>
+    <button class="btn green" id="t-auto">Pick the best use of the budget</button>
+    <button class="btn alt" id="t-clear">Clear</button>
+  </div>
+  <div class="card"><h3>Debt items: tick the ones you will fix</h3><div id="t-list"></div></div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 240" role="img" aria-label="Cumulative engineer-days lost over 12 months, with and without paying down debt"></svg></div>
+  <div class="legend"><span><i style="background:#b0432a"></i>do nothing</span><span><i style="background:#3d5c3d"></i>your plan</span></div>
+  <div class="row">
+    <div class="card"><h3>Your plan</h3>
+      <div class="metric"><span>Days spent now</span><b id="t-m1"></b></div>
+      <div class="metric"><span>Days saved every month</span><b id="t-m2"></b></div>
+      <div class="metric"><span>Pays for itself after</span><b id="t-m3"></b></div></div>
+    <div class="card"><h3>After 12 months</h3>
+      <div class="metric"><span>Days lost, doing nothing</span><b id="t-m4"></b></div>
+      <div class="metric"><span>Days lost or spent, your plan</span><b id="t-m5"></b></div>
+      <div class="metric"><span>Net gain</span><b id="t-m6"></b></div></div>
+  </div>
+  <div class="verdict" id="t-say"></div>
+  <p class="note">Analogy: debt really does charge interest. Each item costs a number of engineer-days every month (the interest) and a number of days to fix (the principal). Items with a high interest-to-fix-cost ratio pay back fastest. Try this: spend the whole budget on the biggest item, then use "best use" and compare the 12-month result. All numbers are invented.</p>
+</section>
+
+<!-- TAB 4 -->
+<section class="panel" id="p4">
+  <div class="controls"><span class="note" style="margin:0" id="h-prog"></span><button class="btn alt" id="h-restart">Restart</button></div>
+  <div class="card"><h3 id="h-q"></h3><div id="h-opts"></div><div id="h-fb" class="verdict" style="display:none"></div></div>
+  <div class="controls" style="margin-top:10px"><button class="btn green" id="h-next" disabled>Next scenario</button><span class="note" style="margin:0" id="h-score"></span></div>
+  <p class="note">There is rarely one right answer. These options differ in how well they keep trust, make the decision clear, and stay honest about risk. Read the feedback even when you pick the strong option, because the reasoning is the part to reuse.</p>
+</section>
+
+<!-- TAB 5 -->
+<section class="panel" id="p5">
+  <div class="controls"><span class="note" style="margin:0" id="p-prog"></span><button class="btn alt" id="p-restart">Restart</button></div>
+  <div class="card"><h3 id="p-q"></h3><div id="p-opts"></div><div id="p-fb" class="verdict" style="display:none"></div></div>
+  <div class="controls" style="margin-top:10px"><button class="btn green" id="p-next" disabled>Next</button><span class="note" style="margin:0" id="p-score"></span></div>
+  <p class="note">A blameless postmortem (a written review after an incident) asks how the system allowed the failure, not who made the mistake. Blameless does not mean consequence-free or vague: it means looking for causes that can be fixed, so people report problems early. Each question gives two versions; pick the better one.</p>
+</section>
+
+<!-- TAB 6 -->
+<section class="panel" id="p6">
+  <div class="grid2">
+    <div class="card"><h3>Write one story (the STAR layout)</h3>
+      <label class="nf">Situation: what was happening?<textarea id="y-s"></textarea></label>
+      <label class="nf">Task: what was your responsibility?<textarea id="y-t"></textarea></label>
+      <label class="nf">Action: what did you do, and why?<textarea id="y-a" style="min-height:6em"></textarea></label>
+      <label class="nf">Result: what changed (numbers help)?<textarea id="y-r"></textarea></label>
+      <div class="controls" style="margin-top:8px"><button class="btn" id="y-ex">Load an example</button><button class="btn alt" id="y-clear">Clear</button></div>
+    </div>
+    <div class="card"><h3>Simple text checks</h3><div id="y-chk"></div><div class="note" id="y-note" style="margin-top:8px"></div></div>
+  </div>
+  <p class="note">STAR stands for Situation, Task, Action, Result, a common layout for behavioural answers. These checks only count words, they cannot judge quality. Principal-level answers usually show scope beyond one team, a trade-off you weighed, and what you learned. Your real stories beat any example here: write yours, then say them aloud in under two minutes.</p>
+</section>
+
+<!-- TAB 7 -->
+<section class="panel" id="p7">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Answer out loud first, then reveal. Each card shows what a strong answer includes, not a script to memorise.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>{const u=[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v>=100?0:1)+' '+l; return Math.round(n).toString();};
+const bytes=n=>{const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1000&&i<5){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+
+
+
+
+
+
+
+const esc2=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/\n/g,'<br>');
+/* ===== TAB 1: decision records ===== */
+const ADR_GOOD={t:'Use a managed message queue instead of running our own',c:'Our order service sends about 2,000 events per second at peak and is growing 50% a year. The team has 4 engineers and no one on call for infrastructure. An outage of the event path blocks checkout.',o:'Run our own queue cluster\nUse the cloud provider\'s managed queue\nKeep calling services directly (no queue)',d:'Use the managed queue, because it removes an on-call burden we cannot staff and meets our peak load with room to grow. Direct calls were rejected because a slow downstream service would block checkout.',g:'No cluster to patch or scale. Producers and consumers can fail independently. Faster to ship (about 2 weeks instead of 8).',b:'Per-message cost grows with traffic. Tied to one provider\'s features and limits. Messages may be delivered more than once, so consumers must be idempotent.',r:'Revisit if monthly queue cost passes 15% of the platform budget or if we need to leave the provider.'};
+const ADR_WEAK={t:'Queue',c:'We need a queue.',o:'',d:'Use the managed one.',g:'It is better.',b:'',r:''};
+const AF={t:'#a-t',c:'#a-c',o:'#a-o',d:'#a-d',g:'#a-g',b:'#a-b',r:'#a-r'};
+function adrLoad(o){Object.entries(AF).forEach(([k,s])=>$(s).value=o[k]);adrDraw();}
+function adrDraw(){
+  const v=k=>$(AF[k]).value.trim(), opts=v('o').split('\n').map(x=>x.trim()).filter(Boolean);
+  const checks=[
+   ['Context includes at least one number or constraint',/\d/.test(v('c'))&&v('c').length>30],
+   ['At least two options were considered',opts.length>=2],
+   ['The decision says why ("because", "since" or "so that")',/\b(because|since|so that|as it|therefore)\b/i.test(v('d'))],
+   ['Bad consequences are written down, not just the good ones',v('b').length>10],
+   ['It says when to revisit the decision',v('r').length>10],
+   ['It mentions what was rejected and why (look for "rejected" or "instead")',/\b(rejected|instead|not chosen|ruled out)\b/i.test(v('d'))]
+  ];
+  $('#a-chk').innerHTML=checks.map(([t,ok])=>`<div class="chk"><i class="${ok?'y':'n'}">${ok?'✓':'!'}</i><span>${t}</span></div>`).join('')+`<div class="note" style="margin:6px 0 0"><b>${checks.filter(c=>c[1]).length} of ${checks.length}</b> checks pass.</div>`;
+  $('#a-doc').innerHTML=`<div class="ttl">${esc2(v('t')||'(untitled)')}</div><h4>Status</h4>Proposed<h4>Context</h4>${esc2(v('c')||'...')}<h4>Options considered</h4>${opts.length?'<ul style="margin:2px 0 0 18px;padding:0">'+opts.map(o=>'<li>'+esc2(o)+'</li>').join('')+'</ul>':'...'}<h4>Decision</h4>${esc2(v('d')||'...')}<h4>Consequences</h4>${v('g')?'<b>Good:</b> '+esc2(v('g')):''}${v('b')?'<br><b>Bad:</b> '+esc2(v('b')):''}${!v('g')&&!v('b')?'...':''}<h4>Revisit when</h4>${esc2(v('r')||'...')}`;
+}
+Object.values(AF).forEach(s=>$(s).addEventListener('input',adrDraw));
+$('#a-good').addEventListener('click',()=>adrLoad(ADR_GOOD)); $('#a-weak').addEventListener('click',()=>adrLoad(ADR_WEAK)); $('#a-clear').addEventListener('click',()=>adrLoad({t:'',c:'',o:'',d:'',g:'',b:'',r:''}));
+adrLoad(ADR_WEAK);
+
+/* ===== TAB 2: build vs buy ===== */
+const CRIT=['Core to what makes us different','Speed to market','Cost over three years','Fit to our exact needs','Low lock-in and vendor risk','Our team can run it','Security and compliance control'];
+const OPTS=['Build it','Buy a service','Self-host open source'];
+const BVB={
+ auth:{n:'User sign-in and identity',w:[2,5,3,2,3,3,5],sc:[[3,1,4,5,5,2,5],[5,5,3,3,2,4,3],[3,3,4,4,4,3,4]]},
+ notif:{n:'Email and SMS delivery',w:[2,4,3,3,3,3,3],sc:[[4,1,2,5,5,2,4],[5,5,4,3,2,5,3],[3,3,3,4,3,3,3]]},
+ fleet:{n:'Robot telemetry pipeline',w:[5,3,3,5,3,3,3],sc:[[5,2,3,5,5,3,5],[2,5,2,2,2,3,3],[3,3,4,4,4,3,4]]},
+ admin:{n:'Internal admin screens',w:[1,5,3,3,2,3,2],sc:[[3,1,2,5,5,3,4],[5,5,4,3,2,4,3],[4,4,5,3,4,3,3]]}
+};
+let BW=[];
+$('#b-s').innerHTML=Object.entries(BVB).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function bvbReset(){BW=BVB[$('#b-s').value].w.slice();bvbDraw(true);}
+function bvbCalc(w){const sc=BVB[$('#b-s').value].sc,tw=w.reduce((a,b)=>a+b,0)||1;return sc.map(r=>r.reduce((a,s,i)=>a+s*w[i],0)/tw);}
+function bvbDraw(rebuild){
+  const sc=BVB[$('#b-s').value].sc;
+  if(rebuild){ $('#b-w').innerHTML=CRIT.map((c,i)=>`<label class="sl">${c} <b id="bw${i}">${BW[i]}</b><input type="range" min="0" max="5" value="${BW[i]}" data-i="${i}"></label>`).join(''); $$('#b-w input').forEach(s=>s.addEventListener('input',()=>{BW[+s.dataset.i]=+s.value;$('#bw'+s.dataset.i).textContent=s.value;bvbDraw(false);})); }
+  const r=bvbCalc(BW), best=r.indexOf(Math.max(...r)), sorted=r.slice().sort((a,b)=>b-a), margin=sorted[0]-sorted[1];
+  $('#b-r').innerHTML=OPTS.map((o,i)=>`<div class="metric"><span>${o}</span><b>${r[i].toFixed(2)}</b></div><div class="bar2"><i style="width:${r[i]/5*100}%;background:${i===best?'#3d5c3d':'#2f5d8a'}"></i></div>`).join('');
+  $('#b-v').innerHTML=`<h3>Leading: ${OPTS[best]}</h3>${margin<0.25?'The margin is <b>thin</b> ('+margin.toFixed(2)+'). Treat this as a close call: talk it through and look for the factor that really decides it.':'The margin is <b>clear</b> ('+margin.toFixed(2)+') for these weights.'}`;
+  $('#b-f').innerHTML=CRIT.map((c,i)=>{const w2=BW.slice();w2[i]=0;const r2=bvbCalc(w2),b2=r2.indexOf(Math.max(...r2)); return `<div class="chk"><i class="${b2===best?'y':'n'}">${b2===best?'=':'!'}</i><span><b>${c}</b>: ${b2===best?'winner stays '+OPTS[best]:'winner would become <b>'+OPTS[b2]+'</b>'}</span></div>`;}).join('');
+}
+$('#b-s').addEventListener('input',bvbReset); $('#b-reset').addEventListener('click',bvbReset); bvbReset();
+
+/* ===== TAB 3: tech debt ===== */
+const DEBT=[
+ {n:'Flaky integration tests',d:12,c:15},{n:'Manual deployment steps',d:8,c:10},{n:'Staging differs from production',d:6,c:30},
+ {n:'Legacy login module',d:4,c:40},{n:'Missing runbooks for on-call',d:3,c:5},{n:'Slow 25-minute build',d:10,c:60}
+];
+let picked=new Set();
+function drawDebt(){
+  const B=+$('#t-b').value; $('#t-bv').textContent=B+' days';
+  $('#t-list').innerHTML=DEBT.map((x,i)=>`<label class="chk" style="cursor:pointer"><input type="checkbox" data-i="${i}" ${picked.has(i)?'checked':''}><span><b>${x.n}</b>: loses ${x.d} days a month, costs ${x.c} days to fix, pays back in ${(x.c/x.d).toFixed(1)} months</span></label>`).join('');
+  $$('#t-list input').forEach(c=>c.addEventListener('change',()=>{c.checked?picked.add(+c.dataset.i):picked.delete(+c.dataset.i);drawDebt();}));
+  const spent=[...picked].reduce((a,i)=>a+DEBT[i].c,0), saved=[...picked].reduce((a,i)=>a+DEBT[i].d,0), tot=DEBT.reduce((a,x)=>a+x.d,0);
+  const none=m=>tot*m, plan=m=>spent+(tot-saved)*m;
+  $('#t-m1').textContent=spent+' days'+(spent>B?' (over budget!)':'');$('#t-m2').textContent=saved+' days';$('#t-m3').textContent=saved?(spent/saved).toFixed(1)+' months':'-';
+  $('#t-m4').textContent=none(12)+' days';$('#t-m5').textContent=plan(12)+' days';$('#t-m6').textContent=(none(12)-plan(12))+' days';
+  const s=$('#s3'); s.innerHTML=''; const L=48,R=830,Bt=200,Tp=14, mx=Math.max(none(12),plan(12),10)*1.05, x=m=>L+m/12*(R-L), y=v=>Bt-v/mx*(Bt-Tp);
+  el('line',{x1:L,x2:R,y1:Bt,y2:Bt,stroke:'#cdd6cc'},s); T(s,L,Bt+16,'now',{'font-size':10}); T(s,R,Bt+16,'12 months',{'text-anchor':'end','font-size':10}); T(s,L-6,Tp+4,Math.round(mx),{'text-anchor':'end','font-size':10}); T(s,L-6,Bt+4,'0',{'text-anchor':'end','font-size':10});
+  const pts=f=>Array.from({length:13},(_,m)=>x(m).toFixed(1)+','+y(f(m)).toFixed(1)).join(' ');
+  el('polyline',{points:pts(none),fill:'none',stroke:'#b0432a','stroke-width':2.6},s); el('polyline',{points:pts(plan),fill:'none',stroke:'#3d5c3d','stroke-width':2.6},s);
+  const over=spent>B, be=saved?spent/saved:null;
+  $('#t-say').innerHTML=!picked.size?'<h3>Nothing selected</h3>Doing nothing is a choice too, and the red line shows its cost: '+tot+' engineer-days lost every month.':over?'<h3>Over budget</h3>These fixes cost '+spent+' days but you have '+B+'. Drop an item or ask for more time, and show the payback figure when you ask.':`<h3>${none(12)-plan(12)>0?'Worth it':'Not worth it yet'}</h3>${none(12)-plan(12)>0?`You spend ${spent} days now and stop losing ${saved} days a month. The plan breaks even after ${be.toFixed(1)} months and is ahead by ${none(12)-plan(12)} days at 12 months. This is the argument to make: debt framed as interest, with a payback time.`:'The fixes do not pay for themselves inside a year. Pick items with a higher interest-to-cost ratio.'}`;
+}
+$('#t-b').addEventListener('input',drawDebt);
+$('#t-auto').addEventListener('click',()=>{picked=new Set();let left=+$('#t-b').value;DEBT.map((x,i)=>({i,r:x.d/x.c,c:x.c})).sort((a,b)=>b.r-a.r).forEach(o=>{if(o.c<=left){picked.add(o.i);left-=o.c;}});drawDebt();});
+$('#t-clear').addEventListener('click',()=>{picked=new Set();drawDebt();});
+tabHooks[3]=drawDebt; drawDebt();
+
+/* ===== quiz engine for tabs 4 and 5 ===== */
+function makeQuiz(prefix,data,hasLesson){
+  let i=0,score=0,done=false; const q=s=>$('#'+prefix+'-'+s);
+  function draw(){
+    if(i>=data.length){ q('q').textContent='Finished'; q('opts').innerHTML=''; q('fb').style.display='block'; q('fb').innerHTML=`<h3>Score: ${score} of ${data.length*2}</h3>${score>=data.length*1.5?'Strong instincts. Now make sure you can explain the reasoning aloud.':'Read the feedback on the ones you missed. The reasoning transfers to new situations.'}`; q('next').disabled=true; q('prog').textContent=''; return; }
+    const d=data[i]; done=false; q('prog').textContent=`Question ${i+1} of ${data.length}`; q('q').innerHTML=d.q; q('fb').style.display='none'; q('next').disabled=true; q('score').textContent='Score so far: '+score;
+    q('opts').innerHTML=d.o.map((o,k)=>`<button class="opt" data-k="${k}">${o.t}</button>`).join('');
+    $$('#'+prefix+'-opts .opt').forEach(b=>b.addEventListener('click',()=>{ if(done) return; done=true; const o=d.o[+b.dataset.k]; score+=o.p; const cls={2:'s',1:'o',0:'w'}; $$('#'+prefix+'-opts .opt').forEach((bb,kk)=>{bb.disabled=true; bb.classList.add(cls[d.o[kk].p]);}); q('fb').style.display='block'; q('fb').innerHTML=`<h3>${o.p===2?'Strong':o.p===1?'Acceptable, but':'Weak'}</h3>${o.f}${d.lesson?'<br><br><b>Reusable idea:</b> '+d.lesson:''}`; q('next').disabled=false; q('score').textContent='Score so far: '+score; }));
+  }
+  q('next').addEventListener('click',()=>{i++;draw();}); q('restart').addEventListener('click',()=>{i=0;score=0;draw();}); draw();
+}
+/* ===== TAB 4: hard situations ===== */
+makeQuiz('h',[
+ {q:'Two teams propose incompatible designs for a shared service. Both ask you to decide.',o:[
+   {t:'Pick the design you prefer and announce it.',p:0,f:'It may even be right, but without shared criteria one team simply loses and the next disagreement starts the same way.'},
+   {t:'Ask both teams to write requirements, constraints and success measures in one document, review it together, then decide or help them converge.',p:2,f:'This turns an argument about solutions into agreement on the problem, and the decision (yours or theirs) is traceable.'},
+   {t:'Tell them to sort it out themselves.',p:1,f:'Fine for a low-stakes choice, but for a shared service you are leaving the cost of a split decision to others.'}],lesson:'Agree the criteria before debating the options.'},
+ {q:'A respected peer criticises your design sharply in review.',o:[
+   {t:'Defend every point straight away.',p:0,f:'It turns the review into a contest and teaches people not to give you feedback.'},
+   {t:'Ask which scenario worries them, restate it, test the design against it, and record the result in the document.',p:2,f:'You convert opinion into a testable scenario, keep the tone about the design and leave a record.'},
+   {t:'Accept all feedback to end the tension.',p:0,f:'Agreement without understanding gives you a design that nobody believes in, including you.'}],lesson:'Turn objections into scenarios you can test.'},
+ {q:'You are asked to ship in two weeks. You believe a risky shortcut would likely cause an incident later.',o:[
+   {t:'Refuse to do it.',p:0,f:'You lose the chance to influence and the decision gets made without your input.'},
+   {t:'Put numbers on the risk and the cost, offer options (reduced scope, or the shortcut with a feature flag, monitoring, a rollback plan and a dated follow-up) and let the decision owner choose in writing.',p:2,f:'The risk is visible, the owner owns the choice, and you have made the safer path cheap.'},
+   {t:'Take the shortcut quietly and plan to fix it later.',p:0,f:'Hidden risk is the worst kind. When it fails, trust fails with it.'}],lesson:'Make risk visible and give decision makers real options.'},
+ {q:'During an incident you realise a teammate\'s change caused it.',o:[
+   {t:'Tell the channel whose change broke it.',p:0,f:'It does not help recovery and teaches people to hide changes.'},
+   {t:'Mitigate first (for example roll back), keep updates factual about the change rather than the person, and look at contributing factors in the review.',p:2,f:'Recovery comes first, communication stays useful, and the review looks for fixable system causes.'},
+   {t:'Fix it silently without telling anyone.',p:1,f:'Recovery happens, but others lose visibility and the lesson is lost. Mitigate, and tell people what happened.'}],lesson:'Mitigate first; keep communication about facts, not people.'},
+ {q:'A junior engineer keeps asking you for answers instead of working problems out.',o:[
+   {t:'Keep answering, but faster.',p:0,f:'It feels helpful but it builds dependence and uses your time.'},
+   {t:'Ask them to bring what they tried and their hypothesis, coach how to narrow the problem, and pair on the hard parts.',p:2,f:'They practise the skill, you spend time where it multiplies, and they still get help.'},
+   {t:'Stop helping so they learn independence.',p:0,f:'Withdrawing support is not coaching and may leave them stuck.'}],lesson:'Teach the method, not just the answer.'},
+ {q:'Leadership wants to rewrite a working but messy system.',o:[
+   {t:'Agree: messy code deserves a rewrite.',p:0,f:'Messy is not a business outcome. Rewrites carry large risk and often take longer than planned.'},
+   {t:'Ask what business outcome the rewrite serves, compare with incremental improvement and, if replacement is justified, propose replacing it piece by piece with measurable milestones.',p:2,f:'You connect the work to outcomes and keep options open. Replacing piece by piece (sometimes called the strangler approach) lets the old system keep running meanwhile.'},
+   {t:'Refuse: rewrites always fail.',p:1,f:'There is a real risk behind this, but absolutes end the conversation. Sometimes replacement is right.'}],lesson:'Tie technical work to an outcome, and prefer reversible steps.'}
+]);
+/* ===== TAB 5: blameless review ===== */
+makeQuiz('p',[
+ {q:'Which finding is better?',o:[{t:'"Bob pushed a bad configuration and took down checkout."',p:0,f:'It names a person and stops at the first cause.'},{t:'"A configuration change reached production without validation, because the pipeline has no schema check."',p:2,f:'It describes what the system allowed, and points at a fix (a validation step).'}]},
+ {q:'Which describes the cause better?',o:[{t:'"The on-call engineer was too slow to respond."',p:0,f:'Judging speed of a person hides why: unclear alerts, missing runbook, or too many pages.'},{t:'"The alert did not say which service was failing, so diagnosis took 40 minutes."',p:2,f:'It names a concrete gap in tooling that can be improved.'}]},
+ {q:'Which action item is better?',o:[{t:'"Be more careful with deployments."',p:0,f:'Not testable, no owner, no date. Nothing will change.'},{t:'"Add a staging check for config schema. Owner: Priya. Due: end of next sprint."',p:2,f:'Specific, owned and dated.'}]},
+ {q:'Which timeline entry is better?',o:[{t:'"10:42: Dave noticed the problem."',p:1,f:'It is factual but personal. Better to say what was noticed and how.'},{t:'"10:42: Error-rate alert fired for checkout (5% of requests failing)."',p:2,f:'It records what the system showed, which is what you can improve.'}]},
+ {q:'Which is the better summary of impact?',o:[{t:'"A few customers had issues for a while."',p:0,f:'Vague. You cannot judge severity or priority from it.'},{t:'"About 5% of checkouts failed for 38 minutes, roughly 1,200 orders affected."',p:2,f:'Measured and specific, so priorities are clear.'}]},
+ {q:'Which is the better way to handle "who made the mistake" questions in the review?',o:[{t:'Ask "what made this mistake easy to make, and how do we make it hard?"',p:2,f:'Moves from blame to prevention. People stay candid, which is what you need to learn.'},{t:'Skip the question: blameless means we never discuss individual actions.',p:1,f:'Actions can be discussed. The aim is understanding what made them reasonable at the time.'}]}
+],false);
+
+/* ===== TAB 6: stories ===== */
+const EX={s:'Our checkout service had three outages in two months, each blamed on a different team, and customers were noticing.',t:'As the senior engineer on the platform team I was asked to find out why it kept happening and to fix it without a freeze on releases.',a:'I reviewed all three incidents and saw the common cause was unvalidated configuration, not three separate bugs. I considered a release freeze but rejected it because it would have slowed everyone. Instead I proposed a validation step in the deploy pipeline, wrote the design document, and ran two sessions with the three teams to agree on the schema. I built the first version myself, then coached two engineers to extend it.',r:'Configuration-related incidents dropped from three in two months to 0 in the following six months. The approach was reused by two other teams. I learned to look for shared causes before assigning fixes.'};
+function storyDraw(){
+  const all=['#y-s','#y-t','#y-a','#y-r'].map(s=>$(s).value).join(' '), act=$('#y-a').value, res=$('#y-r').value;
+  const words=t=>(t.match(/\b[\w'-]+\b/g)||[]).length, I=(act.match(/\bI\b|\bI'(m|ve|d|ll)\b/g)||[]).length, WE=(act.match(/\b(we|our|us|the team)\b/gi)||[]).length;
+  const checks=[
+   ['The Action section is the longest part',words(act)>=Math.max(words($('#y-s').value),words($('#y-t').value),words(res))&&words(act)>20],
+   ['The Action uses "I" for what you did ('+I+' times, "we" '+WE+' times)',I>=3&&I>=WE],
+   ['The Result includes a number',/\d/.test(res)],
+   ['It mentions an alternative you weighed ("instead", "rather than", "considered", "rejected")',/\b(instead|rather than|considered|rejected|alternative|trade-?off)\b/i.test(all)],
+   ['It mentions influence beyond your own work ("agreed", "aligned", "coached", "reused", "teams")',/\b(agreed|aligned|coached|mentored|reused|teams|convinced)\b/i.test(all)],
+   ['It says what you learned ("learned", "next time", "would change")',/\b(learned|next time|would change|realised|realized)\b/i.test(all)],
+   ['It is under about 300 words (two minutes spoken)',words(all)>0&&words(all)<=300]
+  ];
+  $('#y-chk').innerHTML=checks.map(([t,ok])=>`<div class="chk"><i class="${ok?'y':'n'}">${ok?'✓':'!'}</i><span>${t}</span></div>`).join('');
+  $('#y-note').textContent=`${words(all)} words in total. ${checks.filter(c=>c[1]).length} of ${checks.length} checks pass. These are word counts, not a judgement of the story.`;
+}
+['#y-s','#y-t','#y-a','#y-r'].forEach(s=>$(s).addEventListener('input',storyDraw));
+$('#y-ex').addEventListener('click',()=>{$('#y-s').value=EX.s;$('#y-t').value=EX.t;$('#y-a').value=EX.a;$('#y-r').value=EX.r;storyDraw();});
+$('#y-clear').addEventListener('click',()=>{['#y-s','#y-t','#y-a','#y-r'].forEach(s=>$(s).value='');storyDraw();}); storyDraw();
+
+/* ===== TAB 7: drill ===== */
+const QA=[
+ ['What is the difference between a senior and a principal engineer?','It varies by company, so say that first. A common pattern: a senior engineer delivers a hard project well; a principal sets direction across several teams, picks the problems worth solving, and raises the whole group\'s ability to deliver. The unit of impact shifts from my code to our outcomes.'],
+ ['Tell me about a time you disagreed with a technical decision.','Strong answers state the decision and the other side\'s reasoning fairly, show how you turned the disagreement into criteria or evidence, and end with an outcome you accepted (even if you lost) and what you learned. Avoid making the other person the villain.'],
+ ['How do you make a big technical decision with incomplete information?','Name what you do not know, estimate the cost of being wrong, prefer reversible steps, run a small experiment where possible, write the decision and its trade-offs down, and set a trigger to revisit it.'],
+ ['How do you influence a team you do not manage?','Understand what they are measured on, bring evidence and a small proof rather than a mandate, make the first step cheap, give credit, and be willing to change your proposal based on their constraints.'],
+ ['Tell me about a time you pushed back on a deadline.','Show that you quantified the risk, offered options rather than a flat no, let the owner of the decision choose, and followed through whichever way it went.'],
+ ['How do you decide between building and buying?','Core differentiation and speed to market on one side, lock-in, cost over several years and the team\'s capacity to run it on the other. Make weights explicit, check how fragile the answer is, and consider the exit plan.'],
+ ['How do you argue for paying down technical debt?','Frame it as interest: engineer-days lost every month versus the cost to fix, with a payback time. Pick items with the best ratio and tie them to outcomes the business cares about, such as delivery speed or incidents.'],
+ ['How do you run a blameless postmortem?','Build a factual timeline, measure impact, ask what made the failure possible rather than who caused it, write specific action items with owners and dates, and share it widely so others learn.'],
+ ['How do you grow other engineers?','Give problems slightly beyond their reach with support, ask them to bring hypotheses, review their designs with questions rather than answers, share context behind decisions, and hand over visible ownership.'],
+ ['What do you do when leadership asks for a rewrite?','Ask which business outcome it serves, compare with incremental improvement, and if replacement is justified propose replacing piece by piece with milestones and a rollback path.'],
+ ['How do you write a design document people actually read?','Start with the problem and constraints, keep options and trade-offs explicit, put the decision and what is rejected up front, use diagrams sparingly, ask specific reviewers specific questions, and set a decision date.'],
+ ['What would you do in your first 90 days as a principal engineer?','Listen first: learn the systems, the people and the pain points. Find a few high-leverage problems, deliver one visible win, write down decisions, build relationships across teams, and agree with your manager what success looks like.']
+];
+let deck=[],di=0,known=0,review=[],revealed=false;
+function newDeck(l){deck=l.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){const done=di>=deck.length; $('#d-sum').style.display=done?'block':'none';
+  if(done){$('#d-q').innerHTML='Round complete';$('#d-a').innerHTML='';$('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?review.length+' card(s) to review. Press Restart to drill only those.':'Nothing to review. Shuffle for another pass.'}`;}
+  else{$('#d-q').innerHTML=deck[di][0];$('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>';}
+  $('#d-reveal').disabled=done||revealed;$('#d-know').disabled=done||!revealed;$('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[7]=()=>{}; newDeck(QA);
+</script>
+</body>
+</html>

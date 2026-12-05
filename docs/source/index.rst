@@ -161,6 +161,7 @@ worth writing down and coming back to.
    cdn_interactive
    resilience_patterns_interactive
    system_design
+   principal_leadership
    url_shortener_interactive
    message_broker_interactive
 
@@ -608,6 +609,9 @@ System Design
    * - :doc:`system_design`
      - Method and worked cases: the five-step approach with a toolkit (method walkthrough, back-of-envelope calculator, trade-off drill), then chat / messaging, news feed, notification service, robot fleet telemetry, rate limiter service and file sync end to end, each with a six-tab visualizer. Chat: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination. Notifications: the delivery pipeline, retries and duplicates, priority queues. Robot fleet: flaky links, downsampling, late data. Rate limiter: where counters live, the race, failure policy. File sync: chunking and dedup, sync flow, conflicts
      - system design method, capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed, cursor pagination, retry with backoff, idempotency key, dead-letter queue
+   * - :doc:`principal_leadership`
+     - Leadership and decision-making for principal-level roles: a decision-record builder, a build-vs-buy weighted scorer with a fragility check, a tech-debt-as-interest calculator, scenario drills for hard situations and blameless reviews, a STAR story checker and an interview drill
+     - ADR, RFC, trade-offs, build vs buy, technical debt, blameless postmortem, influencing without authority, STAR
    * - :doc:`url_shortener_interactive`
      - Case study: a worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling, and where sharding, caching, rate limiting, and consensus each actually fit
      - short-code generation, base62, capacity estimation, system design synthesis
