@@ -606,8 +606,8 @@ System Design
      - Play With It: a real closed/open/half-open circuit breaker across 8 service instances (watch fixed vs. jittered reset timeouts either synchronize or spread a recovery-probe herd), plus bulkhead pool isolation protecting a healthy dependency from a flaky one
      - circuit breaker, half-open probe, jittered backoff, thundering herd, bulkhead, noisy neighbor
    * - :doc:`system_design`
-     - Method and worked cases: the five-step approach, then chat / messaging end to end with a six-tab visualizer (sizing, message flow, reliability, groups and presence, architecture, interview drill)
-     - system design method, capacity estimation, WebSocket gateway, delivery acknowledgements, idempotency, fan-out, presence
+     - Method and worked cases: the five-step approach, then chat / messaging and news feed end to end, each with a six-tab visualizer. Chat: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination
+     - system design method, capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed, cursor pagination
    * - :doc:`url_shortener_interactive`
      - Case study: a worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling, and where sharding, caching, rate limiting, and consensus each actually fit
      - short-code generation, base62, capacity estimation, system design synthesis
