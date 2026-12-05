@@ -180,7 +180,8 @@ many before drawing any walls. You work out the plumbing load before
 choosing pipe sizes. Only then do you draw rooms, and you can say why
 each wall is where it is.
 
-This page teaches the method once, then applies it to worked cases.
+This page teaches the method once, gives you a toolkit, then applies it to
+worked cases.
 **Chat / messaging**, **news feed**, **notification service**,
 **robot fleet telemetry**, **rate limiter service** and **file sync** are
 the first six cases. More will be added to this same page.
@@ -213,6 +214,43 @@ The Method in Five Steps
 
 Interviewers mostly judge steps 2 and 5. Skipping the estimate and
 never naming a trade-off are the two most common weaknesses.
+
+Play With It: The Toolkit
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Three tools that work for any case. Tab 1 walks through the five steps
+for any of the worked cases below, so you can see the method applied
+the same way each time. Tab 2 is a back-of-envelope calculator: choose a
+starting point (or type your own numbers) and read off traffic,
+bandwidth, storage and servers, with a strip of numbers worth knowing.
+Tab 3 is a trade-off drill that mixes "why this over that" questions
+from every case. All numbers are illustrative assumptions.
+
+.. raw:: html
+
+   <iframe id="sdVizT" src="_static/system_design_toolkit_visualizer.html"
+           title="System design toolkit"
+           style="width:100%; height:900px; border:1px solid #cdd6cc; border-radius:4px; background:#eef1ee;"
+           loading="lazy"></iframe>
+   <script>
+   window.addEventListener('message', function (e) {
+     var f = document.getElementById('sdVizT');
+     if (f && e.source === f.contentWindow && e.data && e.data.vizId === 'sdVizT' && e.data.vizHeight) {
+       f.style.height = (e.data.vizHeight + 2) + 'px';
+     }
+   });
+   </script>
+
+`Open it in a full window <_static/system_design_toolkit_visualizer.html>`__.
+
+Things to try in the toolkit:
+
+* Walk through the method for two different cases and compare how
+  step 2 (estimates) changes what step 4 (design) looks like.
+* In the calculator, pick "Photo upload" and notice that storage and
+  outgoing bandwidth, not request rate, dominate.
+* Run the trade-off drill once, then repeat only the cards you marked
+  for review.
 
 Case 1: Chat / Messaging
 -----------------------------
@@ -921,6 +959,9 @@ Twelve flashcards, same as in the other cases.
 What the Animation Simplifies
 ----------------------------------
 
+* The toolkit's calculator assumes writes are spread evenly over the day
+  and uses a single peak factor; real traffic has daily and weekly
+  patterns.
 * All numbers (users, rates, 100,000 connections per gateway, the 3×
   replication) are assumptions for teaching, not measurements.
 * The network problems in tab 3 are a fixed script, not random.
@@ -995,6 +1036,8 @@ Remember
 * **File sync:** notify with "something changed", then let devices pull.
 * **File sync:** detect conflicts with a base version; prefer keeping
   both copies over silently overwriting.
+* **Toolkit:** estimate first, then ask which line (traffic, bandwidth,
+  storage) is the biggest and design around it.
 * Every box on the diagram should have a reason you can say aloud.
 
 See Also
