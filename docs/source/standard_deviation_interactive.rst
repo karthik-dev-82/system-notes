@@ -228,11 +228,11 @@ The Recipe
 
    !theme plain
    start
-   #LightBlue:Step 1 find the average;
-   #LightGreen:Step 2 find each distance from the average;
-   #GreenYellow:Step 3 square those distances;
-   #LightSalmon:Step 4 average the squares;
-   #LightBlue:Step 5 take the square root;
+   :Step 1 find the average; <<#LightBlue>>
+   :Step 2 find each distance from the average; <<#LightGreen>>
+   :Step 3 square those distances; <<#GreenYellow>>
+   :Step 4 average the squares; <<#LightSalmon>>
+   :Step 5 take the square root; <<#LightBlue>>
    stop
 
 Worked example with scores 70, 80, 90:

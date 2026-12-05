@@ -257,15 +257,15 @@ How Conan Shops
 
    !theme plain
    start
-   #LightBlue:Read the requires list;
-   #LightBlue:Work out dependencies of dependencies;
+   :Read the requires list; <<#LightBlue>>
+   :Work out dependencies of dependencies; <<#LightBlue>>
    if (package already in local cache?) then (yes)
-     #LightGreen:Use the cached copy;
+     :Use the cached copy; <<#LightGreen>>
    else (no)
-     #LightSalmon:Download from Conan Center;
-     #LightGreen:Store in local cache;
+     :Download from Conan Center; <<#LightSalmon>>
+     :Store in local cache; <<#LightGreen>>
    endif
-   #GreenYellow:Run generators;
+   :Run generators; <<#GreenYellow>>
    stop
 
 Things to try in tab 1:
@@ -295,15 +295,15 @@ its id matches yours.
 
    !theme plain
    start
-   #LightBlue:Compute package_id from your settings and options;
+   :Compute package_id from your settings and options; <<#LightBlue>>
    if (matching prebuilt binary exists?) then (yes)
-     #LightGreen:Download it, fast;
+     :Download it, fast; <<#LightGreen>>
    else (no)
      if (using build equals missing?) then (yes)
-       #LightSalmon:Build from source, slow;
-       #LightGreen:Store the new binary in cache;
+       :Build from source, slow; <<#LightSalmon>>
+       :Store the new binary in cache; <<#LightGreen>>
      else (no)
-       #LightSalmon:Stop with a missing binary error;
+       :Stop with a missing binary error; <<#LightSalmon>>
      endif
    endif
    stop

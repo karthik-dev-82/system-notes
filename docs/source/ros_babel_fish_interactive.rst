@@ -222,10 +222,10 @@ object you read by field name.
 
    !theme plain
    start
-   #LightBlue:Bytes arrive from the topic;
-   #LightSalmon:Look up the message definition at runtime;
-   #LightGreen:Deserialise bytes into fields;
-   #GreenYellow:Hand back a compound object read by field name;
+   :Bytes arrive from the topic; <<#LightBlue>>
+   :Look up the message definition at runtime; <<#LightSalmon>>
+   :Deserialise bytes into fields; <<#LightGreen>>
+   :Hand back a compound object read by field name; <<#GreenYellow>>
    stop
 
 Things to try in tab 2:

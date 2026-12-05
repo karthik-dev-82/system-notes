@@ -216,12 +216,12 @@ When ``size == cap`` there is no room. The vector does this:
    start
    :push_back called;
    if (size equals cap) then (no)
-     #LightGreen:Write item in next slot;
+     :Write item in next slot; <<#LightGreen>>
    else (yes)
-     #LightSalmon:malloc a block of double the capacity;
-     #LightSalmon:Copy every old item across;
-     #LightSalmon:free the old block;
-     #LightGreen:Write item in next slot;
+     :malloc a block of double the capacity; <<#LightSalmon>>
+     :Copy every old item across; <<#LightSalmon>>
+     :free the old block; <<#LightSalmon>>
+     :Write item in next slot; <<#LightGreen>>
    endif
    stop
 
