@@ -43,7 +43,6 @@ worth writing down and coming back to.
    docker_dev_environment
    linux_fs_basics_interactive
    overlayfs_interactive
-   proc_filesystem_interactive
    proc_filesystem
 
 .. toctree::
@@ -320,11 +319,8 @@ Containers & Filesystems
    * - :doc:`overlayfs_interactive`
      - Interactive OverlayFS -- read/write/delete across layers, watch copy-up and whiteouts
      - lowerdir, upperdir, merged view, copy-up, whiteouts
-   * - :doc:`proc_filesystem_interactive`
-     - Live /proc explorer -- click any path and watch it get generated on demand
-     - /proc/PID, meminfo, loadavg, uptime, process lifecycle
    * - :doc:`proc_filesystem`
-     - The virtual /proc filesystem -- process info, system stats, tuning knobs
+     - The virtual /proc filesystem -- process info, system stats, tuning knobs, plus a six-tab visualizer (disk vs /proc, live explorer, load average, deleted-but-open files, kernel knobs, interview drill)
      - ``/proc/PID``, ``/proc/cpuinfo``, ``/proc/meminfo``, ``/proc/sys``
 
 Memory & Processes

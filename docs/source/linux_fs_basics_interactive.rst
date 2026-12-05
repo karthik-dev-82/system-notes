@@ -186,7 +186,7 @@ Once you've mounted procfs at ``/proc`` and tmpfs at ``/tmp`` in the
 widget, notice that reading a path under either one gets routed to a
 completely different kind of driver than reading something under
 ``/`` -- one that doesn't touch a disk at all. That's the exact same
-mechanism behind :doc:`the live /proc explorer <proc_filesystem_interactive>`
+mechanism behind :doc:`the /proc guide and visualizer <proc_filesystem>`
 and it's also the exact same mechanism :doc:`OverlayFS <overlayfs_interactive>`
 uses to make a container's merged view work: OverlayFS is, from the
 VFS's point of view, just one more mountable filesystem type, whose

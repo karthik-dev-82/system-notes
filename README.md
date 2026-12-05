@@ -68,8 +68,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[Threads & Sync (Interactive)](docs/source/threads_sync_interactive.rst)** | Interactive threads & synchronization -- step through race conditions and deadlock yourself | mutex, semaphore, condition variable, race condition, deadlock |
 | 🧵 **[Threads, Processes & Synchronization](docs/source/threads_processes_synchronization.rst)** | Threads, processes, and synchronization primitives in C++ | mutex, semaphore, condition variable, deadlock, race conditions |
 | 🔐 **[Complete Guide to OpenSSL](docs/source/openssl_guide.rst)** | Encryption, hashing, and certificates, plus practical OpenSSL commands | symmetric/asymmetric crypto, TLS, x509 certs, `openssl` CLI |
-| 🎮 **[Live /proc Explorer (Interactive)](docs/source/proc_filesystem_interactive.rst)** | Live /proc explorer -- click any path and watch it get generated on demand | /proc/PID, meminfo, loadavg, uptime, process lifecycle |
-| 🪟 **[The /proc Filesystem](docs/source/proc_filesystem.rst)** | The virtual /proc filesystem -- process info, system stats, tuning knobs | `/proc/PID`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/sys` |
+| 🪟 **[The /proc Filesystem](docs/source/proc_filesystem.rst)** | The virtual /proc filesystem -- process info, system stats, tuning knobs, plus a six-tab visualizer (disk vs /proc, live explorer, load average, deleted-but-open files, kernel knobs, interview drill) | `/proc/PID`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/sys` |
 | 🎮 **[Hash Load Balancer (Interactive)](docs/source/hash_load_balancer_interactive.rst)** | Interactive hash load balancer -- 10 clients, 3 servers, naive modulo hashing, and what a flow actually is | flow 5-tuple, hash % N, connection vs. user stickiness |
 | 🎮 **[Consistent Hashing (Interactive)](docs/source/consistent_hashing_interactive.rst)** | Interactive consistent hashing ring -- add/remove servers and watch what actually moves | hash ring, virtual nodes, reshuffling, load balancing |
 | ⚖️ **[Hash Load Balancer](docs/source/hash_load_balancer.rst)** | Hash-based load balancing, sticky sessions, and consistent hashing | modulo hashing, session affinity, CDN routing, reshuffling problem |
@@ -228,7 +227,6 @@ system-notes/
         ├── threads_sync_interactive.rst
         ├── threads_processes_synchronization.rst
         ├── openssl_guide.rst
-        ├── proc_filesystem_interactive.rst
         ├── proc_filesystem.rst
         ├── hash_load_balancer_interactive.rst
         ├── consistent_hashing_interactive.rst
@@ -296,7 +294,7 @@ system-notes/
             ├── long_poll_vs_ws_widget.html
             ├── linux_fs_basics_widget.html
             ├── overlayfs_widget.html
-            ├── proc_explorer_widget.html
+            ├── proc_filesystem_visualizer.html
             ├── process_memory_layout_widget.html
             ├── vma_paging_widget.html
             ├── cow_fork_widget.html

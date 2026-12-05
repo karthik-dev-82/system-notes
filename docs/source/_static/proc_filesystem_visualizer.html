@@ -1,0 +1,524 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>/proc Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .out { font:.8rem/1.5 ui-monospace,Menlo,monospace; background:#1c231d; color:#e8efe6; border-radius:8px; padding:10px 12px; min-height:7.5em; max-height:15em; overflow:auto; white-space:pre-wrap; margin:0; }
+  .out .dim { color:#93a493; } .out .hl { color:#f3c969; } .out .bad { color:#f08a76; } .out .ok { color:#8fd19e; }
+  .grid2 { display:grid; grid-template-columns:1.1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  table.pt { width:100%; border-collapse:collapse; font:.78rem ui-monospace,Menlo,monospace; }
+  table.pt th { text-align:left; color:var(--muted); font-weight:600; padding:3px 6px; border-bottom:1px solid var(--border); }
+  table.pt td { padding:4px 6px; border-bottom:1px solid #ecebe4; }
+  table.pt tr.prow { cursor:pointer; } table.pt tr.prow:hover { background:#f2f0ea; } table.pt tr.sel { background:#f3e8c9; }
+  .st { display:inline-block; min-width:1.6em; text-align:center; border-radius:4px; font-weight:700; padding:0 4px; }
+  .st.R { background:#dfeedd; color:var(--green); } .st.S { background:#e8ecf4; color:var(--blue); } .st.D { background:#f3e8c9; color:var(--amber); } .st.Z { background:#f5ddd6; color:var(--red); }
+  .paths { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; }
+  .paths button { font:600 .74rem ui-monospace,Menlo,monospace; background:var(--panel); border:1px solid var(--border); border-radius:6px; padding:5px 8px; cursor:pointer; color:var(--ink); }
+  .paths button.on { background:var(--blue); color:#fff; border-color:var(--blue); }
+  .paths button:disabled { opacity:.4; cursor:default; }
+  .gl { font-size:.72rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); margin:6px 0 4px; }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .qcard .a code { white-space:nowrap; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .chip { display:inline-block; font-weight:700; padding:2px 10px; border-radius:999px; }
+  .chip.proc { background:#dfeedd; color:var(--green); } .chip.sys { background:#e8ecf4; color:var(--blue); }
+</style>
+</head>
+<body data-viz="procViz">
+<h2>/proc: Play With It</h2>
+<p class="lead">Six tabs. See how a read of <code>/proc</code> skips the disk, explore a live pretend system, watch load average and open files misbehave, flip a kernel knob, and finish with an interview drill. Everything is a simplified simulation with made-up numbers.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Disk vs /proc</button>
+    <button class="tab" role="tab" data-t="2">2 · Explore</button>
+    <button class="tab" role="tab" data-t="3">3 · Load average</button>
+    <button class="tab" role="tab" data-t="4">4 · Open files</button>
+    <button class="tab" role="tab" data-t="5">5 · Knobs and /sys</button>
+    <button class="tab" role="tab" data-t="6">6 · Interview drill</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<!-- ============ TAB 1 ============ -->
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label><input type="radio" name="t1f" value="real" checked> <code>/home/user/notes.txt</code> (a real file)</label>
+    <label><input type="radio" name="t1f" value="up"> <code>/proc/uptime</code></label>
+    <label><input type="radio" name="t1f" value="mem"> <code>/proc/meminfo</code></label>
+    <span class="sep"></span>
+    <button class="btn green" id="t1cat">cat</button>
+    <button class="btn" id="t1ls">ls -l</button>
+    <button class="btn alt" id="t1reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 840 260" role="img" aria-label="A read goes through the filesystem layer to either the disk or live kernel data"><g id="s1base"></g><g id="s1pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>request going in</span><span><i style="background:#3d5c3d"></i>text coming back</span></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>Disk reads so far</span><b id="m1a">0</b></div>
+      <div class="metric"><span>Times the kernel generated the text on the spot</span><b id="m1b">0</b></div>
+      <div class="metric"><span>Size shown by ls -l (bytes)</span><b id="m1c">-</b></div>
+    </div>
+    <div class="card"><h3>Terminal</h3><div class="log" id="log1" style="min-height:9em"><div>Pick a file and press cat. Newest output on top.</div></div></div>
+  </div>
+  <p class="note">Try this: cat the real file twice (same text, one disk read each). Then cat <code>/proc/uptime</code> twice, a few seconds apart: the numbers move and the disk counter never changes. Then press ls -l on each: the proc file claims size 0 yet cat prints text.</p>
+</section>
+
+<!-- ============ TAB 2 ============ -->
+<section class="panel" id="p2">
+  <div class="controls">
+    <button class="btn green" id="t2spawn">Spawn a process</button>
+    <button class="btn red" id="t2kill">Kill selected</button>
+    <label><input type="checkbox" id="t2churn" checked> processes come and go on their own</label>
+    <label><input type="checkbox" id="t2nul"> show NUL bytes in cmdline</label>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Processes (click one)</h3><table class="pt"><thead><tr><th>PID</th><th>name</th><th>state</th></tr></thead><tbody id="t2tbl"></tbody></table></div>
+    <div class="card"><h3>What to read</h3>
+      <div class="gl">Whole system</div><div class="paths" id="t2sys"></div>
+      <div class="gl">Selected process</div><div class="paths" id="t2proc"></div>
+      <div class="note" id="t2hint" style="margin:6px 0 0"></div>
+    </div>
+  </div>
+  <div class="card"><h3 id="t2title">Output</h3><pre class="out" id="t2out">Click a path above. Each click makes the kernel build the text right now.</pre></div>
+  <div class="row" style="margin-top:10px">
+    <div class="card"><h3>States</h3><div class="note" style="margin:0"><span class="st R">R</span> running &nbsp; <span class="st S">S</span> sleeping &nbsp; <span class="st D">D</span> waiting on I/O, cannot be interrupted &nbsp; <span class="st Z">Z</span> zombie (finished, parent has not collected it)</div></div>
+    <div class="card"><h3>Counting</h3><div class="metric"><span>Processes alive</span><b id="m2a">0</b></div><div class="metric"><span>Reads served (each one recomputed)</span><b id="m2b">0</b></div></div>
+  </div>
+  <p class="note">Try this: read <code>meminfo</code> and <code>loadavg</code>, wait for a process to spawn or exit, read again: the numbers moved. Select a zombie and read <code>cmdline</code>. Kill the process you are looking at, then read again.</p>
+</section>
+
+<!-- ============ TAB 3 ============ -->
+<section class="panel" id="p3">
+  <div class="controls">
+    <label class="sl">CPU cores <b id="l-c-v"></b><input type="range" id="l-c" min="1" max="8" value="4"></label>
+    <label class="sl">Running, using a core (R) <b id="l-r-v"></b><input type="range" id="l-r" min="0" max="16" value="3"></label>
+    <label class="sl">Blocked on I/O (D) <b id="l-d-v"></b><input type="range" id="l-d" min="0" max="16" value="0"></label>
+  </div>
+  <div class="controls">
+    <button class="btn" data-pre="quiet">Quiet</button><button class="btn" data-pre="busy">Busy CPU</button><button class="btn" data-pre="stall">Disk stall</button>
+    <button class="btn alt" id="l-reset">Restart averages</button>
+  </div>
+  <div class="stage"><svg id="s3q" viewBox="0 0 840 200" role="img" aria-label="Cores serving running processes while others wait or are blocked on I/O"></svg></div>
+  <div class="stage"><svg id="s3c" viewBox="0 0 840 220" role="img" aria-label="Load average over the last 15 simulated minutes"></svg></div>
+  <div class="legend"><span><i style="background:#b0432a"></i>1 minute</span><span><i style="background:#a67c1f"></i>5 minute</span><span><i style="background:#2f5d8a"></i>15 minute</span><span><i style="background:#3d5c3d"></i>number of cores</span></div>
+  <div class="row">
+    <div class="card"><h3>/proc/loadavg</h3><pre class="out" id="l-out" style="min-height:2.4em"></pre>
+      <div class="metric" style="margin-top:6px"><span>CPU actually busy</span><b id="l-cpu"></b></div>
+      <div class="metric"><span>Load per core (1 min)</span><b id="l-per"></b></div></div>
+    <div class="card"><h3>Reading it</h3><div id="l-verdict"></div></div>
+  </div>
+  <p class="note">Load average counts processes that want a core <b>plus</b> processes stuck waiting on I/O. Time runs fast here: one tick is 5 simulated seconds, and the chart shows 15 simulated minutes. Try this: press Disk stall. Load climbs while the CPU stays nearly idle.</p>
+</section>
+
+<!-- ============ TAB 4 ============ -->
+<section class="panel" id="p4">
+  <div class="controls">
+    <button class="btn green" id="f-w">App writes to app.log</button>
+    <button class="btn red" id="f-rm">rm app.log</button>
+    <button class="btn" id="f-close">App closes the file (or exits)</button>
+    <button class="btn alt" id="f-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s4" viewBox="0 0 840 200" role="img" aria-label="A file's name and an open file handle both point at the same data"><g id="s4base"></g><g id="s4pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Disk space</h3>
+      <div class="bar" style="margin-bottom:8px"><div style="flex:1;height:16px;background:#ecebe4;border-radius:8px;overflow:hidden;border:1px solid var(--border)"><div id="f-bar" style="height:100%;background:var(--blue);width:0"></div></div></div>
+      <div class="metric"><span>Used (of 100 units)</span><b id="f-used"></b></div>
+      <div class="metric"><span>Does ls /var/log show app.log?</span><b id="f-ls"></b></div>
+    </div>
+    <div class="card"><h3>ls -l /proc/1234/fd</h3><pre class="out" id="f-out" style="min-height:5em"></pre></div>
+  </div>
+  <div class="verdict" id="f-say"></div>
+  <p class="note">Try this: write twice, press rm, then check the disk space. The name is gone but the space is not. Then press "App closes the file" and watch it come back. On a real system <code>lsof +L1</code> lists files that are deleted but still open.</p>
+</section>
+
+<!-- ============ TAB 5 ============ -->
+<section class="panel" id="p5">
+  <div class="card" style="margin-bottom:10px"><h3>Knob 1: <code>/proc/sys/net/ipv4/ip_forward</code></h3>
+    <div class="controls" style="margin-bottom:8px">
+      <button class="btn alt" id="k-cat">cat ip_forward</button>
+      <button class="btn green" id="k-on">echo 1 &gt; ip_forward</button>
+      <button class="btn red" id="k-off">echo 0 &gt; ip_forward</button>
+      <button class="btn" id="k-send">Send a packet from A to B</button>
+    </div>
+    <svg id="s5" viewBox="0 0 840 160" role="img" aria-label="A packet from laptop A to laptop B through a Linux box"><g id="s5base"></g><g id="s5pk"></g></svg>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Knob 2: <code>/proc/sys/kernel/hostname</code></h3>
+      <div class="controls" style="margin-bottom:8px"><input type="text" id="k-host" value="devbox" aria-label="New hostname" spellcheck="false" autocomplete="off"><button class="btn" id="k-hset">echo name &gt; hostname</button></div>
+      <pre class="out" id="k-prompt" style="min-height:2.4em"></pre>
+    </div>
+    <div class="card"><h3>Terminal</h3><div class="log" id="log5"><div>Newest on top.</div></div></div>
+  </div>
+  <div class="card"><h3>Where do I look? /proc or /sys</h3>
+    <div class="controls" style="margin-bottom:8px"><label>I want to know <select id="k-q"></select></label></div>
+    <div id="k-ans"></div>
+  </div>
+  <p class="note">Try this: send a packet with ip_forward at 0 (dropped at the Linux box), switch it to 1, send again. Changes written to <code>/proc/sys</code> take effect immediately but last only until reboot (general knowledge: <code>sysctl</code> and <code>/etc/sysctl.conf</code> are the usual way to make them stick).</p>
+</section>
+
+<!-- ============ TAB 6 ============ -->
+<section class="panel" id="p6">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Answer out loud first, then reveal. "Review again" cards come back when you press Restart on the review pile.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const t0=performance.now();
+
+/* ============ TAB 1: disk vs /proc ============ */
+const N={you:[20,95,130,70],vfs:[210,95,160,70],ext4:[440,25,160,60],disk:[660,25,160,60],proc:[440,175,160,60],kern:[660,175,160,60]};
+const F1={real:{path:'/home/user/notes.txt',proc:false},up:{path:'/proc/uptime',proc:true},mem:{path:'/proc/meminfo',proc:true}};
+let sel1='real', diskReads=0, gens=0, size1='-', busy1=false, memFree=2048000;
+const b1=$('#s1base'), p1=$('#s1pk');
+function draw1(on){
+  on=on||{}; const isP=F1[sel1].proc; b1.innerHTML='';
+  const nodes=[['you','You: cat','','#ffffff','#7a2f3d'],['vfs','Filesystem layer','(VFS) routes the read','#ffffff','#7a2f3d'],['ext4','Disk filesystem driver','','#ffffff','#3d5c3d'],['disk','Disk blocks','stored bytes','#ffffff','#3d5c3d'],['proc','procfs handler','','#ffffff','#2f5d8a'],['kern','Kernel live data','counters and tables','#ffffff','#2f5d8a']];
+  nodes.forEach(([k,a,b,f,s])=>{const dead=(k==='ext4'||k==='disk')?isP:(k==='proc'||k==='kern')?!isP:false;
+    box(b1,N[k],on[k]?'#f3e8c9':dead?'#f7f6f2':f,on[k]?'#a67c1f':dead?'#cdd6cc':s,dead?'5 4':'',8);
+    T(b1,N[k][0]+N[k][2]/2,N[k][1]+N[k][3]/2-(b?2:-4),a,{'text-anchor':'middle','font-weight':700,fill:dead?'#9aa39b':'#1c231d'}); if(b) T(b1,N[k][0]+N[k][2]/2,N[k][1]+N[k][3]/2+14,b,{'text-anchor':'middle','font-size':10.5,fill:dead?'#b6beb7':'#5c675d'}); });
+  const L=(a,b,dead)=>{const p=ctr(N[a]),q=ctr(N[b]);el('line',{x1:p[0]+(N[a][2]/2)*(q[0]>p[0]?1:0),y1:p[1],x2:q[0]-(N[b][2]/2)*(q[0]>p[0]?1:0),y2:q[1],stroke:dead?'#d9dfd8':'#9aa39b','stroke-width':2,'stroke-dasharray':dead?'4 4':''},b1);};
+  L('you','vfs'); L('vfs','ext4',isP); L('ext4','disk',isP); L('vfs','proc',!isP); L('proc','kern',!isP);
+  $('#m1a').textContent=diskReads; $('#m1b').textContent=gens; $('#m1c').textContent=size1;
+  $('#t1cat').disabled=busy1; $('#t1ls').disabled=busy1;
+}
+function text1(k){
+  if(k==='real') return 'Hello World';
+  if(k==='up'){const u=123456.78+(performance.now()-t0)/1000;return u.toFixed(2)+' '+(u*3.6).toFixed(2);}
+  memFree+=Math.round((Math.random()-.5)*60000);
+  return 'MemTotal:       16384000 kB\nMemFree:        '+String(memFree).padStart(8)+' kB\nMemAvailable:   '+String(memFree+4600000).padStart(8)+' kB\nCached:          4096000 kB';
+}
+const L1=m=>logTo($('#log1'),m);
+async function cat1(){
+  if(busy1) return; busy1=true; draw1(); const k=sel1, isP=F1[k].proc;
+  try{
+    const going='#2f5d8a', back='#3d5c3d', end=isP?'kern':'disk', mid=isP?'proc':'ext4';
+    if(!await fly(p1,ctr(N.you),ctr(N.vfs),{color:going,ms:550})) return; draw1({vfs:1});
+    if(!await fly(p1,ctr(N.vfs),ctr(N[mid]),{color:going,ms:550})) return; draw1({[mid]:1});
+    if(!await fly(p1,ctr(N[mid]),ctr(N[end]),{color:going,ms:550})) return; draw1({[end]:1});
+    if(isP){ gens++; if(!await sleep(500)) return; } else { diskReads++; if(!await sleep(300)) return; }
+    draw1({[end]:1}); if(!await fly(p1,ctr(N[end]),ctr(N.you),{color:back,ms:1000})) return;
+    L1(`$ cat ${F1[k].path}\n${text1(k)}`);
+  } finally { busy1=false; draw1(); }
+}
+function ls1(){
+  const k=sel1; size1=F1[k].proc?0:11; L1(F1[k].proc?`$ ls -l ${F1[k].path}\n-r--r--r-- 1 root root 0 Dec  4 10:30 ${F1[k].path}\n(size 0, yet cat prints text)`:`$ ls -l ${F1[k].path}\n-rw-r--r-- 1 user user 11 Dec  4 10:30 ${F1[k].path}\n(11 bytes stored on disk)`); draw1();
+}
+$$('input[name=t1f]').forEach(r=>r.addEventListener('change',()=>{sel1=r.value;cancelAll();busy1=false;p1.innerHTML='';size1='-';draw1();}));
+$('#t1cat').addEventListener('click',cat1); $('#t1ls').addEventListener('click',ls1);
+$('#t1reset').addEventListener('click',()=>{cancelAll();busy1=false;diskReads=0;gens=0;size1='-';p1.innerHTML='';$('#log1').innerHTML='<div>Pick a file and press cat. Newest output on top.</div>';draw1();});
+tabHooks[1]=()=>{busy1=false;p1.innerHTML='';draw1();}; draw1();
+
+/* ============ TAB 2: explore ============ */
+const TPL=[
+ {name:'python3',cmd:['/usr/bin/python3','/home/user/script.py'],state:'R',rss:42000,fds:['/dev/pts/0','/dev/pts/0','/dev/pts/0','/home/user/data.txt'],exe:'/usr/bin/python3',cwd:'/home/user'},
+ {name:'nginx',cmd:['nginx:','worker','process'],state:'S',rss:8200,fds:['/dev/null','/dev/null','/var/log/nginx/error.log','socket:[20431]'],exe:'/usr/sbin/nginx',cwd:'/'},
+ {name:'postgres',cmd:['postgres:','checkpointer'],state:'S',rss:31000,fds:['/dev/null','/var/lib/postgresql/data/base/1','pipe:[3311]'],exe:'/usr/lib/postgresql/bin/postgres',cwd:'/var/lib/postgresql'},
+ {name:'backup.sh',cmd:['/bin/bash','/opt/backup.sh'],state:'D',rss:4100,fds:['/dev/pts/1','/mnt/nfs/backup.tar'],exe:'/bin/bash',cwd:'/opt'},
+ {name:'logger',cmd:['/usr/bin/logger','-t','app'],state:'S',rss:1800,fds:['/dev/null','/dev/log'],exe:'/usr/bin/logger',cwd:'/'},
+ {name:'defunct',cmd:[],state:'Z',rss:0,fds:[],exe:null,cwd:null}
+];
+let procs=[], nextPid=1, selPid=null, selPath=null, reads2=0, ema=[0.6,0.6,0.6], upBase=123456;
+function mk(tpl,pid,ppid){return Object.assign({},tpl,{pid,ppid});}
+function seed(){ procs=[mk({name:'init',cmd:['/sbin/init'],state:'S',rss:3000,fds:['/dev/null','/dev/console'],exe:'/sbin/init',cwd:'/'},1,0),mk(TPL[0],412,1),mk(TPL[1],655,1),mk(TPL[2],731,1)]; nextPid=800; selPid=null; selPath=null; }
+const STW={R:'running',S:'sleeping',D:'disk sleep',Z:'zombie'};
+function spawn(){ if(procs.length>=9) return; const t=TPL[Math.floor(Math.random()*TPL.length)]; nextPid+=1+Math.floor(Math.random()*30); procs.push(mk(t,nextPid,t.state==='Z'?procs[1].pid:1)); }
+function killP(pid){ procs=procs.filter(p=>p.pid!==pid); }
+function emaStep(){ const n=procs.filter(p=>p.state==='R'||p.state==='D').length; [60,300,900].forEach((m,i)=>{const e=Math.exp(-5/m);ema[i]=ema[i]*e+n*(1-e);}); }
+function sysText(name){
+  if(name==='cpuinfo') return 'processor\t: 0\nmodel name\t: Example CPU @ 3.00GHz (invented)\ncpu cores\t: 4\nflags\t\t: sse4_2 avx avx2\n<span class="dim">(first CPU shown; one block per core)</span>';
+  if(name==='meminfo'){const used=3000000+procs.reduce((a,p)=>a+p.rss,0),cached=4096000,free=16384000-used-cached-512000;return 'MemTotal:       16384000 kB\nMemFree:        '+String(free).padStart(8)+' kB\nMemAvailable:   '+String(free+cached+512000).padStart(8)+' kB\nBuffers:          512000 kB\nCached:          4096000 kB\n<span class="dim">(MemAvailable is approximate here)</span>';}
+  if(name==='uptime'){const u=upBase+(performance.now()-t0)/1000;return u.toFixed(2)+' '+(u*3.6).toFixed(2);}
+  if(name==='loadavg'){const r=procs.filter(p=>p.state==='R').length;return ema.map(x=>x.toFixed(2)).join(' ')+' '+r+'/'+procs.length+' '+nextPid;}
+}
+function procText(p,name,nul){
+  if(name==='status') return `Name:\t${p.name}\nState:\t${p.state} (${STW[p.state]})\nPid:\t${p.pid}\nPPid:\t${p.ppid}\nVmRSS:\t${p.rss} kB`;
+  if(name==='cmdline'){ if(!p.cmd.length) return '<span class="dim">(empty: a zombie has no command line left)</span>'; return nul? p.cmd.map(esc).join('<span class="hl">\\0</span>')+'<span class="hl">\\0</span>' : p.cmd.map(esc).join('')+'\n<span class="dim">(no spaces: arguments are separated by NUL bytes, which render as nothing)</span>'; }
+  if(name==='fd/'){ if(!p.fds.length) return '<span class="dim">(empty)</span>'; return p.fds.map((f,i)=>`${i} -> ${esc(f)}`).join('\n'); }
+  if(name==='exe') return p.exe?`exe -> ${esc(p.exe)}`:'<span class="dim">(no link: nothing left to point at)</span>';
+  if(name==='cwd') return p.cwd?`cwd -> ${esc(p.cwd)}`:'<span class="dim">(no link)</span>';
+}
+const SYS2=['cpuinfo','meminfo','uptime','loadavg'], PROC2=['status','cmdline','fd/','exe','cwd'];
+$('#t2sys').innerHTML=SYS2.map(n=>`<button data-k="sys" data-n="${n}">/proc/${n}</button>`).join('');
+$('#t2proc').innerHTML=PROC2.map(n=>`<button data-k="proc" data-n="${n}">${n}</button>`).join('');
+function render2(){
+  $('#t2tbl').innerHTML=procs.map(p=>`<tr class="prow${p.pid===selPid?' sel':''}" data-pid="${p.pid}"><td>${p.pid}</td><td>${esc(p.name)}</td><td><span class="st ${p.state}">${p.state}</span></td></tr>`).join('');
+  $$('#t2proc button').forEach(b=>b.disabled=selPid===null);
+  $$('#t2sys button, #t2proc button').forEach(b=>b.classList.toggle('on',selPath&&b.dataset.k===selPath.k&&b.dataset.n===selPath.n));
+  $('#t2hint').textContent=selPid===null?'Select a process in the table to enable its files.':`Selected PID ${selPid}. Its files live under /proc/${selPid}/.`;
+  $('#m2a').textContent=procs.length; $('#m2b').textContent=reads2; $('#t2kill').disabled=selPid===null||selPid===1;
+}
+let busy2=false;
+async function read2(){
+  if(!selPath||busy2) return; busy2=true; const sp=selPath, pid=selPid;
+  try{
+    $('#t2title').textContent=sp.k==='sys'?`cat /proc/${sp.n}`:`cat /proc/${pid}/${sp.n}`; $('#t2out').innerHTML='<span class="dim">reading... the kernel is building this now</span>';
+    if(!await sleep(350)) return; reads2++;
+    if(sp.k==='sys') $('#t2out').innerHTML=sysText(sp.n);
+    else { const p=procs.find(x=>x.pid===pid); $('#t2out').innerHTML=p?procText(p,sp.n,$('#t2nul').checked):`<span class="bad">cat: /proc/${pid}/${sp.n}: No such file or directory</span>\n<span class="dim">The process is gone, so its directory is gone. There was never a file, only a live view.</span>`; }
+  } finally { busy2=false; render2(); }
+}
+$('#p2').addEventListener('click',e=>{
+  const tr=e.target.closest("tr.prow"); if(tr){selPid=+tr.dataset.pid; if(selPath&&selPath.k==='proc') read2(); render2(); return;}
+  const b=e.target.closest('.paths button'); if(b&&!b.disabled){selPath={k:b.dataset.k,n:b.dataset.n};render2();read2();}
+});
+$('#t2spawn').addEventListener('click',()=>{spawn();render2();});
+$('#t2kill').addEventListener('click',()=>{if(selPid!==null&&selPid!==1){killP(selPid);render2();}});
+$('#t2nul').addEventListener('change',()=>{if(selPath&&selPath.k==='proc')read2();});
+async function churn(){
+  while(true){
+    if(!await sleep(3000+Math.random()*2500)) return; emaStep();
+    if($('#t2churn').checked){ if(procs.length>4&&Math.random()<.5){const c=procs.filter(p=>p.pid!==1);killP(c[Math.floor(Math.random()*c.length)].pid);} else spawn(); }
+    render2();
+  }
+}
+tabHooks[2]=()=>{busy2=false;render2();churn();};
+seed(); render2();
+
+/* ============ TAB 3: load average ============ */
+let h1=[],h5=[],h15=[],m1=0,m5=0,m15=0, loopOn3=false;
+const HN=180;
+const gC=()=>+$('#l-c').value, gR=()=>+$('#l-r').value, gD=()=>+$('#l-d').value;
+function drawQ(){
+  const c=gC(),r=gR(),d=gD(),svg=$('#s3q'); svg.innerHTML='';
+  $('#l-c-v').textContent=c;$('#l-r-v').textContent=r;$('#l-d-v').textContent=d;
+  T(svg,20,18,'CPU cores (each serves one running process)',{'font-size':11,fill:'#5c675d'});
+  for(let i=0;i<c;i++){const run=i<Math.min(r,c);box(svg,[20+i*66,26,58,50],run?'#dfeedd':'#f7f6f2',run?'#3d5c3d':'#cdd6cc','',8);T(svg,49+i*66,56,run?'R':'idle',{'text-anchor':'middle','font-weight':700,fill:run?'#3d5c3d':'#9aa39b'});}
+  T(svg,20,104,'Runnable but waiting for a free core',{'font-size':11,fill:'#5c675d'});
+  for(let i=0;i<Math.max(0,r-c);i++) el('circle',{cx:30+i*24,cy:126,r:9,fill:'#a67c1f'},svg);
+  box(svg,[560,18,260,168],'#f7f6f2','#cdd6cc','5 4',10); T(svg,572,38,'Blocked on disk or network (D)',{'font-size':11,fill:'#5c675d'});
+  for(let i=0;i<d;i++) el('circle',{cx:580+(i%8)*28,cy:66+Math.floor(i/8)*30,r:10,fill:'#b0432a'},svg);
+  T(svg,20,170,'Load counts the orange dots and the green boxes and the red dots.',{'font-size':11,fill:'#5c675d'});
+}
+function drawC(){
+  const svg=$('#s3c'); svg.innerHTML=''; const L=44,R=830,B=190,Tp=14, mx=Math.max(4,gC()+1,...h1,...h5,...h15)*1.1, y=v=>B-v/mx*(B-Tp), x=i=>L+i*(R-L)/HN;
+  el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#cdd6cc'},svg); T(svg,L-6,B+4,'0',{'text-anchor':'end','font-size':10}); T(svg,L-6,Tp+4,mx.toFixed(0),{'text-anchor':'end','font-size':10});
+  el('line',{x1:L,x2:R,y1:y(gC()),y2:y(gC()),stroke:'#3d5c3d','stroke-width':2,'stroke-dasharray':'6 4'},svg);
+  [[h15,'#2f5d8a'],[h5,'#a67c1f'],[h1,'#b0432a']].forEach(([h,c])=>{ if(h.length>1) el('polyline',{points:h.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' '),fill:'none',stroke:c,'stroke-width':2.4},svg); });
+  T(svg,L,B+18,'15 minutes ago',{'font-size':10}); T(svg,R,B+18,'now',{'text-anchor':'end','font-size':10});
+  const c=gC(),r=gR(),d=gD(); $('#l-out').textContent=`${m1.toFixed(2)} ${m5.toFixed(2)} ${m15.toFixed(2)} ${r}/${r+d+40} 4242`;
+  const cpu=Math.round(Math.min(r,c)/c*100); $('#l-cpu').textContent=cpu+'%'; $('#l-per').textContent=(m1/c).toFixed(2);
+  let v; if(m1<=c*0.7) v='<span class="badge ok">Fine</span> Load is at or below the number of cores.';
+  else if(d>0&&cpu<70) v='<span class="badge mid">High load, CPU not busy</span> That is the signature of processes stuck in <b>D</b> state, usually slow disk or network I/O. Look at <code>/proc/PID/status</code> for State: D.';
+  else if(m1>c) v='<span class="badge no">Overloaded</span> More processes want a core than there are cores. Work is queuing.';
+  else v='<span class="badge ok">Busy but coping</span>';
+  $('#l-verdict').innerHTML=v+'<p class="note" style="margin-top:8px">The 1-minute average reacts quickly, the 15-minute one slowly. Compare them to see whether load is rising or falling.</p>';
+}
+function tick3(){const n=gR()+gD();[[60,'m1',h1],[300,'m5',h5],[900,'m15',h15]].forEach(([m,k,h])=>{const e=Math.exp(-5/m);const cur=k==='m1'?m1:k==='m5'?m5:m15;const nv=cur*e+n*(1-e);if(k==='m1')m1=nv;else if(k==='m5')m5=nv;else m15=nv;h.push(nv);if(h.length>HN)h.shift();});drawC();}
+async function loop3(){ if(loopOn3) return; loopOn3=true; try{ while(true){ if(!await sleep(70)) return; tick3(); } } finally{ loopOn3=false; } }
+function reset3(){h1=[];h5=[];h15=[];m1=m5=m15=0;drawC();}
+const PRE={quiet:[1,0],busy:[10,0],stall:[1,10]};
+$$('[data-pre]').forEach(b=>b.addEventListener('click',()=>{const p=PRE[b.dataset.pre];$('#l-r').value=p[0];$('#l-d').value=p[1];drawQ();drawC();}));
+['#l-c','#l-r','#l-d'].forEach(s=>$(s).addEventListener('input',()=>{drawQ();drawC();}));
+$('#l-reset').addEventListener('click',reset3);
+tabHooks[3]=()=>{loopOn3=false;drawQ();drawC();loop3();};
+drawQ(); drawC();
+
+/* ============ TAB 4: open files ============ */
+let fx={exists:true,open:true,size:30,fadeN:1,fadeF:1}, busy4=false;
+const b4=$('#s4base'), p4=$('#s4pk'), NM=[30,40,210,70], DT=[320,30,200,100], FD=[610,40,200,70];
+function used4(){return 40+((fx.exists||fx.open)?fx.size:0);}
+function draw4(){
+  b4.innerHTML=''; const alive=fx.exists||fx.open;
+  box(b4,NM,'#ffffff',fx.exists?'#7a2f3d':'#cdd6cc',fx.exists?'':'5 4'); T(b4,NM[0]+105,NM[1]+28,'Directory entry',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); T(b4,NM[0]+105,NM[1]+50,fx.exists?'/var/log/app.log':'(name removed)',{'text-anchor':'middle','font-weight':700,'font-family':'ui-monospace,Menlo,monospace',fill:fx.exists?'#1c231d':'#9aa39b'});
+  box(b4,DT,alive?'#dce8f4':'#f7f6f2',alive?'#2f5d8a':'#cdd6cc',alive?'':'5 4'); T(b4,DT[0]+100,DT[1]+34,'File data on disk',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); T(b4,DT[0]+100,DT[1]+62,alive?fx.size+' units':'freed',{'text-anchor':'middle','font-weight':700,'font-size':16,fill:alive?'#2f5d8a':'#9aa39b'});
+  box(b4,FD,'#ffffff',fx.open?'#3d5c3d':'#cdd6cc',fx.open?'':'5 4'); T(b4,FD[0]+105,FD[1]+28,'Process 1234',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); T(b4,FD[0]+105,FD[1]+50,fx.open?'fd 3 (open)':'fd 3 closed',{'text-anchor':'middle','font-weight':700,fill:fx.open?'#1c231d':'#9aa39b'});
+  if(fx.exists||fx.fadeN<1) el('line',{x1:NM[0]+NM[2],y1:ctr(NM)[1],x2:DT[0],y2:ctr(DT)[1],stroke:'#7a2f3d','stroke-width':3,opacity:fx.fadeN},b4);
+  if(fx.open||fx.fadeF<1) el('line',{x1:FD[0],y1:ctr(FD)[1],x2:DT[0]+DT[2],y2:ctr(DT)[1],stroke:'#3d5c3d','stroke-width':3,opacity:fx.fadeF},b4);
+  T(b4,420,170,'Space is freed only when no name and no open handle point at the data.',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  const u=used4(); $('#f-bar').style.width=u+'%'; $('#f-used').textContent=u; $('#f-ls').textContent=fx.exists?'yes':'no';
+  $('#f-out').innerHTML=fx.open?`lrwx------ 3 -> /var/log/app.log${fx.exists?'':' <span class="bad">(deleted)</span>'}`:'<span class="dim">(fd 3 is gone)</span>';
+  $('#f-w').disabled=busy4||!fx.open||fx.size>=60; $('#f-rm').disabled=busy4||!fx.exists; $('#f-close').disabled=busy4||!fx.open;
+  const say=(h,t)=>$('#f-say').innerHTML=`<h3>${h}</h3>${t}`;
+  if(fx.exists&&fx.open) say('Normal','The name and the open handle both point at the data. The log grows as the app writes.');
+  else if(!fx.exists&&fx.open) say('Deleted but still open','The name is gone, so <code>ls</code> will not show the file, yet the space is still used because the process holds a handle. In <code>/proc/1234/fd</code> it shows as <code>(deleted)</code>. This is the classic "disk is full but I deleted the big file" mystery. Close the handle (restart or stop the process) to get the space back.');
+  else if(fx.exists&&!fx.open) say('Closed, name remains','The app closed it. The file still exists under its name, so the space is still used until you remove it.');
+  else say('Space freed','No name and no handle left, so the data was released.');
+}
+async function fade(key,ms){await animate(ms,p=>{fx[key]=1-p;draw4();});}
+$('#f-w').addEventListener('click',async()=>{ if(busy4) return; busy4=true; draw4(); try{ if(!await fly(p4,ctr(FD),ctr(DT),{color:'#3d5c3d',ms:600})) return; fx.size=Math.min(60,fx.size+15); }finally{busy4=false;draw4();} });
+$('#f-rm').addEventListener('click',async()=>{ if(busy4) return; busy4=true; draw4(); try{ await fade('fadeN',500); fx.exists=false; fx.fadeN=1; }finally{busy4=false;draw4();} });
+$('#f-close').addEventListener('click',async()=>{ if(busy4) return; busy4=true; draw4(); try{ await fade('fadeF',500); fx.open=false; fx.fadeF=1; }finally{busy4=false;draw4();} });
+$('#f-reset').addEventListener('click',()=>{cancelAll();busy4=false;fx={exists:true,open:true,size:30,fadeN:1,fadeF:1};p4.innerHTML='';draw4();});
+tabHooks[4]=()=>{busy4=false;fx.fadeN=fx.fadeF=1;p4.innerHTML='';draw4();}; draw4();
+
+/* ============ TAB 5: knobs and /sys ============ */
+let fwd=0, host='devbox', busy5=false;
+const b5=$('#s5base'), p5=$('#s5pk'), NA=[30,40,150,80], NR=[330,40,180,80], NB=[660,40,150,80];
+function draw5(){
+  b5.innerHTML=''; box(b5,NA,'#ffffff','#7a2f3d'); T(b5,NA[0]+75,NA[1]+46,'Laptop A',{'text-anchor':'middle','font-weight':700});
+  box(b5,NR,fwd?'#dfeedd':'#f5ddd6',fwd?'#3d5c3d':'#b0432a'); T(b5,NR[0]+90,NR[1]+34,'Linux box',{'text-anchor':'middle','font-weight':700}); T(b5,NR[0]+90,NR[1]+58,'ip_forward = '+fwd,{'text-anchor':'middle','font-size':12,'font-family':'ui-monospace,Menlo,monospace'});
+  box(b5,NB,'#ffffff','#7a2f3d'); T(b5,NB[0]+75,NB[1]+46,'Laptop B',{'text-anchor':'middle','font-weight':700});
+  el('line',{x1:NA[0]+NA[2],y1:80,x2:NR[0],y2:80,stroke:'#9aa39b','stroke-width':2},b5); el('line',{x1:NR[0]+NR[2],y1:80,x2:NB[0],y2:80,stroke:'#9aa39b','stroke-width':2},b5);
+  T(b5,420,150,fwd?'The box passes packets between its two sides, like a router.':'The box drops packets that are not addressed to itself.',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  $('#k-prompt').textContent='user@'+host+':~$ _';
+}
+const L5=m=>logTo($('#log5'),m);
+$('#k-cat').addEventListener('click',()=>L5('$ cat /proc/sys/net/ipv4/ip_forward\n'+fwd));
+$('#k-on').addEventListener('click',()=>{fwd=1;L5('$ echo 1 > /proc/sys/net/ipv4/ip_forward\n(takes effect immediately)');draw5();});
+$('#k-off').addEventListener('click',()=>{fwd=0;L5('$ echo 0 > /proc/sys/net/ipv4/ip_forward');draw5();});
+$('#k-hset').addEventListener('click',()=>{const v=$('#k-host').value.trim().replace(/[^A-Za-z0-9-]/g,'').slice(0,20); if(!v) return; host=v; L5(`$ echo ${v} > /proc/sys/kernel/hostname`); draw5();});
+$('#k-send').addEventListener('click',async()=>{
+  if(busy5) return; busy5=true; $('#k-send').disabled=true;
+  try{ if(!await fly(p5,[NA[0]+NA[2],80],[NR[0],80],{color:'#2f5d8a',ms:700})) return;
+    if(fwd){ if(!await fly(p5,[NR[0]+NR[2],80],[NB[0],80],{color:'#3d5c3d',ms:700})) return; L5('packet A -> B: forwarded and delivered'); }
+    else { const x=T(p5,NR[0]+90,24,'dropped',{'text-anchor':'middle','font-weight':700,fill:'#b0432a'}); if(!await sleep(900)) return; x.remove(); L5('packet A -> B: dropped at the Linux box (ip_forward is 0)'); }
+  } finally{ busy5=false; $('#k-send').disabled=false; p5.innerHTML=''; }
+});
+const WHERE=[
+ ['my CPU model and features','/proc/cpuinfo','proc','Live CPU facts, flat file. Example: grep avx /proc/cpuinfo.'],
+ ['what files process 1234 has open','/proc/1234/fd/','proc','One directory per process, named by its PID.'],
+ ['how much RAM process 1234 uses','/proc/1234/status (VmRSS line)','proc','Per-process facts live under the PID directory.'],
+ ['my active TCP connections','/proc/net/tcp','proc','Raw hex; ss and netstat read this file and decode it.'],
+ ['how aggressively the kernel swaps','/proc/sys/vm/swappiness','proc','A tuning knob under /proc/sys (writable).'],
+ ['the CPU frequency governor of cpu0','/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor','sys','Hardware and drivers live in the organised /sys tree.']
+];
+$('#k-q').innerHTML=WHERE.map((w,i)=>`<option value="${i}">${w[0]}</option>`).join('');
+function ans5(){const w=WHERE[+$('#k-q').value];$('#k-ans').innerHTML=`<span class="chip ${w[2]}">${w[2]==='proc'?'/proc':'/sys'}</span> <code>${w[1]}</code><div class="note" style="margin-top:6px">${w[3]}</div>`;}
+$('#k-q').addEventListener('change',ans5); ans5();
+tabHooks[5]=()=>{busy5=false;$('#k-send').disabled=false;p5.innerHTML='';draw5();}; draw5();
+
+/* ============ TAB 6: interview drill ============ */
+const QA=[
+ ['What is /proc, and is it stored on disk?','A virtual filesystem. Nothing is stored on disk: the kernel generates each file when you read it, so <code>du -sh /proc</code> reports 0.'],
+ ['Walk through what happens on <code>cat /proc/cpuinfo</code>.','<code>cat</code> opens the path, the filesystem layer hands it to the procfs handler, the kernel gathers the live data and formats it as text, and it is returned. No disk read happens.'],
+ ['<code>ls -l /proc/cpuinfo</code> shows size 0 but <code>cat</code> prints text. Why?','The content does not exist until you read it. It is generated on demand, so there is no stored size to report.'],
+ ['What is inside <code>/proc/PID/</code>?','One directory per process: <code>cmdline</code>, <code>status</code>, <code>fd/</code>, <code>exe</code>, <code>cwd</code>, <code>environ</code>, <code>maps</code>, <code>mem</code> and more.'],
+ ['Why does <code>cat /proc/PID/cmdline</code> look like the arguments are glued together?','The arguments are separated by NUL bytes, and terminals render those as nothing.'],
+ ['What is <code>/proc/self</code>?','A magic link that always points at the process reading it. <code>/proc/self/cwd</code> is your own current directory.'],
+ ['What does load average count?','Processes waiting for CPU time <b>plus</b> processes in uninterruptible I/O wait (state D). Rule of thumb: keep it at or below the number of cores. High load with an idle CPU points at D-state processes blocked on I/O.'],
+ ['A process will not die. What do you check?','<code>/proc/PID/status</code>, the State line. <b>D</b> is uninterruptible sleep, waiting on I/O (often disk or hardware). <b>Z</b> is a zombie: it is already dead, so deal with its parent.'],
+ ['The disk is full but you deleted the big log. Where is the space?','A process still holds the deleted file open. Find it with <code>ls -l /proc/*/fd | grep deleted</code> or <code>lsof</code>, then close the handle by restarting the process. Space is freed only when no name and no open handle remain.'],
+ ['How do you enable IP forwarding, and how long does it last?','<code>echo 1 &gt; /proc/sys/net/ipv4/ip_forward</code>. It applies immediately but lasts until reboot. (General knowledge: use <code>sysctl</code> and <code>/etc/sysctl.conf</code> to persist it.)'],
+ ['What is the second number in <code>/proc/uptime</code>?','Idle time, summed across every CPU core, so on a multi-core machine it is often several times the uptime itself.'],
+ ['<code>/proc</code> or <code>/sys</code>?','<code>/proc</code> is the older, mostly flat tree: processes plus legacy system info. <code>/sys</code> (Linux 2.6 onward) is a structured tree of devices and drivers.'],
+ ['Which tools read <code>/proc</code> for you?','<code>ss</code> and <code>netstat</code> decode the hex in <code>/proc/net/tcp</code>. (General knowledge: <code>ps</code> and <code>top</code> also read <code>/proc</code>.)']
+];
+let deck=[], di=0, known=0, review=[], revealed=false;
+function newDeck(list){deck=list.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){
+  const done=di>=deck.length;
+  $('#d-sum').style.display=done?'block':'none';
+  if(done){ $('#d-q').innerHTML='Round complete'; $('#d-a').innerHTML=''; $('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?`${review.length} card(s) marked for review. Press Restart to drill just those.`:'Nothing to review. Shuffle for another pass.'}`; }
+  else { $('#d-q').innerHTML=deck[di][0]; $('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>'; }
+  $('#d-reveal').disabled=done||revealed; $('#d-know').disabled=done||!revealed; $('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');
+}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[6]=()=>{};
+newDeck(QA);
+</script>
+</body>
+</html>
