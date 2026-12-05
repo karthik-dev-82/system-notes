@@ -86,7 +86,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[Proxy Servers (Interactive)](docs/source/proxy_servers_interactive.rst)** | The real X-Forwarded-For spoofing bug (naive vs. trusted-hop-count parsing, fuzz-verified) and what TLS termination actually does and doesn't imply | forward proxy, reverse proxy, X-Forwarded-For, TLS termination, trusted proxies |
 | 🎮 **[CDN (Interactive)](docs/source/cdn_interactive.rst)** | The real thundering-herd/request-coalescing mechanism on a cold edge POP, and cache-key composition's two opposite failure modes, fuzz-verified | CDN, edge POP, thundering herd, request coalescing, cache key, origin pull |
 | 🎮 **[Resilience Patterns (Interactive)](docs/source/resilience_patterns_interactive.rst)** | A real closed/open/half-open circuit breaker across 8 service instances (fixed vs. jittered reset timeouts), plus bulkhead pool isolation | circuit breaker, half-open probe, jittered backoff, thundering herd, bulkhead, noisy neighbor |
-| 🧩 **[System Design: Method and Worked Cases](docs/source/system_design.rst)** | The five-step interview method, then two worked cases, each with a six-tab visualizer. Chat / messaging: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination | capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed |
+| 🧩 **[System Design: Method and Worked Cases](docs/source/system_design.rst)** | The five-step interview method, then three worked cases, each with a six-tab visualizer. Chat / messaging: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination. Notifications: the delivery pipeline, retries and duplicates, priority queues | capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed, retry with backoff, idempotency key |
 | 🧩 **[URL Shortener Case Study (Interactive)](docs/source/url_shortener_interactive.rst)** | A worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling | short-code generation, base62, capacity estimation, system design synthesis |
 | 🎮 **[Message Brokers (Interactive)](docs/source/message_broker_interactive.rst)** | Why a broker exists, via a greenhouse fan-out (MQTT) and an image-job queue (ZeroMQ), with a decision helper and the costs | pub/sub, fan-out, work queue, retained message, QoS, lease, retry |
 | 🎮 **[Bitcoin Mining (Interactive)](docs/source/bitcoin_mining_interactive.rst)** | Interactive Bitcoin mining -- real SHA-256 in your browser, tamper with a block and watch the cascade | proof of work, SHA-256, block hashing, 51% attack cost |
@@ -341,6 +341,7 @@ system-notes/
             ├── resilience_patterns_widget.html
             ├── system_design_visualizer.html
             ├── system_design_feed_visualizer.html
+            ├── system_design_notification_visualizer.html
             ├── url_shortener_widget.html
             ├── broker_architecture_visualizer.html
             ├── lidar_pointcloud_widget.html
