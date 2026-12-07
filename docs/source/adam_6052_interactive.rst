@@ -156,6 +156,15 @@ panel has a plain-words explanation underneath.
    * - Term
      - What it is
      - Everyday picture
+   * - **ADAM-6052**
+     - A commercially available GPIO module that exposes its inputs and outputs over Modbus TCP
+     - A remote control panel you reach over the network
+   * - **GPIO**
+     - General-purpose input/output: pins that can be read or driven
+     - A row of switches and lamps
+   * - **Modbus TCP**
+     - The protocol a computer uses to read inputs and write outputs on the module over Ethernet
+     - The language the remote panel speaks
    * - **Input**
      - A pin that listens: a switch or sensor on or off state
      - A doorbell the box listens to
