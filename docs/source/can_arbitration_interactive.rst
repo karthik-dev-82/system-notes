@@ -144,6 +144,30 @@ retry. CAN's answer is stranger and better: it lets them collide *on
 purpose*, resolves who wins bit by bit while the collision is still
 happening, and never wastes a single bit doing it.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **CAN**
+     - Controller Area Network: a shared pair of wires many controllers talk over
+     - A party line for sensors
+   * - **Dominant / recessive**
+     - The two wire states: dominant is logical 0 and overrides recessive, logical 1
+     - A shout that always beats silence
+   * - **Wired-AND**
+     - If any node drives dominant the whole bus reads dominant
+     - A circuit with several switches in series
+   * - **Message ID**
+     - The number sent first; a lower ID means higher priority
+     - A queue number where 1 goes first
+   * - **Arbitration**
+     - Resolving which node wins the bus bit by bit during the collision
+     - Interrupting politely: the louder voice carries on
+
 The Two Wire States That Make This Work
 ---------------------------------------------
 
@@ -170,6 +194,13 @@ mid-ID, and everyone else keeps going until exactly one node remains.
 
 .. raw:: html
    :file: _static/can_arbitration_widget.html
+
+Things to Try
+--------------
+
+* Pick two or three nodes to transmit together and press **Arbitrate**.
+* Watch each node drop out when it sends recessive and reads dominant.
+* Change the set of nodes and check that the lowest ID always wins and no bits are wasted.
 
 Why Nothing Is Ever Wasted
 --------------------------------

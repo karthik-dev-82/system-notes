@@ -103,6 +103,30 @@ is about the opposite direction: protecting a service from its own
 *dependencies* -- what happens when something it calls starts failing,
 and how to keep that failure from spreading.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Circuit breaker**
+     - Wraps a call to a dependency and trips open after repeated failures
+     - A fuse in a fuse box
+   * - **Closed / open / half-open**
+     - Normal, failing fast, and trying one test call
+     - Closed switch, open switch, a cautious test press
+   * - **Retry storm**
+     - Many callers retrying together and overwhelming a recovering service
+     - Everyone redialling at once
+   * - **Jitter**
+     - Random variation in the wait before retrying
+     - Staggering arrival times
+   * - **Bulkhead**
+     - Limiting resources per dependency so one failure cannot use them all
+     - A ship's watertight compartments
+
 The Circuit Breaker State Machine
 ----------------------------------------
 
@@ -157,6 +181,13 @@ instead of one. This is the same idea behind AWS's well-known
 "exponential backoff and jitter" guidance for retries in general:
 randomizing *when* independent clients retry is what keeps their
 retries from re-synchronizing into another spike.
+
+Things to Try
+--------------
+
+* Press **Run Outage Scenario (8 service instances)** and watch the breaker states change.
+* Compare fixed and jittered reset timeouts and see whether the probes synchronize.
+* Compare **Shared pool (no bulkhead)** with **Bulkhead (Payment capped to 2 of 6 slots)** and see what happens to the healthy dependency.
 
 Bulkheads: Isolating Failure
 ------------------------------------

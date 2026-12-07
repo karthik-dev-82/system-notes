@@ -141,6 +141,33 @@ interactive demo already built elsewhere on this site for that piece.
 Nothing here contradicts those pages; this is the connective tissue
 between them.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Short code**
+     - The short identifier in the short URL, such as aB3xQ1
+     - A coat-check ticket
+   * - **Counter-based**
+     - Generating codes from an incrementing counter
+     - Taking the next ticket number
+   * - **Hash-based**
+     - Generating codes by hashing the URL
+     - A stamp made from the URL
+   * - **Collision**
+     - Two different URLs getting the same code
+     - Two coats with the same ticket
+   * - **Read:write ratio**
+     - How many redirects happen per new short link (100:1 assumed here)
+     - Many readers per book
+   * - **Sharding / caching**
+     - Splitting storage across machines, and keeping hot items in fast memory
+     - More cabinets, and a desk copy of the popular files
+
 The Problem
 -----------------
 

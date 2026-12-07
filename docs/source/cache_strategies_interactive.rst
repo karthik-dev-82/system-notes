@@ -140,6 +140,33 @@ moves between the cache and the database**, and **what gets thrown
 away when the cache is full**. This page builds both, separately,
 each with its own widget.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Cache-aside**
+     - The app reads the DB on a miss and invalidates the cache on writes
+     - You check the pantry, then the shop, and note it
+   * - **Read-through / write-through**
+     - The cache loads from or writes to the DB on the app's behalf, synchronously for writes
+     - A shop assistant who fetches and files for you
+   * - **Write-back**
+     - The write is acknowledged immediately and flushed to the DB later
+     - Leaving a note and posting it later
+   * - **Dirty write**
+     - A cached change not yet written to the DB
+     - A draft not yet filed
+   * - **Eviction**
+     - Choosing what to throw away when the cache is full
+     - Clearing a full shelf
+   * - **LRU / FIFO / TTL**
+     - Evict the least recently used, the oldest arrival, or entries past a time limit
+     - Discard the longest-unused, the earliest bought, or the expired
+
 Part 1: Who Talks to Whom
 --------------------------------
 
@@ -173,6 +200,14 @@ crash: nothing is lost, because the write was already durable in the
 DB before the app ever got its "OK" back. That's the entire trade
 write-back makes explicit: faster writes, in exchange for a real
 window where an acknowledged write can vanish.
+
+Things to Try
+--------------
+
+* Part 1: choose each strategy and run **Write** then **Simulate Cache Crash**: which lose data?
+* Choose **Write-Back**, write, then press **Flush Dirty Writes** to see when it becomes durable.
+* Part 2: press **Run LRU-vs-FIFO Divergence Demo** and see where they differ.
+* Press **Advance Clock +5 (TTL)** and watch entries expire.
 
 Part 2: What Gets Thrown Away
 ------------------------------------

@@ -148,6 +148,30 @@ spinning wheel, driving a load, the network, a full worked example
 cleaning up a bouncing switch. Every picture is clickable, and every
 panel has a plain-words explanation underneath.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Input**
+     - A pin that listens: a switch or sensor on or off state
+     - A doorbell the box listens to
+   * - **Output**
+     - A pin that acts: switching a lamp or load on or off
+     - A hand that flips a switch
+   * - **Pulse counting**
+     - Counting how many times an input pulsed, such as a spinning wheel
+     - A tally counter
+   * - **Bouncing switch**
+     - A mechanical switch that flickers on and off for a moment when pressed
+     - A ball that bounces before settling
+   * - **Ethernet**
+     - The single network cable linking the box to a computer
+     - The one road out of the box
+
 Play With It
 ------------------
 
@@ -168,6 +192,14 @@ Play With It
 
 The poster is also available on its own page:
 `open the poster in a full window <_static/adam_6052_poster.html>`__.
+
+Things to Try
+--------------
+
+* Scroll the poster and click **Close the switch** to see an input change.
+* Click **Turn output on** and follow what the output does.
+* Open the park-brake example with **Apply the park brake** and follow the signal to both the dashboard and the lamp.
+* Try **Lockout timer** to see how a bouncing switch is cleaned up.
 
 The Questions Beginners Hit First
 -----------------------------------------

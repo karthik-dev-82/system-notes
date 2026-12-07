@@ -142,6 +142,30 @@ row. Every number and query plan on this page was captured from a
 real PostgreSQL 16 instance loaded with both schemas -- this isn't a
 hand-tuned cost formula standing in for a database.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Normalized**
+     - Each fact stored once, with tables referencing each other
+     - One address book others point to
+   * - **Denormalized**
+     - Facts copied onto every row to avoid joins
+     - Writing the address on every letter
+   * - **Join**
+     - Combining rows from two tables when reading
+     - Looking up a name in a second book
+   * - **Update anomaly**
+     - Changing a copied value in some rows but not others
+     - Some letters with the old address
+   * - **EXPLAIN ANALYZE**
+     - A PostgreSQL command showing how a query actually ran
+     - A receipt showing every step of a purchase
+
 The Real Trade Being Made
 --------------------------------
 
@@ -166,6 +190,13 @@ Play With It
 
 .. raw:: html
    :file: _static/normalization_widget.html
+
+Things to Try
+--------------
+
+* Press **Run Read** on each schema and compare how many tables the plan touches.
+* Pick a currency, set a **New symbol**, then press **Prepare Update** and **Apply Update**: compare rows changed in each schema.
+* Look at the anomaly section and find which schema can leave rows disagreeing.
 
 The Anomaly, Made Concrete
 ----------------------------------

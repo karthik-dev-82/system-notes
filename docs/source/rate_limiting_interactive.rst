@@ -142,6 +142,33 @@ exact same burst of requests, they disagree about which ones to let
 through. This page makes that disagreement visible instead of
 theoretical.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Rate limiting**
+     - Refusing requests beyond an allowed rate
+     - A turnstile at a stadium
+   * - **Token bucket**
+     - A bucket refilled at a fixed rate; each request spends a token
+     - A jar of coupons that restocks
+   * - **Leaky bucket**
+     - A bucket that fills with requests and drains at a fixed rate
+     - A bucket with a hole
+   * - **Fixed window counter**
+     - A count reset at each clock-aligned window
+     - A tally cleared on the hour
+   * - **Sliding window log**
+     - Keeping every recent timestamp and counting those in the trailing window
+     - A guest book of arrival times
+   * - **Sliding window counter**
+     - An O(1) approximation that blends the previous and current windows
+     - A rough guess from two tallies
+
 The Five Algorithms
 --------------------------
 

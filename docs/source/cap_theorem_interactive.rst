@@ -141,6 +141,30 @@ page builds the correct version, then hands you two small simulators
 so the tradeoff isn't a slogan -- it's something you trigger yourself
 and watch happen.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Consistency**
+     - Every read returns the most recent write (linearizability)
+     - One copy of the truth
+   * - **Availability**
+     - Every request to a working node gets a response
+     - The shop always answers
+   * - **Partition**
+     - Network messages between nodes being dropped or delayed
+     - A cut phone line between offices
+   * - **CP / AP**
+     - Choosing consistency or availability when a partition happens
+     - Refuse to answer, or answer possibly stale
+   * - **Reconcile**
+     - Merging replicas that disagreed after a partition
+     - Comparing two notebooks
+
 What CAP Actually Says
 -----------------------------
 

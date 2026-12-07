@@ -104,6 +104,33 @@ TTL, eviction) are already covered in :doc:`cache_strategies_interactive`;
 this page is specifically about the two problems that only show up
 *because* a CDN has many independent edge caches instead of one:
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **CDN**
+     - A fleet of reverse-proxy caches placed near users
+     - Local branches of a shop
+   * - **POP**
+     - Point of presence: one edge location with its own cache
+     - One branch
+   * - **Thundering herd**
+     - Many simultaneous requests for a cold item all hitting the origin
+     - A crowd at a shop opening
+   * - **Request coalescing**
+     - Letting one request fetch from the origin while the others wait
+     - One person fetches stock for the queue
+   * - **Cache key**
+     - What identifies a cached object, such as the URL and chosen headers
+     - The label on the box
+   * - **Anycast / GeoDNS**
+     - Ways of routing a user to the nearest POP
+     - A signpost to the closest branch
+
 CDNs Have Many Independent Caches, Not One
 ------------------------------------------------------
 
@@ -142,6 +169,14 @@ Play With It
 
 .. raw:: html
    :file: _static/cdn_widget.html
+
+Things to Try
+--------------
+
+* Press **Fire 50 simultaneous requests (1 viral key)** with **Naive (no coalescing)** and count origin fetches.
+* Switch to **Request coalescing** and repeat: how many origin fetches now?
+* Press **Fire 60 requests (3 distinct keys)** and compare.
+* Use **Reset** and watch the cold POP again.
 
 Cache Key Composition: Two Opposite Failure Modes
 ------------------------------------------------------------

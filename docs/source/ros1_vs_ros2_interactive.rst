@@ -142,6 +142,33 @@ other*: ROS 1 uses one central program, ``roscore``, as a phone book,
 while ROS 2 has no central program and lets nodes discover each other
 directly.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Node**
+     - One small program in a robot's software, such as a camera reader
+     - One member of a crew
+   * - **roscore**
+     - ROS 1's central program that nodes register with
+     - A central phone book
+   * - **Topic (pub/sub)**
+     - A named channel that nodes publish to and subscribe from
+     - A radio channel
+   * - **Service (request/response)**
+     - A call where one node asks and another answers
+     - Phoning someone and waiting for the answer
+   * - **Parameter**
+     - A named setting nodes can read
+     - A setting on a shared notice board
+   * - **Discovery**
+     - How nodes find each other
+     - How people in a building learn who is where
+
 Play With It
 ------------------
 
@@ -168,6 +195,13 @@ on.
 
 The visualizer reads best wide;
 `open it in a full window <_static/ros1_vs_ros2_visualizer.html>`__.
+
+Things to Try
+--------------
+
+* Tab 1: press the **Kill roscore** button and watch ROS 1 fail to register nodes while ROS 2 carries on.
+* Restart roscore and see what has to be relaunched.
+* Tabs 2-4: compare topics, services and parameters side by side and note which one differs most between the two.
 
 What Changes, Side by Side
 ---------------------------------

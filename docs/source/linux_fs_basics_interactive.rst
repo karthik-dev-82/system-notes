@@ -151,6 +151,33 @@ consistent picture.
   layer is what makes ``open()``/``read()``/``write()`` work the same
   way no matter which one you're actually talking to.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Inode**
+     - A number with metadata and data blocks attached; the real file
+     - The file's passport
+   * - **Directory**
+     - A list of name and inode-number pairs
+     - An address book
+   * - **Hard link**
+     - A second name pointing at the same inode
+     - A second nameplate on the same door
+   * - **Symlink**
+     - A file that holds a path to another name
+     - A sign saying go to another door
+   * - **Mount point**
+     - A directory where another filesystem is attached
+     - A socket for another drive
+   * - **VFS**
+     - The kernel layer that makes open/read/write work the same on any filesystem
+     - A universal adapter
+
 Play With It
 ------------------
 
@@ -163,6 +190,14 @@ trace exactly which driver handles a given path and why.
 
 .. raw:: html
    :file: _static/linux_fs_basics_widget.html
+
+Things to Try
+--------------
+
+* Tab 1: press **ln report.txt backup.txt**, **ln -s report.txt shortcut.txt**, then **rm report.txt**. Which one survives?
+* Press **cat backup.txt** and the symlink: compare what each shows after the delete.
+* Tab 2: mount and unmount filesystem types and trace which filesystem answers a read.
+* Press **Reset** and try the same actions in a different order.
 
 The Punchline of Tab 1
 ------------------------------
