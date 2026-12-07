@@ -150,6 +150,30 @@ of confusion about how memory allocation actually works:
 kind doesn't get created until the program actually reads or writes
 that memory for the first time -- a page fault forces the issue.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **VMA**
+     - Virtual memory area: a contract saying a range of addresses is valid and what it is for
+     - A permit for a plot of land
+   * - **PTE**
+     - Page table entry: proof that a specific page is backed by a specific physical frame
+     - The deed showing the plot is built on
+   * - **Page fault**
+     - The kernel stepping in on a first touch to claim a frame and create a PTE
+     - Building the house when someone first walks in
+   * - **Segmentation fault**
+     - An access the kernel refuses: no VMA, or the wrong permission
+     - Being turned away at the gate
+   * - **brk()**
+     - The call that grows the heap's VMA
+     - Extending the permit
+
 Play With It
 ------------------
 
@@ -161,6 +185,13 @@ segment -- both fault instantly, for two different reasons.
 
 .. raw:: html
    :file: _static/vma_paging_widget.html
+
+Things to Try
+--------------
+
+* Press **Grow Heap (call brk)** and check that the frame pool does not move.
+* **Read** or **Write** a page inside the heap: watch a fault resolve, a frame get claimed and a PTE get created.
+* Touch an address with no VMA, then try a **Write** to the read-only text segment: why do both fault, and for what different reasons?
 
 The Four Outcomes of Touching a Page
 -------------------------------------------

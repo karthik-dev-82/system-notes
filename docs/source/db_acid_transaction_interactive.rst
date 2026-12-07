@@ -182,6 +182,33 @@ transaction or not. What a transaction protects against is something
 subtler: the *first* statement's effect surviving even though the
 *second* one never landed.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **ACID**
+     - Atomicity, Consistency, Isolation, Durability: the four promises of a transaction
+     - The four rules of a safe bank transfer
+   * - **Transaction**
+     - A group of statements treated as one unit, from BEGIN to COMMIT
+     - One envelope holding several forms
+   * - **Atomic**
+     - All of the changes happen or none do
+     - The whole parcel is delivered or none of it
+   * - **Rollback**
+     - Undoing everything since the transaction began
+     - Tearing up the half-filled forms
+   * - **Foreign key**
+     - A rule that a value must point at a row that exists
+     - A reference that must name a real person
+   * - **Isolation level**
+     - How much one transaction can see of another's work in progress
+     - How thick the walls between meeting rooms are
+
 Play With It: Atomicity
 --------------------------------
 

@@ -142,6 +142,33 @@ always end up in different, well-defined regions of it, called
 systems course, and it's still exactly how Linux (and Windows) lay
 out a process today.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Virtual address space**
+     - A process's private range of addresses
+     - Your own numbered street
+   * - **Segment**
+     - A region of the address space for one kind of data
+     - A zone of the street
+   * - **Heap**
+     - Memory handed out by malloc()/new, growing upward
+     - A growing storage yard
+   * - **Stack**
+     - Local variables and call frames, growing downward
+     - A pile of plates added and removed from the top
+   * - **BSS**
+     - Global variables with no initial value, zero-filled at load
+     - A blank section needing no printing
+   * - **ASLR**
+     - Address Space Layout Randomization: randomizing where regions start on each run
+     - Reshuffling house numbers every day
+
 Play With It
 ------------------
 
@@ -153,6 +180,14 @@ on every run.
 
 .. raw:: html
    :file: _static/process_memory_layout_widget.html
+
+Things to Try
+--------------
+
+* Click through the C program and see which segment each line lands in.
+* Press **malloc() more heap (+256 KB)**, **Load another shared library** and **Push a stack frame (+8 KB)** and watch which segments move.
+* Toggle ASLR **On** then **Run Program Again** a few times: which addresses change?
+* Switch ASLR **Off (classic)** and repeat: which addresses now stay the same?
 
 The Segments, What Lives In Each One
 -------------------------------------------

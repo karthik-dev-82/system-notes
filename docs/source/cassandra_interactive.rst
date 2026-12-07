@@ -106,6 +106,36 @@ is about the two mechanisms that are actually Cassandra's own:
 **tunable consistency** and the **LSM-tree** storage engine underneath
 every node.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Replication factor (N)**
+     - How many replicas store each row
+     - How many copies of a document you keep
+   * - **W and R**
+     - How many replicas must acknowledge a write (W) or respond to a read (R)
+     - How many witnesses must sign, or be asked
+   * - **Quorum**
+     - A majority of the replicas
+     - More than half the committee
+   * - **W + R > N**
+     - The condition that guarantees a read overlaps with the latest write
+     - Two groups that must share at least one member
+   * - **Memtable**
+     - The in-memory structure a write goes into first
+     - A notepad on the desk
+   * - **SSTable**
+     - An immutable sorted file the memtable is flushed to
+     - A filed, never-edited page
+   * - **Hinted handoff / read repair**
+     - Ways replicas catch up: a stored note replayed later, or a stale replica fixed during a read
+     - A forwarded message, and a correction while reading
+
 Tunable Consistency: N, W, and R
 ---------------------------------------
 
@@ -145,6 +175,14 @@ rate match the formula exactly -- 100% whenever W + R > N, and
 genuinely less than 100% (about 33% for ``ONE``/``ONE`` on a 3-node
 cluster) whenever it isn't. **Tab 2** is the LSM-tree write path,
 covered below.
+
+Things to Try
+--------------
+
+* Tab 1: pick ONE for write and ONE for read, press **Run 200 Trials** and compare the overlap rate with the formula (about 33% on a 3-node cluster).
+* Switch both to QUORUM and run again: overlap should be 100%. Why does W + R > N guarantee it?
+* Try ALL for write and ONE for read: what does that cost you compared with QUORUM and QUORUM?
+* Tab 2: press **Write 1 Random Op** repeatedly and watch the memtable fill and flush into SSTables.
 
 Hinted Handoff and Read Repair
 -------------------------------------

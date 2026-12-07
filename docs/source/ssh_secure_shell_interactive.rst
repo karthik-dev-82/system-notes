@@ -142,6 +142,30 @@ authentication happen -- which is exactly why sniffing SSH traffic on
 the wire today doesn't hand over a password even when password auth
 is in use.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **SSH**
+     - An encrypted tunnel plus a way to prove who you are
+     - A sealed pipe with an ID check
+   * - **Diffie-Hellman**
+     - A key exchange where both sides compute the same secret without sending it
+     - Mixing paint colours and swapping only the mixes
+   * - **Host key**
+     - The server's identity key, checked on connect
+     - The shop's licence
+   * - **Public-key authentication**
+     - Proving identity by signing with a private key, never sending it
+     - Showing a signature the guard can verify
+   * - **Eavesdropper**
+     - Someone watching the wire who sees only ciphertext after the key exchange
+     - Someone listening in on a sealed phone line
+
 Play With It
 ------------------
 
@@ -157,6 +181,14 @@ never touch the wire at all).
 
 .. raw:: html
    :file: _static/ssh_handshake_widget.html
+
+Things to Try
+--------------
+
+* Choose **First connection** and **Password**, then **Start Connection**: what does the eavesdropper log show?
+* Choose **Known host** with **Public Key** and compare the log.
+* Choose **Key CHANGED** and see what the client does.
+* Check in each run that nothing sensitive is visible once the log turns to ciphertext.
 
 Why Key Exchange Happens Before Login
 ---------------------------------------------

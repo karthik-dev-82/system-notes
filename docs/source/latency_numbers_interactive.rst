@@ -145,6 +145,30 @@ NVMe, and datacenter networking has moved several of the absolute
 numbers by an order of magnitude, while a couple of them, tellingly,
 haven't moved at all.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Latency**
+     - How long one operation takes
+     - Time for one trip
+   * - **Nanosecond / microsecond / millisecond**
+     - One billionth, millionth and thousandth of a second
+     - Tiny slices of a second
+   * - **Log scale**
+     - A ruler where each step is ten times bigger
+     - A ruler that jumps by tens
+   * - **Cache line / L1**
+     - The small, fastest memory next to the CPU core
+     - Papers on your desk
+   * - **Round trip**
+     - A request sent and its reply received
+     - A letter and its reply
+
 Play With It
 ------------------
 
