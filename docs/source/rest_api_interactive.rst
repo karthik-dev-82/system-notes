@@ -139,6 +139,33 @@ time, then hands you a real, running (if tiny) REST API in your
 browser to send actual requests against, so the definitions below
 aren't just words on a page by the time you reach them.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Resource**
+     - A thing the API manages, such as a book, a user or an order
+     - A book in a library catalogue
+   * - **URI**
+     - The address of a resource, such as /books/42
+     - The shelf reference
+   * - **Collection vs item**
+     - /books is every book; /books/42 is one specific book
+     - The whole shelf vs one book
+   * - **HTTP method**
+     - The action on a resource: GET, POST, PUT, PATCH, DELETE
+     - The verb on a library request slip
+   * - **Stateless**
+     - The server remembers nothing about you between requests; each request carries all it needs
+     - A clerk who has never met you and needs the full slip each time
+   * - **Status code**
+     - The number in the response saying how it went, such as 201 or 404
+     - The stamp on the returned slip
+
 What "REST" Actually Means
 --------------------------------
 
@@ -281,6 +308,14 @@ watch two different ids appear in the server-state panel. ``PUT`` an
 id that doesn't exist and watch it come back ``201`` instead of
 ``404``. Delete a book, then delete it again, and compare the two
 status codes against the identical resulting state.
+
+Things to Try
+--------------
+
+* Send **POST /books** twice and compare the two ids in the server-state panel.
+* Send **PUT** to an id that does not exist and note it comes back 201, not 404.
+* **DELETE** a book, then delete it again and compare the two status codes against the identical resulting state.
+* Use **Reset server** and repeat to see that each request is handled against real state, not canned answers.
 
 What's Beyond This Widget
 --------------------------------

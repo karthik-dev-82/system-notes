@@ -174,6 +174,30 @@ all -- packets can be dropped, duplicated, or reordered anywhere along
 the path. TCP and UDP are two different answers to "given that,
 what do we do about it?"
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Segment / datagram**
+     - A chunk of data sent over TCP (segment) or UDP (datagram)
+     - One parcel in a delivery
+   * - **Handshake**
+     - SYN, SYN-ACK, ACK: both sides agree a TCP connection exists and agree starting sequence numbers
+     - Two people confirming "can you hear me?" before a phone call
+   * - **ACK**
+     - An acknowledgment: the receiver telling the sender what has arrived
+     - A signed delivery receipt
+   * - **Retransmit**
+     - Sending a segment again because it was not acknowledged
+     - Re-posting a letter you never got a reply to
+   * - **Packet loss**
+     - A packet dropped somewhere along the path. IP makes no delivery promise
+     - A parcel that falls off the lorry
+
 Play With It
 ------------------
 
@@ -182,6 +206,14 @@ what actually happens -- the handshake, the retransmits, the gaps.
 
 .. raw:: html
    :file: _static/tcp_udp_widget.html
+
+Things to Try
+--------------
+
+* Pick **TCP**, leave loss at 20%, press **Send 8 Packets** and watch the retransmits fill every gap. Does every packet eventually arrive?
+* Switch to **UDP** and send again at the same loss. Which packets never arrive, and does anything notice?
+* Drag loss to 0% and compare the two modes: where does TCP still cost extra (hint: the handshake)?
+* Raise loss to the maximum in both modes and see which one degrades gracefully and which one loses data.
 
 What TCP Actually Does
 ------------------------------

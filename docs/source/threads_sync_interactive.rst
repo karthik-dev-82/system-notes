@@ -141,6 +141,33 @@ conditions and deadlock), you control the exact order the threads
 take their steps yourself, including trying to construct the bug on
 purpose.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Race condition**
+     - A bug where the result depends on the order two threads happen to run
+     - Two people editing the same cheque at once
+   * - **Mutex**
+     - A lock only one thread can hold at a time
+     - A single-key bathroom
+   * - **Semaphore**
+     - A counter that allows up to N threads in at once
+     - A car park with N spaces
+   * - **Condition variable**
+     - A way for a thread to sleep until another thread signals it
+     - A bell that wakes the waiter
+   * - **Busy-polling**
+     - Repeatedly checking for work instead of sleeping
+     - Asking "are we there yet" every second
+   * - **Deadlock**
+     - Threads each holding a lock the other needs, so none can proceed
+     - Two cars nose to nose in a narrow lane
+
 Play With It
 ------------------
 

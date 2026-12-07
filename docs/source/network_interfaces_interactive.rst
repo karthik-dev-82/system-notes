@@ -141,6 +141,33 @@ types: bridges, TUN/TAP, and VLANs. Each section below has its own
 short introduction followed by a real, playable demo of the actual
 mechanism, not just an analogy for it.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Bridge**
+     - A Linux software switch that forwards frames between ports using a MAC learning table (docker0 is one)
+     - A real switch in software
+   * - **MAC learning table**
+     - A map from MAC address to port, built from the source address of frames seen
+     - A phone book filled in as callers ring
+   * - **Flood**
+     - Sending a frame out of every other port when the destination is unknown or broadcast
+     - Shouting in every room when you do not know where someone is
+   * - **TUN**
+     - A virtual interface that hands the kernel bare IP packets (Layer 3)
+     - A tube that carries only the letter inside
+   * - **TAP**
+     - A virtual interface that hands the kernel full Ethernet frames (Layer 2)
+     - A tube that carries the letter and the envelope
+   * - **VLAN**
+     - A way to separate networks on the same wire using a tag in each frame (802.1Q)
+     - Coloured lanes on one road
+
 Bridge Interfaces: A Real Layer-2 Switch, in Software
 ------------------------------------------------------------
 
@@ -205,6 +232,15 @@ doesn't.
 
 .. raw:: html
    :file: _static/net_vlan_widget.html
+
+Things to Try
+--------------
+
+* Bridge: use **Next Step** to watch the MAC table fill from source addresses, then watch the "moved" container case.
+* Bridge: press **Play (run full sequence)** and note when a frame is flooded and when it goes to exactly one port.
+* TUN/TAP: send a packet in **TUN (Layer 3)** then **TAP (Layer 2)** and compare what headers exist in each.
+* TUN/TAP: press **Try: attach this device to a bridge** and see which mode works and which does not.
+* VLAN: send from each VLAN and confirm the others never receive it.
 
 Where This Fits
 ----------------------

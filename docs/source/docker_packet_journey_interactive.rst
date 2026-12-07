@@ -149,6 +149,33 @@ POSTROUTING, inbound traffic uses PREROUTING." Every packet passes
 through both hooks in that fixed order; which one (if either) actually
 rewrites anything depends entirely on which rule matches.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **NAT**
+     - Network address translation: rewriting addresses in packet headers as they pass
+     - A mail room that relabels envelopes
+   * - **MASQUERADE**
+     - A NAT rule that hides a container behind the host's address on the way out
+     - Sending post from the office address, not your desk
+   * - **DNAT**
+     - Destination NAT: redirecting an incoming connection to a different destination
+     - A switchboard forwarding a call to the right extension
+   * - **PREROUTING / FORWARD / POSTROUTING**
+     - The netfilter points a packet passes through: before the routing decision, during forwarding, after routing
+     - Three checkpoints on a fixed route
+   * - **conntrack**
+     - The kernel's table of connections it has seen, used to rewrite replies automatically
+     - A guest list that remembers who came in
+   * - **veth pair / docker0**
+     - A virtual cable between a container and the host, and the virtual switch it plugs into
+     - A patch cable and a switch
+
 Play With It
 ------------------
 
@@ -166,6 +193,14 @@ Two directions to try:
 
 .. raw:: html
    :file: _static/docker_packet_journey_widget.html
+
+Things to Try
+--------------
+
+* Run **Outbound: container → internet** with **Next Step** and watch the source address change at MASQUERADE.
+* At the reply leg, check the conntrack table: is any NAT rule consulted, or does the table entry do the work?
+* Run **Inbound: docker run -p 8080:80** and note that DNAT happens before the routing decision.
+* Pause on each hook and say aloud which of PREROUTING, FORWARD and POSTROUTING you are at, then check against the widget.
 
 Reading the conntrack Table
 ------------------------------------

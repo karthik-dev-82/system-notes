@@ -213,6 +213,30 @@ client generates a unique token once per logical attempt and resends
 the same token on every retry of that attempt, and the server
 remembers which tokens it has already processed.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **REST**
+     - An API style built around resources (nouns) and a fixed set of HTTP verbs
+     - A library catalogue: items and standard actions
+   * - **RPC**
+     - Remote procedure call: calling a named function on another machine
+     - Phoning a clerk and asking for a specific job
+   * - **Idempotent**
+     - Doing it twice has the same effect as once
+     - Pressing a lift button twice
+   * - **Retry storm**
+     - Many clients retrying at once after timeouts, repeating side effects
+     - Everyone redialling at the same moment
+   * - **Timeout**
+     - The client giving up waiting for a reply, without knowing if the server acted
+     - Not hearing back and not knowing if the letter arrived
+
 Play With It
 ------------------
 
@@ -242,6 +266,14 @@ verb vocabulary makes the safe choice the path of least resistance
 (you'd have to go out of your way to make ``PUT`` non-idempotent),
 while RPC makes safety something every handler author has to
 deliberately add back in, one endpoint at a time.
+
+Things to Try
+--------------
+
+* Send **Cancel Order** with "simulate this response getting lost" ticked, then retry. Is it safe to retry?
+* Do the same with **Retry Payment**: what is different about the outcome?
+* Press **Run Flaky Retry Storm** and watch how many times each action is applied.
+* Say which of the two operations would need an idempotency key to be retried safely.
 
 See Also
 --------------

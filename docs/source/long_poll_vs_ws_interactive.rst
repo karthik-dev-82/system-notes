@@ -174,6 +174,30 @@ to the other at any moment, with no new request needed and no polling
 cycle to restart. The server *pushes* the instant it has something --
 there's no "ask again" step at all.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Long polling**
+     - A normal HTTP request the server deliberately holds open until it has something to say
+     - Staying on hold until someone picks up
+   * - **WebSocket**
+     - One HTTP upgrade handshake, then a persistent two-way connection
+     - A phone line left open
+   * - **Push**
+     - The server sending data without being asked
+     - A text message arriving
+   * - **Full-duplex**
+     - Both sides can send at any moment
+     - A two-way radio where both can talk
+   * - **Reconnect gap**
+     - The time between a connection dropping and a new one being ready, where events can be missed
+     - A gap in a call when the signal drops
+
 Play With It
 ------------------
 
