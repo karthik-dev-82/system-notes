@@ -143,8 +143,41 @@ have -- because the question that actually matters when choosing
 between them isn't "which is smarter," it's "who is allowed to keep
 this object alive, and who is only allowed to ask about it."
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **unique_ptr**
+     - Exactly one owner; copying is a compile error, moving is allowed
+     - A single key
+   * - **shared_ptr**
+     - Many owners, freed when the last one goes
+     - A shared flat
+   * - **weak_ptr**
+     - A non-owning reference that can ask whether the object is still alive
+     - A visitor with no key who can check if anyone is home
+   * - **Control block**
+     - The shared bookkeeping holding the reference counts
+     - The landlord's register
+   * - **lock()**
+     - Turning a weak_ptr into a shared_ptr if the object still exists
+     - Asking to be let in, if someone is home
+
+
 .. raw:: html
    :file: _static/cpp_smart_pointers_widget.html
+
+Things to Try
+--------------
+
+* unique_ptr: press **Move to holder B**, then **Try to copy it** and see what is refused.
+* shared_ptr: press **+ copy a shared_ptr** a few times and watch the count.
+* Press **+ observe with a weak_ptr**: does it change the count?
+* Press **try .lock() on a weak_ptr** before and after the owners are gone.
 
 unique_ptr: No Bookkeeping, Because There's Nothing to Book
 -------------------------------------------------------------------------

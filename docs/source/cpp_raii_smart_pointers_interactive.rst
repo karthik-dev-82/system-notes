@@ -152,6 +152,30 @@ they solve genuinely different ownership problems.
   flexibility is genuinely useful -- and has exactly one well-known way
   to go wrong, covered in the second demo below.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **RAII**
+     - Cleanup lives in a destructor, so it runs on every exit path
+     - A door that closes itself
+   * - **unique_ptr**
+     - A pointer with exactly one owner; copying it is a compile error
+     - A single-key lock
+   * - **shared_ptr**
+     - A pointer with many owners, freed when the last one leaves
+     - A shared flat, sold when the last tenant leaves
+   * - **Reference count**
+     - How many shared_ptrs point at a block
+     - The number of tenants
+   * - **Circular reference**
+     - Two shared_ptrs holding each other so neither is ever freed
+     - Two people each waiting for the other to leave first
+
 unique_ptr: Exclusive Ownership
 --------------------------------------
 
@@ -205,6 +229,14 @@ exactly like it should.
        std::shared_ptr<Node> next;   // owns the next node
        std::weak_ptr<Node> prev;      // observes the previous node, doesn't own it
    };
+
+Things to Try
+--------------
+
+* unique_ptr tab 1: run **Run: Early-Return Path** with the raw pointer and then the unique_ptr: which leaks?
+* unique_ptr tab 2: **Move p1 -> p2**, then try **Copy p1 -> p3** and see what the compiler would say.
+* shared_ptr tab 1: create, copy and destroy pointers and watch the reference count.
+* shared_ptr tab 2: build the circular reference and see why the block is never freed.
 
 The Underlying Theme
 --------------------------

@@ -141,8 +141,37 @@ the algorithm out from behind an interface, and let the context
 delegate to whichever implementation it's holding, without ever
 branching on which one it is.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Strategy**
+     - An interchangeable algorithm behind a shared interface
+     - A choice of payment method at the till
+   * - **Interface**
+     - One method every strategy implements
+     - The shape of the card slot
+   * - **Context**
+     - The code that delegates to whichever strategy it holds
+     - The cashier
+   * - **Delegation**
+     - Calling the held object instead of branching on its type
+     - Passing the work on without asking who does it
+
+
 .. raw:: html
    :file: _static/cpp_strategy_widget.html
+
+Things to Try
+--------------
+
+* Run the checkout with each discount strategy and compare the totals.
+* Press **Add a 5th strategy: "Buy 3, Get 2 Free"** and note which code had to change (none in checkout).
+* Check on the page which files you would touch to add a strategy.
 
 The Interface and the Context
 ------------------------------------

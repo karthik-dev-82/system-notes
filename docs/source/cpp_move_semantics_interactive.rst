@@ -142,6 +142,30 @@ exists at all is performance: constructing one object *from* another
 doesn't have to mean copying its contents, if the source object is
 about to be discarded anyway.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Copy constructor**
+     - Builds a new object by allocating and copying every element
+     - Photocopying a whole book
+   * - **Move constructor**
+     - Builds a new object by taking the source's resource and leaving it empty
+     - Handing over the book itself
+   * - **std::move**
+     - A cast that says this object may be moved from; it moves nothing itself
+     - Stamping "may be taken" on a parcel
+   * - **Moved-from object**
+     - A source left valid but empty after a move
+     - A box with the contents removed
+   * - **O(n)**
+     - Cost that grows with the size of the data
+     - Time to copy grows with the pages
+
 The Problem Move Semantics Solves
 ------------------------------------------
 
@@ -182,6 +206,13 @@ and leaves the source empty. Same observable result (a fully-formed
            other.size = 0;
        }
    };
+
+Things to Try
+--------------
+
+* Pick **Copy Constructor**, press **Construct dest from source**, and watch the allocation and copy counters climb.
+* Press **Reset**, pick **Move Constructor** and repeat: which counters stay at zero?
+* Compare the state of the source afterwards in each mode.
 
 ``std::move`` Doesn't Move Anything
 ------------------------------------------

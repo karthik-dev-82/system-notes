@@ -140,8 +140,37 @@ miss is that wrapping is composition, not addition -- *which* wrapper
 sits on the outside changes what the whole chain actually does, not
 just the order operations happen to run in.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Decorator**
+     - An object that wraps another with the same interface to add behaviour
+     - Wrapping a gift in layers of paper
+   * - **Interface**
+     - The one method every wrapper and the wrapped object share
+     - A standard plug shape
+   * - **Composition**
+     - Building behaviour by nesting objects rather than subclassing
+     - Stacking boxes, not rewriting a box
+   * - **Wrapper order**
+     - Which decorator is outermost, which changes the overall result
+     - Sealing the envelope before or after stamping it
+
+
 .. raw:: html
    :file: _static/cpp_decorator_widget.html
+
+Things to Try
+--------------
+
+* Press **Run Both Pipelines** and compare compress-then-encrypt against encrypt-then-compress.
+* Look at the sizes in each: which order makes the data smaller, and why?
+* Say which decorator calls which in each nesting, then check with the code below.
 
 Nesting, Not Just Sequencing
 ------------------------------------

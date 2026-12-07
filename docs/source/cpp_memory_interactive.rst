@@ -157,6 +157,33 @@ undefined behavior.
   life. Free it twice, and you have corrupted the allocator's own
   internal bookkeeping.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Stack frame**
+     - The memory for one function call's local variables, destroyed when it returns
+     - A tray that is cleared when the meal ends
+   * - **Heap**
+     - Memory allocated with new that lives until you delete it
+     - A storage unit you must remember to empty
+   * - **Dangling reference**
+     - A pointer to something that no longer exists
+     - A forwarding address to a demolished house
+   * - **Memory leak**
+     - Heap memory with no pointer left to free it
+     - A key you lost to a locked room
+   * - **Use-after-free**
+     - Using memory after it was freed
+     - Walking into a room someone else has re-let
+   * - **Undefined behavior**
+     - The compiler promises nothing about what happens
+     - A legal blank cheque for the machine
+
 Play With It
 ------------------
 
@@ -171,6 +198,14 @@ block, one frees it, and the other doesn't know.
 
 .. raw:: html
    :file: _static/cpp_memory_widget.html
+
+Things to Try
+--------------
+
+* Tab 1: run **Return Address (Bug)** with **Step** and see the stack frame disappear while a pointer still points into it.
+* Then run **Return By Value (Fix)** and compare.
+* Tab 2: run **Never Delete (Bug)** and watch the heap block lose its last pointer; then **Delete + Null Out (Fix)**.
+* Tab 3: step through the use-after-free and note where the second free goes wrong.
 
 The Punchline of Tab 1
 ------------------------------

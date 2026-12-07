@@ -146,6 +146,30 @@ propagates, every stack frame between the ``throw`` and the matching
 same reverse order, same destructor calls, no separate "cleanup path"
 to write by hand.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Exception**
+     - An error that jumps out of the normal flow with throw
+     - A fire alarm that interrupts your day
+   * - **Stack unwinding**
+     - Destroying each stack frame between the throw and the matching catch
+     - Leaving a building floor by floor
+   * - **RAII**
+     - Resource acquisition is initialization: cleanup lives in a destructor
+     - A tap that turns itself off when you walk away
+   * - **Destructor**
+     - The function that runs when an object is destroyed
+     - The last chore when you leave
+   * - **FileGuard**
+     - The page's example wrapper that closes a file in its destructor
+     - A holder that always returns the book
+
 Stack Unwinding + RAII Cleanup
 -----------------------------------
 
@@ -175,6 +199,13 @@ the only cleanup strategy that is correct on *every* exit path a scope
 can have -- normal return, early return, or an exception blowing
 straight through it -- without writing a single line of code for the
 exception case specifically.
+
+Things to Try
+--------------
+
+* Tab 1: run **Raw Handle (Bug)** with **Step** and see that the cleanup line is skipped.
+* Run **RAII FileGuard (Fix)** and see the destructor close the file during unwinding.
+* Tab 2: run **Destructor Throws (Bug)** then **Destructor Doesn't Throw (Fix)** and compare what happens.
 
 When a Destructor Itself Throws
 --------------------------------------

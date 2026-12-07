@@ -141,6 +141,30 @@ underlying container at all. Each stage is a thin, composable window
 over whatever came before it, and none of them run until something
 actually asks for a value.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Range / view**
+     - A lazy window over a sequence that copies nothing
+     - A conveyor belt looking over a shelf
+   * - **Pipeline**
+     - Stages chained with the pipe symbol, such as filter, transform, take
+     - An assembly line
+   * - **Lazy**
+     - Nothing runs until a value is pulled
+     - Cooking only when ordered
+   * - **Materialize**
+     - Pulling all the values at once into a container
+     - Unloading the whole belt
+   * - **Short-circuit**
+     - Stopping upstream work as soon as enough values are produced
+     - Closing the line once you have enough
+
 The Conveyor Belt
 ------------------------
 
@@ -153,6 +177,14 @@ description at that point, and the banner says so explicitly: "0 calls
 made so far." Only **Step** or **Materialize** actually pulls a value,
 and pulling triggers exactly the stages needed to produce it, in
 order, visible in the event log below.
+
+Things to Try
+--------------
+
+* Build a pipeline, change a stage, and note the banner still says "0 calls made so far".
+* Press **Step (pull one)** and read the event log to see exactly which stages ran.
+* Press **Materialize all (eager)** and compare the call count.
+* Run both lifetime scenarios at the bottom and see why a view can dangle.
 
 Laziness Is Guaranteed; the Exact Call Count Isn't
 ---------------------------------------------------------------------
