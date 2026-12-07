@@ -1,5 +1,5 @@
 Principal Engineer: Leadership and Decisions
-===========================================
+============================================
 
 .. raw:: html
 
