@@ -140,15 +140,36 @@ you hardly notice.** In finance it is how a mortgage works. In C++ it is
 why ``std::vector::push_back`` is cheap on average even though a single
 call can be slow.
 
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Principal**
+     - The part of a loan payment that shrinks the debt
+     - The part of your payment that actually reduces what you owe
+   * - **Interest**
+     - The part of a loan payment that pays the lender
+     - The rent you pay for borrowing the money
+   * - **Amortized O(1)**
+     - Constant cost per operation *on average*, even if one operation is expensive
+     - One slow day in a month of fast ones: the average day is still quick
+   * - **Capacity (cap)**
+     - How many slots a vector has reserved
+     - The number of seats booked in a restaurant
+   * - **Size**
+     - How many slots a vector actually holds
+     - The number of people sitting down
+   * - **Reallocation**
+     - Getting a bigger block of memory and copying everything over
+     - Moving to a bigger table and carrying every plate across
+
 .. note::
 
-   Terms used here. **Principal**: the part of a loan payment that
-   shrinks the debt. **Interest**: the part that pays the lender.
-   **Amortized O(1)**: constant cost per operation *on average*, even if
-   one operation is expensive. **Capacity (cap)**: how many slots a
-   vector has reserved. **Size**: how many it actually holds.
-   **Reallocation**: getting a bigger block of memory and copying
-   everything over. All numbers in the animation are invented.
+   All numbers in the animation are invented.
 
 Play With It
 ------------------

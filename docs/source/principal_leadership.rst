@@ -177,23 +177,32 @@ wrote in the log. A principal engineer works much the same way: less
 time at the wheel, more time making sure the whole team picks good
 headings, can see why, and can change course cheaply.
 
-.. note::
+.. list-table:: Terms used on this page
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
 
-   **Terms used on this page**
-
-   * **ADR** (architecture decision record): a short note recording one
-     decision, the options, and the reasoning.
-   * **RFC** (request for comments) / **design document**: a written
-     proposal shared for review before building. Companies use the
-     names differently.
-   * **Technical debt**: shortcuts whose cost keeps being paid later,
-     like interest on a loan.
-   * **Blameless postmortem**: a written review of an incident that
-     looks for system causes, not culprits.
-   * **STAR**: Situation, Task, Action, Result, a common layout for
-     behavioural interview answers.
-   * **Principal engineer**: the exact meaning and level differ between
-     companies. This page describes common patterns, not a standard.
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **ADR**
+     - Architecture decision record: a short note recording one decision, the options, and the reasoning
+     - A ship's log entry for one course change
+   * - **RFC / design document**
+     - Request for comments: a written proposal shared for review before building. Companies use the names differently
+     - A draft plan pinned up for neighbours to comment on before building
+   * - **Technical debt**
+     - Shortcuts whose cost keeps being paid later
+     - A loan: interest every month until you repay
+   * - **Blameless postmortem**
+     - A written review of an incident that looks for system causes, not culprits
+     - A flight-safety investigation: find what let it happen
+   * - **STAR**
+     - Situation, Task, Action, Result: a common layout for behavioural interview answers
+     - A four-part story outline
+   * - **Principal engineer**
+     - The exact meaning and level differ between companies. This page describes common patterns, not a standard
+     - The navigator who charts the course, not the one at the wheel
 
 The Habits in Seven Lines
 --------------------------

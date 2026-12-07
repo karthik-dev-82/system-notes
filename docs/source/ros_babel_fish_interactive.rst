@@ -140,15 +140,38 @@ JSON parsing, but for ROS messages: you do not need a struct for every
 possible shape, you read fields by name at runtime. The name is a nod to
 a universal translator that understands any language.
 
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **ROS**
+     - The Robot Operating System, middleware where programs (nodes) exchange messages over named topics
+     - A radio network: each programme listens to the channels it cares about
+   * - **Message**
+     - A packet of data sent from one node to others
+     - A single radio announcement
+   * - **Topic**
+     - A named channel that messages travel on
+     - A radio channel name
+   * - **Message type**
+     - The exact shape of a message, such as ``sensor_msgs/Image``
+     - The form layout: which boxes, in which order
+   * - **Typed (strongly typed)**
+     - The program is compiled against each message type it uses
+     - A printed form: the boxes are fixed before you start
+   * - **Dynamic**
+     - The shape is discovered while the program runs
+     - A blank page: you read the layout as you go
+   * - **MQTT**
+     - A lightweight publish/subscribe protocol (see :doc:`message_broker_interactive`)
+     - A noticeboard with simple rules
+
 .. note::
 
-   Terms used here. **ROS**: the Robot Operating System, middleware
-   where programs (nodes) exchange **messages** over named **topics**.
-   **Message type**: the exact shape of a message, such as
-   ``sensor_msgs/Image``. **Typed** (strongly typed): the program is
-   compiled against each message type it uses. **Dynamic**: the shape is
-   discovered while the program runs. **MQTT** is a lightweight
-   publish/subscribe protocol (see :doc:`message_broker_interactive`).
    Topic names and values in the animation are made up.
 
 Play With It

@@ -140,14 +140,31 @@ together, the SD is small. If they are scattered across the board, the
 SD is large. Two players can have the *same average* position and very
 different aim.
 
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Mean (or average)**
+     - The sum divided by the count
+     - The fair share if everything were split evenly
+   * - **Standard deviation**
+     - The typical distance of a value from the mean
+     - How scattered the darts are around the bullseye
+   * - **Normal distribution**
+     - The bell-shaped pattern many natural measurements follow
+     - Most people near average height, a few very short or tall
+   * - **Variance**
+     - The SD squared; it shows up as the "average square" in tab 3
+     - The same scatter measured in squared units
+
 .. note::
 
-   Terms used here. **Mean** (or average): the sum divided by the count.
-   **Standard deviation**: the typical distance of a value from the mean.
-   **Normal distribution**: the bell-shaped pattern many natural
-   measurements follow. **Variance**: the SD squared; it shows up as the
-   "average square" in tab 3. The numbers in the animation (dart spreads,
-   cookie sizes, test scores) are invented for teaching.
+   The numbers in the animation (dart spreads, cookie sizes, test scores) are
+   invented for teaching.
 
 Play With It
 ------------------

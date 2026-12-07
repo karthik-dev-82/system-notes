@@ -186,17 +186,32 @@ worked cases.
 **robot fleet telemetry**, **rate limiter service** and **file sync** are
 the first six cases. More will be added to this same page.
 
-.. note::
+.. list-table:: Terms used below
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
 
-   **Terms used below**
-
-   * **QPS**: queries (requests) per second, the usual measure of load.
-   * **WebSocket**: a connection that stays open so the server can send
-     data to the client whenever it wants.
-   * **Gateway**: a server whose job is to hold client connections.
-   * **Fan-out**: one message turning into many deliveries.
-   * **Idempotent**: doing it twice has the same effect as once.
-   * **Heartbeat**: a small periodic "I am still here" signal.
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **QPS**
+     - Queries (requests) per second, the usual measure of load
+     - Customers per minute at a shop till
+   * - **WebSocket**
+     - A connection that stays open so the server can send data to the client whenever it wants
+     - A phone line left open, not a letter per question
+   * - **Gateway**
+     - A server whose job is to hold client connections
+     - A reception desk that greets everyone
+   * - **Fan-out**
+     - One message turning into many deliveries
+     - One announcement copied to every seat
+   * - **Idempotent**
+     - Doing it twice has the same effect as once
+     - Pressing a lift button twice: the lift still comes once
+   * - **Heartbeat**
+     - A small periodic "I am still here" signal
+     - A tick every few seconds saying you are alive
 
 The Method in Five Steps
 -----------------------------

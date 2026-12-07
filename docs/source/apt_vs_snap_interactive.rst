@@ -140,17 +140,32 @@ is a delivered meal kit: each box arrives sealed with every ingredient
 inside, even the salt. Both put an app on your computer. They differ in
 what gets *shared* and what gets *sealed off*.
 
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **APT**
+     - The Advanced Package Tool, the package manager on Debian and Ubuntu
+     - A shared supply room: programs borrow parts from common shelves
+   * - **Snap**
+     - A newer packaging format where an app ships together with what it needs
+     - A lunchbox: the meal arrives with its own cutlery
+   * - **Library**
+     - Reusable code that many programs borrow instead of each carrying a copy (``libc`` is the C standard library, ``libssl`` is the library for encrypted connections)
+     - A public library book many people borrow instead of each buying a copy
+   * - **Sandbox**
+     - A locked room an app runs inside so it can only touch what you allow
+     - A fenced playground: play freely, but you cannot leave it
+
 .. note::
 
-   Terms used here. **APT**: the Advanced Package Tool, the package
-   manager on Debian and Ubuntu. **Snap**: a newer packaging format
-   where an app ships together with what it needs. **Library**: reusable
-   code that many programs borrow instead of each carrying a copy
-   (``libc`` is the C standard library, ``libssl`` is the library for
-   encrypted connections). **Sandbox**: a locked room an app runs inside
-   so it can only touch what you allow. The sizes in the animation are
-   made-up units. The ~70 MB and ~250 MB Firefox figures further down
-   are the example numbers from the source notes, not a benchmark.
+   The sizes in the animation are made-up units. The ~70 MB and ~250 MB Firefox
+   figures further down are the example numbers from the source notes, not a
+   benchmark.
 
 Play With It
 ------------------
