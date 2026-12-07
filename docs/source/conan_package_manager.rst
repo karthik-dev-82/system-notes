@@ -207,20 +207,41 @@ How Conan Works
 Key Terms
 --------------
 
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Recipe**
+     - The instructions Conan keeps for a library (``conanfile.py``)
+     - A cooking recipe card
+   * - **Conan Center**
+     - The public warehouse of recipes and prebuilt binaries
+     - A big public warehouse
+   * - **Local cache**
+     - The folder on your machine where Conan keeps what it has already fetched or built
+     - Your own pantry shelf
+   * - **Settings**
+     - Facts about your build, such as OS, compiler and build type
+     - The kitchen you cook in
+   * - **Option**
+     - A choice about the library itself, such as ``shared``
+     - A choice in the recipe, like "with or without nuts"
+   * - **package_id**
+     - A hash Conan computes from settings, options and requirement information; it names one specific binary
+     - A label that identifies exactly one jar on the shelf
+   * - **Generator**
+     - A piece of Conan that writes files for your build system
+     - A translator that writes notes your build tool can read
+
 .. note::
 
-   Terms used here. **Recipe**: the instructions Conan keeps for a
-   library (``conanfile.py``). **Conan Center**: the public warehouse of
-   recipes and prebuilt binaries. **Local cache**: the folder on your
-   machine where Conan keeps what it has already fetched or built.
-   **Settings**: facts about your build, such as OS, compiler and build
-   type. **Option**: a choice about the library itself, such as ``shared``.
-   **package_id**: a hash Conan computes from settings, options and
-   requirement information; it names one specific binary. **Generator**:
-   a piece of Conan that writes files for your build system. CMake is the
-   build system used in the examples. The library list, versions, shelf
-   contents and timings in the animation are simplified or invented.
-   This page follows Conan 2.x.
+   CMake is the build system used in the examples. The library list,
+   versions, shelf contents and timings in the animation are simplified
+   or invented. This page follows Conan 2.x.
 
 Play With It
 -------------------
