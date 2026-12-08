@@ -1,0 +1,415 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File Sync Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font:700 1.35rem Georgia,serif; color:var(--burg); }
+  .bubbles { display:flex; flex-direction:column; gap:6px; min-height:7em; }
+  .bub { align-self:flex-end; background:#dfeedd; border-radius:10px 10px 2px 10px; padding:5px 10px; font-size:.85rem; }
+  .bub .tk { margin-left:8px; font-weight:700; color:#8a948b; } .bub .tk.rd { color:var(--blue); } .bub .tk.dl { color:#5c675d; }
+  .bub.in { align-self:flex-start; background:#fff; border:1px solid var(--border); border-radius:10px 10px 10px 2px; }
+  .bub.gap { background:#f3e8c9; border:1px dashed var(--amber); font-style:italic; }
+  .bub.dup { background:#f5ddd6; }
+  .phone { background:#fbfaf6; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .phone h4 { margin:0 0 6px; font:600 .78rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .comp { cursor:pointer; }
+  .strat { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .scard { flex:1 1 220px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .scard.best { border-color:var(--green); box-shadow:0 0 0 2px #dfeedd; }
+  .scard h3 { margin:0 0 6px; } .scard .tag { font-size:.7rem; color:var(--muted); }
+  .meter { height:12px; background:#ecebe4; border-radius:6px; overflow:hidden; margin:3px 0 8px; } .meter i { display:block; height:100%; background:var(--blue); }
+  .meter.w i { background:var(--burg); }
+  .item { display:inline-block; font:600 .76rem ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--border); border-radius:6px; padding:3px 7px; margin:2px; }
+  .item.dup { background:#f5ddd6; border-color:var(--red); } .item.c { background:#f3e8c9; border-color:var(--amber); } .item.new { background:#dfeedd; border-color:var(--green); }
+  .pipe { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .step { flex:1 1 150px; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; min-height:96px; }
+  .step.on { border-color:var(--amber); background:#f3e8c9; } .step h4 { margin:0 0 4px; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+
+</style>
+</head>
+<body data-viz="sdViz6">
+<h2>System Design: File Sync</h2>
+<p class="lead">A Dropbox-style service keeps files identical on all your devices. The themes: <b>do not re-send what has not changed</b>, <b>tell other devices cheaply</b>, and <b>decide what happens when two devices edit at once</b>. All numbers are illustrative assumptions.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Size it</button>
+    <button class="tab" role="tab" data-t="2">2 · Chunks and dedup</button>
+    <button class="tab" role="tab" data-t="3">3 · The sync flow</button>
+    <button class="tab" role="tab" data-t="4">4 · Conflicts</button>
+    <button class="tab" role="tab" data-t="5">5 · Architecture</button>
+    <button class="tab" role="tab" data-t="6">6 · Interview drill</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="grid2">
+    <div class="card"><h3>Requirements (what we agreed to build)</h3>
+      <div class="note" style="margin:0"><b>Functional:</b> upload and download files, automatic sync across a user's devices, sharing, version history, work offline and catch up later.<br><b>Non-functional:</b> never lose a file, sync quickly even for big files, efficient use of bandwidth and storage, consistent view once synced.<br><b>Out of scope for now:</b> real-time co-editing of documents, search inside files.</div></div>
+    <div class="card"><h3>Your assumptions (move the sliders)</h3>
+      <label class="sl">Users (millions) <b id="e-u-v"></b><input type="range" id="e-u" min="1" max="500" value="50"></label>
+      <label class="sl">Stored per user (GB) <b id="e-g-v"></b><input type="range" id="e-g" min="1" max="100" value="10"></label>
+      <label class="sl">File edits per user per day <b id="e-e-v"></b><input type="range" id="e-e" min="1" max="50" value="10"></label>
+      <label class="sl">Average file size (MB) <b id="e-f-v"></b><input type="range" id="e-f" min="1" max="200" value="20"></label>
+      <label class="sl">Share of a file changed by one edit (%) <b id="e-c-v"></b><input type="range" id="e-c" min="1" max="100" value="5"></label>
+      <label class="sl">Duplicate data across users (%) <b id="e-d-v"></b><input type="range" id="e-d" min="0" max="60" value="20"></label>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Storage</h3>
+      <div class="metric"><span>Stored if every copy is kept</span><b id="e-r1"></b></div>
+      <div class="metric"><span>After removing duplicates</span><b id="e-r2"></b></div></div>
+    <div class="card"><h3>Upload per day (4 MB chunks)</h3>
+      <div class="metric"><span>If whole files are re-sent</span><b id="e-r3"></b></div>
+      <div class="metric"><span>If only changed chunks are sent</span><b id="e-r4"></b></div>
+      <div class="metric"><span>Saved</span><b id="e-r5"></b></div></div>
+  </div>
+  <div class="verdict" id="e-say"></div>
+  <p class="note">Try this: raise "share changed" to 100% and watch the saving disappear (everything changed, so everything must be sent). Lower it to 1% and see the saving jump. The idea only pays off when edits are small compared with the file.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <label>Cutting files into chunks <select id="c-m"><option value="fixed">Fixed size (every 4 MB)</option><option value="cdc">By content (boundaries follow the data)</option></select></label>
+  </div>
+  <div class="controls">
+    <button class="btn green" id="c-up">Upload the file</button>
+    <button class="btn" id="c-mid">Edit the middle</button>
+    <button class="btn" id="c-ins">Insert a few bytes at the start</button>
+    <button class="btn" id="c-dup">Another user uploads the same file</button>
+    <button class="btn alt" id="c-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 250" role="img" aria-label="A file cut into chunks and the server's chunk store"><g id="s2b"></g><g id="s2p"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>Chunks sent in the last sync</span><b id="c-m1">0</b></div>
+      <div class="metric"><span>Chunks the server already had (skipped)</span><b id="c-m2">0</b></div>
+      <div class="metric"><span>Total chunks sent so far</span><b id="c-m3">0</b></div></div>
+    <div class="card"><h3>Reading it</h3><div id="c-say" class="note" style="margin:0"></div></div>
+  </div>
+  <p class="note">Analogy: moving house with numbered boxes. If you re-label every box whenever you add one item, the movers carry everything again. If boxes keep their labels, they only carry the changed box. Try this: upload, then insert at the start in fixed mode (everything shifts), then switch to content mode and repeat.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <button class="btn green" id="f-edit">Laptop edits the file</button>
+    <button class="btn" id="f-off">Phone: go offline</button>
+    <button class="btn alt" id="f-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 270" role="img" aria-label="An edit on a laptop travels through the server to a phone"><g id="s3b"></g><g id="s3p"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>file chunks</span><span><i style="background:#a67c1f"></i>metadata</span><span><i style="background:#3d5c3d"></i>"something changed" signal</span></div>
+  <div class="row">
+    <div class="card"><h3>Versions</h3>
+      <div class="metric"><span>Laptop</span><b id="f-m1"></b></div>
+      <div class="metric"><span>Server</span><b id="f-m2"></b></div>
+      <div class="metric"><span>Phone</span><b id="f-m3"></b></div></div>
+    <div class="card"><h3>Log</h3><div class="log" id="log3" style="min-height:8em"><div>Edit on the laptop. Newest on top.</div></div></div>
+  </div>
+  <p class="note">Try this: edit with the phone online and follow the five steps. Then take the phone offline, edit twice, bring it back, and watch it catch up from its last known version.</p>
+</section>
+
+<section class="panel" id="p4">
+  <div class="controls">
+    <label>On a conflict <select id="k-s"><option value="lww">Last writer wins (overwrite)</option><option value="copy">Keep both (conflicted copy)</option></select></label>
+  </div>
+  <div class="controls">
+    <button class="btn" id="k-a">Laptop edits offline</button>
+    <button class="btn" id="k-b">Phone edits offline</button>
+    <button class="btn green" id="k-sa">Laptop syncs</button>
+    <button class="btn green" id="k-sb">Phone syncs</button>
+    <button class="btn alt" id="k-reset">Reset</button>
+  </div>
+  <div class="grid2" style="grid-template-columns:1fr 1fr 1fr">
+    <div class="card"><h3>Laptop</h3><div id="k-da" class="note" style="margin:0"></div></div>
+    <div class="card"><h3>Server</h3><div id="k-ds" class="note" style="margin:0"></div></div>
+    <div class="card"><h3>Phone</h3><div id="k-db" class="note" style="margin:0"></div></div>
+  </div>
+  <div class="verdict" id="k-say"></div>
+  <p class="note">Both devices start with "Hello world" at version 1. Each commit says which version it was based on. If the server has moved on, the commit is a conflict. Try this: edit on both devices while offline, sync the laptop, then the phone. Compare the two strategies. Then think about which one a document you care about needs.</p>
+</section>
+
+<section class="panel" id="p5">
+  <p class="note" style="margin-top:0">Click any box to see why it is there and what it costs.</p>
+  <div class="stage"><svg id="s5" viewBox="0 0 840 350" role="img" aria-label="Final file sync architecture"></svg></div>
+  <div class="card"><h3 id="a-t">Pick a component</h3><div id="a-d" class="note" style="margin:0">Start with the client agent: most of the cleverness (chunking, hashing, offline queue) lives there.</div></div>
+</section>
+
+<section class="panel" id="p6">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Answer out loud first, then reveal. After a round, Restart drills just the "review again" cards.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>{const u=[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v>=100?0:1)+' '+l; return Math.round(n).toString();};
+const bytes=n=>{const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1000&&i<5){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+
+
+
+
+
+/* ===== TAB 1 ===== */
+function est(){
+  const U=+$('#e-u').value*1e6,G=+$('#e-g').value*1e9,E=+$('#e-e').value,F=+$('#e-f').value*1e6,C=+$('#e-c').value/100,D=+$('#e-d').value/100, CH=4e6;
+  $('#e-u-v').textContent=$('#e-u').value+' M';$('#e-g-v').textContent=$('#e-g').value+' GB';$('#e-e-v').textContent=E;$('#e-f-v').textContent=$('#e-f').value+' MB';$('#e-c-v').textContent=$('#e-c').value+'%';$('#e-d-v').textContent=$('#e-d').value+'%';
+  const raw=U*G, dd=raw*(1-D), full=U*E*F, chunks=Math.min(Math.max(1,Math.ceil(F*C/CH)), Math.ceil(F/CH)), delta=U*E*Math.min(F,chunks*CH);
+  $('#e-r1').textContent=bytes(raw);$('#e-r2').textContent=bytes(dd);$('#e-r3').textContent=bytes(full)+' / day';$('#e-r4').textContent=bytes(delta)+' / day';$('#e-r5').textContent=(100-delta/full*100).toFixed(0)+'%';
+  $('#e-say').innerHTML=`<h3>What this tells you</h3>Storage is the big bill: <b>${bytes(raw)}</b> if every copy is kept, <b>${bytes(dd)}</b> after removing duplicate chunks. Upload traffic is the other: re-sending whole files would be <b>${bytes(full)}</b> a day, while sending only changed chunks is about <b>${bytes(delta)}</b>. That is why the design is built around <b>chunking</b>: a file is split into pieces and only the changed pieces move. (Each edit changes about ${chunks} chunk(s) of ${Math.ceil(F/CH)}.)`;
+}
+['#e-u','#e-g','#e-e','#e-f','#e-c','#e-d'].forEach(s=>$(s).addEventListener('input',est)); est();
+
+/* ===== TAB 2: chunks and dedup ===== */
+const BASE=['A','B','C','D','E','F','G','H','I','J','K','L'];
+let srv2=new Set(), file2=[], ctr2=0, last2=[0,0], tot2=0, busy2=false;
+const b2=$('#s2b'),p2=$('#s2p');
+const COL=['#2f5d8a','#3d5c3d','#a67c1f','#7a2f3d','#5c4a8a','#2f7a7a','#8a5c2f','#6b6b6b'];
+const colr=h=>COL[(h.charCodeAt(0)+(h.length>1?h.charCodeAt(1):0))%COL.length];
+const bx=(i)=>[20+i*62,36,54,44];
+function newId(base){ ctr2++; return base+ctr2; }
+function say2(t){ $('#c-say').innerHTML=t; }
+function draw2(){
+  b2.innerHTML=''; T(b2,20,22,'The file, as a row of chunks (each labelled by a fingerprint of its content)',{'font-size':11,fill:'#5c675d'});
+  file2.forEach((h,i)=>{ const r=bx(i); box(b2,r,server2has(h)?'#fff':'#f3e8c9',colr(h)); T(b2,r[0]+27,r[1]+27,h,{'text-anchor':'middle','font-weight':700,'font-size':12,fill:colr(h)}); });
+  if(!file2.length) T(b2,20,64,'(no file yet: press Upload)',{'font-size':12,fill:'#9aa39b'});
+  box(b2,[20,130,800,100],'#fbfaf6','#3d5c3d'); T(b2,30,148,'Server chunk store: each unique chunk is stored once, however many files use it ('+srv2.size+' stored)',{'font-size':11,fill:'#5c675d'});
+  [...srv2].forEach((h,i)=>{ const x=30+(i%26)*30, y=160+Math.floor(i/26)*30; box(b2,[x,y,26,24],'#fff',colr(h),'',5); T(b2,x+13,y+16,h,{'text-anchor':'middle','font-size':9,fill:colr(h),'font-weight':700}); });
+  $('#c-m1').textContent=last2[0];$('#c-m2').textContent=last2[1];$('#c-m3').textContent=tot2; ['#c-up','#c-mid','#c-ins','#c-dup'].forEach(k=>$(k).disabled=busy2);
+}
+function server2has(h){return srv2.has(h);}
+async function sync2(list){
+  busy2=true; const miss=list.filter(h=>!srv2.has(h)); const have=list.length-miss.length; draw2();
+  try{
+    const oks=await Promise.all(list.map((h,i)=>miss.includes(h)?fly(p2,[bx(i)[0]+27,bx(i)[1]+44],[420,150],{color:colr(h),ms:700+ (i%4)*60}):Promise.resolve(true))); if(oks.some(x=>!x)) return;
+    miss.forEach(h=>srv2.add(h)); last2=[miss.length,have]; tot2+=miss.length;
+  } finally{ busy2=false; p2.innerHTML=''; draw2(); }
+}
+function fileNote(){ say2(last2[0]===0&&last2[1]>0?'<b>Nothing sent.</b> The server already has every chunk, so it just records that this file is made of those chunks.':`<b>${last2[0]} chunk(s) sent</b>, ${last2[1]} skipped because the server already had them (highlighted chunks above are new to the server).`); }
+$('#c-up').addEventListener('click',async()=>{ if(busy2) return; if(!file2.length){ file2=BASE.slice(); } await sync2(file2); fileNote(); draw2(); });
+$('#c-mid').addEventListener('click',async()=>{ if(busy2||!file2.length) return; file2=file2.slice(); file2[5]=newId('F'); await sync2(file2); fileNote(); });
+$('#c-ins').addEventListener('click',async()=>{ if(busy2||!file2.length) return; const m=$('#c-m').value; if(m==='fixed'){ file2=file2.map((h,i)=>newId(BASE[i%12])); say2('<b>Fixed-size chunks:</b> a few bytes inserted at the start shift every later byte, so every chunk boundary moves and every chunk has new content. Everything must be sent again.'); } else { file2=file2.slice(); file2[0]=newId('A'); say2('<b>Content-defined chunks:</b> boundaries follow the data itself, so only the first chunk changes. The rest keep their fingerprints.'); } const sayed=$('#c-say').innerHTML; await sync2(file2); $('#c-say').innerHTML=sayed+'<br>'+(`${last2[0]} chunk(s) sent, ${last2[1]} skipped.`); });
+$('#c-dup').addEventListener('click',async()=>{ if(busy2) return; file2=BASE.slice(); await sync2(file2); say2(srv2.size&&last2[0]===0?'<b>Deduplication:</b> a different user uploaded identical content. Every fingerprint is already stored, so nothing is uploaded at all. Storage is shared, with a reference count per chunk.':'<b>First copy:</b> upload the file once first to see deduplication.'); });
+$('#c-m').addEventListener('input',()=>say2('Mode changed. Try "Insert a few bytes at the start".'));
+$('#c-reset').addEventListener('click',()=>{cancelAll();busy2=false;srv2=new Set();file2=[];ctr2=0;last2=[0,0];tot2=0;p2.innerHTML='';say2('Press Upload.');draw2();});
+tabHooks[2]=()=>{busy2=false;p2.innerHTML='';draw2();}; say2('Press Upload.'); draw2();
+
+/* ===== TAB 3: the sync flow ===== */
+const LP=[10,90,120,80], PH=[710,90,120,80], MD=[300,20,170,60], BS=[300,190,170,60], NT=[540,105,110,50];
+let ver={l:1,s:1,p:1}, phoneOn=true, busy3=false;
+const b3=$('#s3b'),p3=$('#s3p'),L3=m=>logTo($('#log3'),m);
+function draw3(){
+  b3.innerHTML='';
+  box(b3,LP,'#fff','#7a2f3d'); T(b3,70,125,'Laptop',{'text-anchor':'middle','font-weight':700}); T(b3,70,145,'v'+ver.l,{'text-anchor':'middle','font-size':12,fill:'#5c675d'});
+  box(b3,PH,phoneOn?'#fff':'#f5ddd6',phoneOn?'#7a2f3d':'#b0432a'); T(b3,770,125,'Phone',{'text-anchor':'middle','font-weight':700}); T(b3,770,145,(phoneOn?'v':'offline, v')+ver.p,{'text-anchor':'middle','font-size':12,fill:'#5c675d'});
+  box(b3,MD,'#fff','#a67c1f'); T(b3,385,48,'Metadata service',{'text-anchor':'middle','font-weight':700,'font-size':11.5}); T(b3,385,66,'file tree, versions, chunk lists',{'text-anchor':'middle','font-size':10,fill:'#5c675d'});
+  box(b3,BS,'#fff','#3d5c3d'); T(b3,385,218,'Block store',{'text-anchor':'middle','font-weight':700,'font-size':11.5}); T(b3,385,236,'chunks, by fingerprint',{'text-anchor':'middle','font-size':10,fill:'#5c675d'});
+  box(b3,NT,'#fff','#2f5d8a'); T(b3,595,128,'Notification',{'text-anchor':'middle','font-weight':700,'font-size':11.5}); T(b3,595,144,'"something changed"',{'text-anchor':'middle','font-size':9.5,fill:'#5c675d'});
+  [[130,300,130,50],[130,300,130,215],[470,540,50,130],[650,710,130,130]].forEach(([a,b,y1,y2])=>el('line',{x1:a,y1:y1,x2:b,y2:y2,stroke:'#cdd6cc','stroke-width':1.5},b3));
+  $('#f-m1').textContent='v'+ver.l;$('#f-m2').textContent='v'+ver.s;$('#f-m3').textContent=(phoneOn?'':'offline, ')+'v'+ver.p+(ver.p<ver.s?' (behind)':'');
+  $('#f-edit').disabled=busy3;$('#f-off').disabled=busy3;$('#f-off').textContent=phoneOn?'Phone: go offline':'Phone: come online';
+}
+async function pull(){
+  if(ver.p>=ver.s) return true;
+  if(!await fly(p3,[710,150],[470,50],{color:'#a67c1f',ms:600})) return false; L3(`4. Phone asks "what changed since v${ver.p}?" and gets the new chunk list`);
+  if(!await fly(p3,[710,150],[470,215],{color:'#2f5d8a',ms:700})) return false; if(!await fly(p3,[470,215],[710,150],{color:'#2f5d8a',ms:800})) return false;
+  ver.p=ver.s; L3('5. Phone downloaded only the chunks it did not have. It is now at v'+ver.p); draw3(); return true;
+}
+$('#f-edit').addEventListener('click',async()=>{
+  if(busy3) return; busy3=true; ver.l++; draw3();
+  try{
+    L3(`1. Laptop saved v${ver.l}; its agent chunked the file and found the changed chunk(s)`);
+    if(!await fly(p3,[130,130],[300,215],{color:'#2f5d8a',ms:700})) return; L3('2. Changed chunk(s) uploaded to the block store');
+    if(!await fly(p3,[130,130],[300,50],{color:'#a67c1f',ms:600})) return; ver.s=ver.l; draw3(); L3(`3. Metadata committed: the file is now v${ver.s}`);
+    if(phoneOn){ if(!await fly(p3,[470,50],[540,125],{color:'#3d5c3d',ms:500})) return; if(!await fly(p3,[650,130],[710,130],{color:'#3d5c3d',ms:500})) return; await pull(); }
+    else L3('Phone is offline: it will catch up from its last known version when it returns.');
+  } finally{ busy3=false; p3.innerHTML=''; draw3(); }
+});
+$('#f-off').addEventListener('click',async()=>{ if(busy3) return; phoneOn=!phoneOn; draw3(); if(phoneOn&&ver.p<ver.s){ busy3=true; draw3(); L3('Phone is back online and asks for everything since v'+ver.p); try{ await pull(); } finally{ busy3=false; p3.innerHTML=''; draw3(); } } });
+$('#f-reset').addEventListener('click',()=>{cancelAll();busy3=false;ver={l:1,s:1,p:1};phoneOn=true;p3.innerHTML='';$('#log3').innerHTML='<div>Edit on the laptop. Newest on top.</div>';draw3();});
+tabHooks[3]=()=>{busy3=false;p3.innerHTML='';draw3();}; draw3();
+
+/* ===== TAB 4: conflicts ===== */
+let K;
+function resetK(){ K={sv:{v:1,txt:'Hello world',lost:null},files:[],A:{v:1,txt:'Hello world',edit:null,synced:false},B:{v:1,txt:'Hello world',edit:null,synced:false},msg:''}; }
+resetK();
+function drawK(){
+  const f=(d,name)=>`<div>version ${d.v}</div><div style="font:600 1rem Georgia,serif;margin:4px 0">"${esc(d.edit!==null?d.edit:d.txt)}"</div><div>${d.edit!==null?'<span class="badge mid">edited offline, not synced</span>':'<span class="badge ok">in sync</span>'}</div>`;
+  $('#k-da').innerHTML=f(K.A);$('#k-db').innerHTML=f(K.B);
+  $('#k-ds').innerHTML=`<div>version ${K.sv.v}</div><div style="font:600 1rem Georgia,serif;margin:4px 0">"${esc(K.sv.txt)}"</div>${K.files.map(x=>`<div class="badge mid" style="margin-top:4px">extra file: "${esc(x)}"</div>`).join('')}`;
+  $('#k-a').disabled=K.A.edit!==null; $('#k-b').disabled=K.B.edit!==null; $('#k-sa').disabled=K.A.edit===null; $('#k-sb').disabled=K.B.edit===null;
+  $('#k-say').innerHTML=K.msg?K.msg:'<h3>Waiting</h3>Edit on one or both devices, then sync.';
+}
+function syncK(d,name,other){
+  const D=K[d], strat=$('#k-s').value;
+  if(D.v===K.sv.v){ K.sv.v++; K.sv.txt=D.edit; D.v=K.sv.v; D.txt=D.edit; D.edit=null; K.msg=`<h3>${name} synced cleanly</h3>The commit was based on version ${K.sv.v-1} and the server was still at ${K.sv.v-1}, so it was accepted. The server is now at version ${K.sv.v}.`; }
+  else if(strat==='lww'){ const lost=K.sv.txt, base=D.v; K.sv.v++; K.sv.txt=D.edit; D.v=K.sv.v; D.txt=D.edit; D.edit=null; K.msg=`<h3>Conflict: last writer wins</h3>${name}'s commit was based on version ${base}, but the server had already moved on to version ${K.sv.v-1}. With "last writer wins" the server simply took ${name}'s text. The other device's edit <b>"${esc(lost)}" is overwritten</b> (it may survive in version history, but the visible file lost it).`; }
+  else { K.files.push(`Hello world (${name}'s conflicted copy)`); const mine=D.edit; D.v=K.sv.v; D.txt=K.sv.txt; D.edit=null; K.msg=`<h3>Conflict: keep both</h3>${name}'s commit was based on an old version, so the server refused to overwrite. It kept the server's text and saved ${name}'s version as a separate "conflicted copy" file containing "${esc(mine)}". <b>Nothing was lost</b>, but a person now has to merge the two.`; }
+  const o=K[other]; if(o.edit===null){ o.v=K.sv.v; o.txt=K.sv.txt; }
+  drawK();
+}
+$('#k-a').addEventListener('click',()=>{K.A.edit='Hello brave world';K.msg='<h3>Laptop edited offline</h3>It changed the text but has not told the server.';drawK();});
+$('#k-b').addEventListener('click',()=>{K.B.edit='Hello world!';K.msg='<h3>Phone edited offline</h3>It changed the text but has not told the server.';drawK();});
+$('#k-sa').addEventListener('click',()=>syncK('A','Laptop','B')); $('#k-sb').addEventListener('click',()=>syncK('B','Phone','A'));
+$('#k-reset').addEventListener('click',()=>{resetK();drawK();}); $('#k-s').addEventListener('input',()=>{resetK();drawK();});
+tabHooks[4]=drawK; drawK();
+
+/* ===== TAB 5: architecture ===== */
+const COMP={
+ agent:{short:'Client agent',r:[20,150,110,60],t:'Client agent (desktop or phone)',d:'Watches the folder for changes, cuts files into chunks, fingerprints them, uploads only what the server lacks, keeps a local database of what it has synced, and queues work while offline. Most of the cleverness lives here.'},
+ api:{short:'API gateway',r:[170,150,110,60],t:'API gateway',d:'Authenticates the user and routes requests. Uploads and downloads of chunk data usually go straight to storage using time-limited signed links, so large transfers do not pass through application servers.'},
+ meta:{short:'Metadata service',r:[330,60,130,60],t:'Metadata service',d:'Owns the file tree, each file\'s version history and its list of chunk fingerprints. It commits a new version only if the client\'s base version matches the current one (this is the conflict check). Small, structured data, so it lives in a database sharded by user.'},
+ mdb:{short:'Metadata DB',r:[500,60,130,60],t:'Metadata database',d:'Needs strong consistency per user (a file must not show two different latest versions), so it favours a relational store or a strongly consistent one, sharded by user ID. Far smaller than the chunk data.'},
+ block:{short:'Block service',r:[330,150,130,60],t:'Block service and chunk index',d:'Accepts chunks, checks fingerprints, and keeps a reference count per chunk: how many files use it. This is what makes deduplication work across files and users.'},
+ store:{short:'Object storage',r:[500,150,130,60],t:'Object storage (chunks)',d:'Holds the chunks, addressed by fingerprint. Cheap and durable, replicated across zones. Old chunks with a reference count of zero are cleaned up by a background job (garbage collection).'},
+ notify:{short:'Notification',r:[330,240,130,60],t:'Notification service',d:'Tells a user\'s other devices that something changed, using a long-lived connection or a push message. It carries only "something changed", not data: devices then ask the metadata service what is new. Cheap and tolerant of loss because devices also check periodically.'},
+ gc:{short:'Garbage collector',r:[500,240,130,60],t:'Garbage collector',d:'Removes chunks nobody references. It must be careful: deleting a chunk that a new upload is about to use would corrupt a file, so it waits a grace period before deleting.'},
+ share:{short:'Sharing / ACL',r:[680,60,130,60],t:'Sharing and permissions',d:'Who can read or edit which folders. Checked by the metadata service on every request. Shared folders mean one change must notify several users, a small fan-out like the group chat case.'}
+};
+function draw5(sel){
+  const s=$('#s5'); s.innerHTML='';
+  [['agent','api'],['api','meta'],['api','block'],['meta','mdb'],['block','store'],['meta','notify'],['store','gc'],['meta','share']].forEach(([a,b])=>el('line',{x1:ctr(COMP[a].r)[0],y1:ctr(COMP[a].r)[1],x2:ctr(COMP[b].r)[0],y2:ctr(COMP[b].r)[1],stroke:'#cdd6cc','stroke-width':2},s));
+  Object.entries(COMP).forEach(([k,c])=>{const g=el('g',{class:'comp'},s); box(g,c.r,sel===k?'#f3e8c9':'#fff',sel===k?'#a67c1f':'#2f5d8a'); T(g,c.r[0]+c.r[2]/2,c.r[1]+c.r[3]/2+4,c.short,{'text-anchor':'middle','font-weight':700,'font-size':11}); g.addEventListener('click',()=>{$('#a-t').textContent=c.t;$('#a-d').textContent=c.d;draw5(k);});});
+  T(s,20,336,'Metadata (small, consistent) and chunk data (huge, cheap) are stored separately on purpose.',{'font-size':10.5,fill:'#5c675d'});
+}
+draw5();
+
+/* ===== TAB 6: drill ===== */
+const QA=[
+ ['Why split files into chunks instead of uploading whole files?','Only the changed chunks need to be sent when a file is edited, large uploads can resume after a failure, and identical chunks can be stored once. Bandwidth and storage both drop.'],
+ ['What is a chunk fingerprint and why use one?','A hash of the chunk\'s content. Identical content gets the same fingerprint, so the server can tell "I already have this" without receiving the data. That is deduplication.'],
+ ['Fixed-size versus content-defined chunking: what is the difference?','Fixed-size cuts every N bytes, so inserting a few bytes at the start shifts everything and changes every chunk. Content-defined chunking places boundaries based on the data, so an insert only changes nearby chunks.'],
+ ['How does deduplication work across users?','Chunks are stored by fingerprint. If another user uploads content whose chunks already exist, nothing is uploaded; their file just references the existing chunks, and a reference count tracks usage.'],
+ ['Why keep metadata and chunk data in separate stores?','Metadata is small and needs strong consistency and queries. Chunk data is huge and just needs cheap, durable storage addressed by fingerprint. Different needs, different systems.'],
+ ['How do other devices find out about a change?','A notification service sends "something changed" over a long-lived connection or push. The device then asks the metadata service for changes since its last known version and downloads only missing chunks.'],
+ ['Why should the notification carry no file data?','It stays tiny and cheap, and tolerates loss: if a device misses it, it still catches up on its next periodic check or reconnect, because the real state lives in the metadata service.'],
+ ['What happens when a device has been offline for days?','It reconnects, asks for all changes since its last synced version, and downloads the missing chunks. Meanwhile its own offline edits are queued and committed with their base version.'],
+ ['How do you detect a conflict?','Each commit carries the version it was based on. The metadata service accepts it only if that is still the current version. If it is not, someone else committed first: a conflict.'],
+ ['Last writer wins versus keeping both: when would you choose each?','Last writer wins is simple but silently discards an edit, which is risky for documents. Keeping a conflicted copy loses nothing but needs a person to merge. For user files, keeping both is the safer default.'],
+ ['How do you delete chunks safely?','Reference-count each chunk and run a garbage collector for chunks with zero references, after a grace period so an in-flight upload that is about to reuse a chunk is not broken.'],
+ ['What breaks at ten times the users?','The metadata database first (shard by user), then notification connections, then chunk index lookups. Chunk storage itself scales easily. Fixes: more shards, partition the chunk index by fingerprint, and scale notification servers.']
+];
+let deck=[],di=0,known=0,review=[],revealed=false;
+function newDeck(l){deck=l.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){const done=di>=deck.length; $('#d-sum').style.display=done?'block':'none';
+  if(done){$('#d-q').innerHTML='Round complete';$('#d-a').innerHTML='';$('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?review.length+' card(s) to review. Press Restart to drill only those.':'Nothing to review. Shuffle for another pass.'}`;}
+  else{$('#d-q').innerHTML=deck[di][0];$('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>';}
+  $('#d-reveal').disabled=done||revealed;$('#d-know').disabled=done||!revealed;$('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[6]=()=>{}; newDeck(QA);
+</script>
+</body>
+</html>

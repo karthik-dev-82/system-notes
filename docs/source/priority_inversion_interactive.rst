@@ -134,6 +134,36 @@ Priority Inversion: Play With It
      }
    </style>
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Priority**
+     - How important the scheduler considers a task, higher runs first
+     - Who gets served first at a counter
+   * - **Preemption**
+     - The scheduler forcibly pausing a task to run a higher-priority one
+     - An ambulance forcing you to pull over
+   * - **Mutex**
+     - A lock only one task can hold at a time
+     - A single café toilet key
+   * - **Critical section**
+     - The code that runs while holding the lock
+     - The time you spend inside with the key
+   * - **Priority inversion**
+     - A high-priority task blocked while lower-priority work runs
+     - The VIP stuck behind a queue of unrelated visitors
+   * - **Priority inheritance**
+     - The lock holder temporarily borrowing the blocked task's priority so it can finish quickly
+     - Handing the key holder a fast-pass until they are done
+   * - **RTOS**
+     - Real-time operating system, as used on the rover in the page's example
+     - An operating system that must meet deadlines
+
 The Building Blocks First
 --------------------------------
 
@@ -195,6 +225,14 @@ contested lock.)
 
 .. raw:: html
    :file: _static/priority_inversion_widget.html
+
+Things to Try
+--------------
+
+* Set inheritance **OFF (the bug)** and drag the medium-priority workload up and down. Watch BusScheduler's completion tick grow.
+* Switch to **ON (the fix)** and repeat across the whole slider range: does the completion tick move?
+* Press **Reset** and compare the timelines side by side with inheritance off and on.
+* Explain aloud why the medium-priority task has nothing to do with the mutex yet still causes the delay.
 
 The Fix: Priority Inheritance
 ------------------------------------

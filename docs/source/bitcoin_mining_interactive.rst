@@ -141,6 +141,30 @@ your browser, no simulation -- at a small enough difficulty to watch
 it happen in seconds instead of the ten minutes a real Bitcoin block
 takes across the whole network.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Hash (SHA-256)**
+     - A fixed-size fingerprint of data. Change the data and the fingerprint changes
+     - A tamper-evident seal
+   * - **Block**
+     - A group of data recorded together with the previous block's hash
+     - A page in a ledger
+   * - **Proof-of-work**
+     - Searching for a nonce that gives a hash meeting the difficulty
+     - Rolling dice until you hit a target
+   * - **Nonce**
+     - The number tried over and over in that search
+     - The guess
+   * - **Difficulty**
+     - How demanding the hash target is (bits here)
+     - How rare a winning roll is
+
 Play With It
 ------------------
 
@@ -153,6 +177,14 @@ time, cascading forward exactly the way a real rewrite would have to.
 
 .. raw:: html
    :file: _static/bitcoin_mining_widget.html
+
+Things to Try
+--------------
+
+* Press **Mine Next Block** a few times and watch the search.
+* Edit an old block's data and watch its hash change and the next block break too.
+* Press **Repair (re-mine) This Block** and watch work cascade forward.
+* Raise the difficulty and see how long mining takes.
 
 Why Tampering Is Expensive, Not Just Detected
 -------------------------------------------------------

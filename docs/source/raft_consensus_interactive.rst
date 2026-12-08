@@ -149,6 +149,33 @@ Raft splits into two mostly-independent pieces, and this page builds
 both as separate widgets, the same way the paper separates them into
 two sections.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Consensus**
+     - A cluster agreeing on one consistent sequence of operations
+     - A committee agreeing the minutes
+   * - **Follower / candidate / leader**
+     - The three roles a node can have
+     - Audience, nominee, chair
+   * - **Term**
+     - A period with at most one leader
+     - A presidency
+   * - **Election timeout**
+     - A randomized wait after which a follower becomes a candidate
+     - Whoever speaks up first after silence
+   * - **Quorum**
+     - A majority of nodes, needed to elect and to commit
+     - More than half the committee
+   * - **Log replication**
+     - Copying the leader's ordered list of commands to followers
+     - Everyone copying the same minutes
+
 Part 1: Leader Election
 ------------------------------
 
@@ -180,6 +207,15 @@ nodes reachable, so the cluster simply has no leader until enough
 come back -- the exact same majority math as the
 :doc:`CAP theorem quorum widget <cap_theorem_interactive>`, just
 running the real election protocol instead of an abstract stand-in.
+
+Things to Try
+--------------
+
+* Press **Advance 1 Tick** or **Run 15 Ticks** and watch an election happen with randomized timeouts.
+* Press **Kill the Leader** and see a new leader take over.
+* Press **Force a 3-Way Split Vote** and watch how a new term resolves it.
+* Press **Kill 3 of 5 (lose quorum)** and see why the cluster stops making progress.
+* Part 2: press **Client Sends Command** and **Replicate to All**; then **Seed F1 with a Conflicting Entry** and watch it converge.
 
 Part 2: Log Replication
 ------------------------------

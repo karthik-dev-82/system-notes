@@ -144,6 +144,30 @@ makes a Docker container's filesystem work -- see
 :doc:`kernel_networking_docker_internals` for the full ``iptables`` and
 namespace picture this fits into.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **lowerdir**
+     - A read-only layer underneath
+     - A printed sheet
+   * - **upperdir**
+     - The single writable layer on top, private to one container
+     - A transparent sheet you draw on
+   * - **merged**
+     - The combined view you see
+     - The stack seen from above
+   * - **Copy-up**
+     - Copying a whole lower-layer file to the upperdir before the first write
+     - Photocopying a page before you annotate it
+   * - **Whiteout**
+     - A marker in the upperdir that hides a lower-layer file
+     - A sticky note saying "ignore this page"
+
 Play With It
 ------------------
 
@@ -156,6 +180,14 @@ that only exists in a lower layer.
 
 .. raw:: html
    :file: _static/overlayfs_widget.html
+
+Things to Try
+--------------
+
+* Pick **/etc/hosts** in Container A and press **Read**: which layer answers?
+* Press **Write** and watch the copy-up happen only the first time.
+* Press **Delete** on a lower-layer file and see the whiteout appear while the original stays.
+* Switch to **Container B** and confirm it still sees the unmodified file.
 
 The Three Operations, Precisely
 --------------------------------------

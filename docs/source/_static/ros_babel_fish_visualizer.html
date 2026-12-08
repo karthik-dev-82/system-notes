@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ros_babel_fish Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  pre.msg { background:var(--soft); border:1px solid var(--border); border-radius:8px; padding:10px 12px; margin:0 0 8px; font:.82rem/1.5 ui-monospace,Menlo,monospace; overflow-x:auto; }
+  .out { font:600 .88rem ui-monospace,Menlo,monospace; padding:9px 12px; border-radius:8px; border:1px solid var(--border); background:var(--soft); min-height:2.6em; overflow-x:auto; }
+  .out.ok { border-color:var(--green); color:var(--green); } .out.err { border-color:var(--red); color:var(--red); }
+  input[type=text] { font-family:ui-monospace,Menlo,monospace; min-width:220px; }
+</style>
+</head>
+<body data-viz="babelViz">
+<h2>ros_babel_fish: Play With It</h2>
+<p class="lead">Three tabs. Tab 1 adds topics the typed way and the BabelFish way. Tab 2 follows one message through BabelFish. Tab 3 shows where mistakes surface. Topic names and values are made up.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · New topic appears</button>
+    <button class="tab" role="tab" data-t="2">2 · Inside BabelFish</button>
+    <button class="tab" role="tab" data-t="3">3 · Where errors show up</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label><input type="radio" name="mode" value="typed" checked> Normal ROS (typed)</label>
+    <label><input type="radio" name="mode" value="dyn"> ros_babel_fish</label>
+    <span class="sep"></span>
+    <button class="btn green" id="b-add">A new topic appears</button>
+    <button class="btn" id="b-comp">Edit code and recompile</button>
+    <button class="btn alt" id="b-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 840 330" role="img" aria-label="Topics publishing into a subscriber program that either knows their types or reads them dynamically"><g id="s1base"></g><g id="s1pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#3d5c3d"></i>handled</span><span><i style="background:#b0432a"></i>dropped: no subscriber for this type</span></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>Topics publishing</span><b id="m-t">2</b></div>
+      <div class="metric"><span>Topics handled</span><b id="m-h">2</b></div>
+      <div class="metric"><span>Code edits and recompiles needed</span><b id="m-r">0</b></div>
+    </div>
+    <div class="card"><h3>Log</h3><div class="log" id="log1"><div>Press "A new topic appears" in both modes and compare.</div></div></div>
+  </div>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <button class="btn green" id="f-send">Send a message through</button>
+    <button class="btn alt" id="f-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 220" role="img" aria-label="A message's bytes flowing through four BabelFish stages"><g id="s2base"></g><g id="s2pk"></g></svg></div>
+  <div class="verdict" id="f-say"><h3>Press send</h3>Follow the packet through the four stages.</div>
+  <p class="note">The key trick is stage 2: the shape of the message is looked up while the program runs, not baked in when it was compiled.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="note">A made-up Odometry-style message (values are illustrative). Type a path such as <code>header.seq</code>, then try a typo like <code>hedaer.seq</code>.</div>
+  <pre class="msg" id="msg"></pre>
+  <div class="controls">
+    <input type="text" id="path" value="header.seq" aria-label="Field path" spellcheck="false" autocomplete="off">
+    <button class="btn green" id="go">Look up</button>
+    <label><input type="checkbox" id="ros2"> ROS2 definition (header.seq removed)</label>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Normal ROS (typed)</h3><div class="out" id="out-t"></div><div class="note" style="margin-top:6px">The compiler knows the fields. A typo or a removed field fails the build, before the robot runs.</div></div>
+    <div class="card"><h3>ros_babel_fish (dynamic)</h3><div class="out" id="out-d"></div><div class="note" style="margin-top:6px">Every lookup is a string key. A typo or a removed field fails only when a message arrives.</div></div>
+  </div>
+  <div class="verdict"><h3>The trade</h3>Flexibility for safety. Right for a bridge that forwards everything to MQTT. Wrong for a high-rate control loop.</div>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+/* ---------- Tab 1 ---------- */
+const QUEUE=[['/camera','Image','sensor_msgs'],['/odom','Odometry','nav_msgs'],['/scan','LaserScan','sensor_msgs'],['/imu','Imu','sensor_msgs'],['/battery','BatteryState','sensor_msgs']];
+let mode='typed',n=2,compiled=2,edits=0,busy=false;
+const base=$('#s1base'),pk=$('#s1pk'),ROW=i=>[20,22+i*58,170,44];
+const SUB=[600,40,210,250], HUB=[395,165];
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const handled=i=>mode==='dyn'||i<compiled;
+function draw1(){
+  base.innerHTML='';
+  for(let i=0;i<n;i++){const r=ROW(i);box(base,r,'#f7f6f2','#cdd6cc');svgText(base,r[0]+12,r[1]+20,QUEUE[i][0],{'font-size':13,'font-weight':700,fill:'#1c231d'});svgText(base,r[0]+12,r[1]+36,QUEUE[i][2]+'/'+QUEUE[i][1],{'font-size':10,fill:'#5c675d'});
+    svgText(base,r[0]+178,r[1]+26,handled(i)?'handled':'no subscriber',{'font-size':11,'font-weight':700,fill:handled(i)?'#3d5c3d':'#b0432a'});}
+  box(base,SUB,'#ffffff','#7a2f3d');
+  svgText(base,SUB[0]+SUB[2]/2,SUB[1]+24,mode==='dyn'?'Subscriber using BabelFish':'Typed subscribers',{'text-anchor':'middle','font-size':13,'font-weight':700,fill:'#7a2f3d'});
+  if(mode==='dyn'){ box(base,[SUB[0]+20,SUB[1]+50,SUB[2]-40,70],'#eef3f8','#2f5d8a','',8); svgText(base,SUB[0]+SUB[2]/2,SUB[1]+80,'reads the definition',{'text-anchor':'middle','font-size':12,fill:'#2f5d8a'}); svgText(base,SUB[0]+SUB[2]/2,SUB[1]+98,'at runtime',{'text-anchor':'middle','font-size':12,fill:'#2f5d8a'});
+    svgText(base,SUB[0]+SUB[2]/2,SUB[1]+150,'one subscription: "/#"',{'text-anchor':'middle','font-size':11,fill:'#5c675d'}); svgText(base,SUB[0]+SUB[2]/2,SUB[1]+170,'handles any type',{'text-anchor':'middle','font-size':11,fill:'#5c675d'}); }
+  else { for(let i=0;i<Math.max(compiled,0);i++){ box(base,[SUB[0]+20,SUB[1]+40+i*42,SUB[2]-40,32],'#f7f6f2','#cdd6cc'); svgText(base,SUB[0]+SUB[2]/2,SUB[1]+61+i*42,'subscribe<'+QUEUE[i][1]+'>',{'text-anchor':'middle','font-size':12,fill:'#1c231d'}); } }
+  const t=n; $('#m-t').textContent=t; $('#m-h').textContent=Array.from({length:n},(_,i)=>handled(i)).filter(Boolean).length; $('#m-r').textContent=edits;
+  $('#b-add').disabled=busy||n>=QUEUE.length; $('#b-comp').disabled=busy||mode==='dyn'||compiled>=n;
+}
+const L1=m=>logTo($('#log1'),m);
+async function sendFrom(i){
+  const r=ROW(i), a=[r[0]+r[2]+4,r[1]+22], b=[SUB[0],SUB[1]+SUB[3]/2];
+  if(!await fly(pk,a,b,{color:'#2f5d8a',r:7,ms:800})) return false;
+  if(handled(i)){ L1(`${QUEUE[i][0]}: delivered and handled`); const c=el('circle',{cx:b[0]+60,cy:b[1],r:7,fill:'#3d5c3d'},pk); if(!await sleep(500)) return false; c.remove(); }
+  else { L1(`${QUEUE[i][0]}: DROPPED, no subscriber for ${QUEUE[i][1]}`); const c=el('circle',{cx:b[0]-6,cy:b[1],r:8,fill:'#b0432a'},pk); if(!await sleep(900)) return false; c.remove(); }
+  return true;
+}
+async function addTopic(){ if(busy||n>=QUEUE.length) return; busy=true; n++; draw1(); L1(`${QUEUE[n-1][0]} starts publishing (${QUEUE[n-1][1]})`); try{ await sendFrom(n-1); } finally{ busy=false; draw1(); } }
+async function recompile(){ if(busy) return; busy=true; L1('edit code, add subscribers, rebuild...'); try{ if(!await sleep(900)) return; compiled=n; edits++; L1('recompiled: all topics now handled'); } finally{ busy=false; draw1(); } }
+function reset1(m){cancelAll();busy=false;if(m)mode=m;n=2;compiled=2;edits=0;pk.innerHTML='';$('#log1').innerHTML='<div>Press "A new topic appears" in both modes and compare.</div>';draw1();}
+$('#b-add').addEventListener('click',addTopic); $('#b-comp').addEventListener('click',recompile); $('#b-reset').addEventListener('click',()=>reset1());
+$$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>reset1(r.value)));
+tabHooks[1]=()=>{busy=false;pk.innerHTML='';draw1();}; draw1();
+
+/* ---------- Tab 2 ---------- */
+const STAGES=[['1','Bytes arrive','raw bytes from the topic'],['2','Look up the definition','read the message definition at runtime'],['3','Deserialise','bytes become fields'],['4','Compound object','read any field by name']];
+const b2=$('#s2base'),p2=$('#s2pk'),SX=i=>150+i*185;
+function draw2(active){
+  b2.innerHTML=''; svgText(b2,40,112,'bytes',{'text-anchor':'middle','font-size':12,fill:'#5c675d'});
+  STAGES.forEach((s,i)=>{const on=i===active,done=active>i; box(b2,[SX(i)-70,60,140,100],on?'#f3e8c9':done?'#dfeedd':'#f7f6f2',on?'#a67c1f':done?'#3d5c3d':'#cdd6cc');
+    svgText(b2,SX(i),88,'Stage '+s[0],{'text-anchor':'middle','font-size':11,fill:'#5c675d'}); svgText(b2,SX(i),110,s[1],{'text-anchor':'middle','font-size':12,'font-weight':700,fill:'#1c231d'});
+    s[2].match(/.{1,22}(\s|$)/g).forEach((ln,k)=>svgText(b2,SX(i),130+k*14,ln.trim(),{'text-anchor':'middle','font-size':10,fill:'#5c675d'}));
+    if(i<3) el('line',{x1:SX(i)+72,x2:SX(i+1)-72,y1:110,y2:110,stroke:'#cdd6cc','stroke-width':2},b2); });
+  svgText(b2,SX(1),190,'consults the ROS message registry',{'text-anchor':'middle','font-size':10,fill:'#2f5d8a'});
+}
+const SAY=['The bytes arrive. Nothing in the program knows what shape they have.','BabelFish asks the ROS message registry: what does this type look like? The answer is fetched now, at runtime.','With the shape known, the bytes are decoded into named fields.','You get a generic object: compound["header"]["seq"]. Same code works for any topic.'];
+async function send(){ cancelAll(); p2.innerHTML=''; draw2(-1); $('#f-say').innerHTML='<h3>Sending...</h3>';
+  if(!await fly(p2,[40,110],[SX(0)-70,110],{color:'#2f5d8a',ms:700})) return;
+  for(let i=0;i<4;i++){ draw2(i); $('#f-say').innerHTML=`<h3>Stage ${i+1}: ${STAGES[i][1]}</h3>${SAY[i]}`; if(!await sleep(1700)) return; if(i<3 && !await fly(p2,[SX(i)+70,110],[SX(i+1)-70,110],{color:'#2f5d8a',ms:500})) return; }
+  draw2(4); $('#f-say').innerHTML='<h3>Done</h3>No recompile happened. The same four stages work for the next topic too.'; }
+$('#f-send').addEventListener('click',send); $('#f-reset').addEventListener('click',()=>{cancelAll();p2.innerHTML='';draw2(-1);$('#f-say').innerHTML='<h3>Press send</h3>Follow the packet through the four stages.';});
+tabHooks[2]=()=>{p2.innerHTML='';draw2(-1);}; draw2(-1);
+
+/* ---------- Tab 3 ---------- */
+const MSG={header:{seq:42,stamp:'1717000000.25',frame_id:'odom'},child_frame_id:'base_link'};
+function view(){const m=JSON.parse(JSON.stringify(MSG));if($('#ros2').checked)delete m.header.seq;$('#msg').textContent=JSON.stringify(m,null,2);return m;}
+function lookup(){
+  const m=view(), parts=$('#path').value.trim().split('.').filter(Boolean), t=$('#out-t'), d=$('#out-d');
+  // dynamic: walk at runtime
+  let cur=m,shown='compound',fail=null;
+  for(const p of parts){ if(cur===null||typeof cur!=='object'||!(p in cur)){fail=`no field "${p}" in ${shown}`;break;} cur=cur[p]; shown+=`["${p}"]`; }
+  if(fail){d.className='out err';d.textContent='RUNTIME ERROR when a message arrives: '+fail;}else{d.className='out ok';d.textContent=`${shown} = ${JSON.stringify(cur)}`;}
+  // typed: field must exist in the compiled definition (checked before running)
+  if(fail){t.className='out err';t.textContent='COMPILE ERROR, caught before running: '+fail;}else{t.className='out ok';t.textContent=`msg.${parts.join('.')} = ${JSON.stringify(cur)}`;}
+}
+$('#go').addEventListener('click',lookup); $('#ros2').addEventListener('change',lookup); $('#path').addEventListener('keydown',e=>{if(e.key==='Enter')lookup();}); lookup();
+</script>
+</body>
+</html>

@@ -110,6 +110,30 @@ A proxy sits between a client and a server and forwards traffic on
 someone's behalf -- the entire distinction between "forward" and
 "reverse" comes down to **whose behalf**.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Forward proxy**
+     - Sits in front of clients and hides them from the server
+     - A company switchboard calling out for staff
+   * - **Reverse proxy**
+     - Sits in front of servers and hides them from clients
+     - A reception desk that routes visitors
+   * - **X-Forwarded-For**
+     - A header carrying the original client's address, which a client can spoof
+     - A name badge anyone could write
+   * - **TLS termination**
+     - The proxy handling the encrypted connection and certificate for the backend
+     - The front door that checks IDs
+   * - **Backend**
+     - The real server behind a reverse proxy
+     - The workers behind the desk
+
 Forward Proxy: Hides the Client
 --------------------------------------
 
@@ -159,6 +183,14 @@ actually mean. Both tabs run the real logic live.
 
 .. raw:: html
    :file: _static/proxy_servers_widget.html
+
+Things to Try
+--------------
+
+* Press **Send Request** and follow what the server sees as the client address.
+* Type a fake value into the attacker-injected header and send again: does the backend trust it?
+* Compare **Backend on private network** and **Backend reached over public internet** to see where the header can be trusted.
+* Press **Reset** and repeat to check the result.
 
 X-Forwarded-For: A Real, Documented Spoofing Bug
 ------------------------------------------------------------

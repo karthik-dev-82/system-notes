@@ -142,6 +142,30 @@ deliberately simplified) routing decision happen, and see the one
 subtlety that conceptual explanations usually skip -- what exactly
 is being hashed, and what that choice does and doesn't guarantee.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Load balancer**
+     - A front door that spreads requests across several servers
+     - A receptionist sending visitors to different desks
+   * - **Flow**
+     - One connection, identified by source IP, destination IP, source port, destination port and protocol
+     - One phone call
+   * - **Source port**
+     - The port the client's OS picks at random for each new connection
+     - A fresh ticket number each visit
+   * - **Hash**
+     - A function that turns the flow into a number used to pick a server
+     - A fixed recipe that maps a ticket to a desk
+   * - **Sticky (connection-level)**
+     - The same flow always goes to the same server; a new connection may not
+     - Same call goes to the same desk; a new call may not
+
 What Exactly Is a "Flow"?
 --------------------------------
 
@@ -185,6 +209,14 @@ client changed.
 
 .. raw:: html
    :file: _static/hash_load_balancer_widget.html
+
+Things to Try
+--------------
+
+* Click a client several times and see whether it lands on a different server each time, and why.
+* Press **Resend Last Flow (identical tuple)** and confirm the same flow lands on the same server.
+* Press **Play (random traffic)** and compare how evenly the three servers are loaded.
+* Explain aloud why a source-port change makes a new flow even though the client is the same.
 
 Connection-Level Stickiness, Not User-Level Stickiness
 ------------------------------------------------------------

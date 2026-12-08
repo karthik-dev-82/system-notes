@@ -152,6 +152,30 @@ the pages that turn out to need it.
   protect the data from. If someone else still holds it, *that's* the
   moment an actual copy happens.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **fork()**
+     - Creating a child process that starts as a copy of the parent
+     - Photocopying a document lazily
+   * - **Copy on write (COW)**
+     - Sharing pages after a fork and copying one only when someone writes to it
+     - Sharing a notebook until someone needs to write in it
+   * - **Reference count**
+     - How many processes still hold a physical frame
+     - How many people hold a library card for the book
+   * - **Page fault**
+     - The write fault that triggers the copy-or-clear decision
+     - The librarian stepping in when you start to write
+   * - **PTE**
+     - Page table entry: maps a virtual page to a physical frame
+     - The directory entry for a page
+
 Play With It
 ------------------
 

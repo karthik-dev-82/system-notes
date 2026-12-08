@@ -142,6 +142,33 @@ determines everything else: how evenly writes spread out, how cheap it
 is to add capacity later, and whether a range query touches one shard
 or all of them.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Shard**
+     - One piece of a table stored on its own database
+     - One filing cabinet in a row
+   * - **Shard key**
+     - The column that decides which shard owns a row
+     - The letter on the drawer
+   * - **Hash-based sharding**
+     - shard = hash(key) % numShards, spreading keys pseudorandomly
+     - Dealing cards evenly
+   * - **Range-based sharding**
+     - Each shard owns a contiguous slice of the key space
+     - Cabinets labelled A-F, G-M, and so on
+   * - **Hot shard**
+     - One shard receiving far more traffic than the rest
+     - One checkout with a huge queue
+   * - **Rebalancing**
+     - Moving keys when shards are added
+     - Reshuffling the cabinets
+
 Two Ways to Answer "Which Shard Owns This Key"
 ------------------------------------------------------
 
@@ -158,6 +185,14 @@ Play With It
 
 .. raw:: html
    :file: _static/sharding_widget.html
+
+Things to Try
+--------------
+
+* Press **Insert Next 25 Keys** and compare how evenly hash-based and range-based spread them.
+* Press **Add a Shard (both schemes)** and see how many keys move in each scheme.
+* Press **Run Range Query** and count how many shards each scheme touches.
+* Look for the hot-shard case in the range scheme.
 
 The Hot-Shard Problem, Not a Contrived Edge Case
 ---------------------------------------------------------

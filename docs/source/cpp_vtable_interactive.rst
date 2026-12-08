@@ -143,6 +143,30 @@ virtual function through a base pointer still runs the derived
 override, and why forgetting one keyword on a base class destructor
 is a real, well-documented bug.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Virtual function**
+     - A function resolved at runtime by the object's real type
+     - A call routed by the badge, not the uniform
+   * - **vtable**
+     - A per-class table of virtual function addresses
+     - A menu of who does what
+   * - **vptr**
+     - The hidden pointer in each object to its class's vtable
+     - The badge on the object
+   * - **Dynamic dispatch**
+     - Choosing the function at runtime through the vtable
+     - Looking up who to call at the moment
+   * - **Virtual destructor**
+     - A destructor declared virtual so deleting through a base pointer runs the full cleanup
+     - A cleanup crew that finishes the whole job
+
 Virtual Dispatch: How "The Right Override" Actually Gets Found
 ------------------------------------------------------------------------
 
@@ -167,6 +191,14 @@ which is often worse.
 
    Base* p = new Dog();
    p->speak();   // "Dog::speak" -- dispatches through p's vptr
+
+Things to Try
+--------------
+
+* Tab 1: choose **Non-Virtual (Bug)** and **Base* p = new Dog(); p->speak();**: which speak() runs?
+* Choose **Virtual (Correct)** and repeat with a Cat.
+* Tab 2: run **Non-Virtual Destructor (Bug)** and **delete p;**: which destructor runs, and what leaks?
+* Then **Virtual Destructor (Fix)** and compare.
 
 The Non-Virtual Destructor Bug
 ------------------------------------

@@ -110,6 +110,30 @@ picks up specifically where that one leaves off: the RAII locking
 *types* themselves, and the one mechanism that solves deadlock
 structurally rather than by discipline.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Thread**
+     - A separate line of execution within a program
+     - An extra cook in the kitchen
+   * - **Mutex**
+     - A lock only one thread can hold at a time
+     - A single knife
+   * - **lock_guard / RAII lock**
+     - A wrapper that locks on creation and unlocks at scope end
+     - A knife holder that always returns the knife
+   * - **scoped_lock**
+     - Locks several mutexes together so lock order cannot cause a deadlock
+     - Taking both knives in one move
+   * - **Deadlock**
+     - Threads each holding a lock the other needs
+     - Two cooks each holding one knife, waiting for the other
+
 Start a Thread
 --------------------
 
@@ -177,6 +201,13 @@ opposite-order setup; only the retry behavior differs.
 
 .. raw:: html
    :file: _static/cpp_scoped_lock_widget.html
+
+Things to Try
+--------------
+
+* Press **Step Thread A** and **Step Thread B** alternately and watch each lock being taken.
+* Press **Try to force a deadlock** and see why scoped_lock cannot deadlock the way two separate locks can.
+* Press **Reset** and try different step orders: does the outcome ever change?
 
 More Gotchas
 ------------------

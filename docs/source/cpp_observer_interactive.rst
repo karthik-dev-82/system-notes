@@ -140,8 +140,40 @@ sentence -- the part that actually bites people in real C++ is
 lifetime: what does the subject do when an observer is destroyed
 without ever telling it?
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Subject**
+     - The object that keeps a list of observers and notifies them
+     - A newsletter publisher
+   * - **Observer**
+     - An object called back when the subject changes
+     - A subscriber
+   * - **Raw pointer**
+     - An address with no information about the object's lifetime
+     - A street address with no guarantee the house exists
+   * - **weak_ptr**
+     - A non-owning pointer that can tell whether the object is still alive
+     - A tracked address that tells you if the house is gone
+   * - **Use-after-free**
+     - Calling an object that has already been destroyed
+     - Mailing a subscriber who has moved away
+
+
 .. raw:: html
    :file: _static/cpp_observer_widget.html
+
+Things to Try
+--------------
+
+* Choose **Unsafe (raw pointer)**, add observers, destroy one without unsubscribing, then press **Notify (price update)**.
+* Choose **Safe (weak_ptr)** and repeat: what happens to the destroyed observer?
+* Check which observers still received an update before the failure in unsafe mode.
 
 Two Ways to Store the Observer List
 ---------------------------------------------

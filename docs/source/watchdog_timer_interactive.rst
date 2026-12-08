@@ -142,6 +142,30 @@ that a program must keep resetting to say "I'm alive." If the program
 crashes or freezes and stops resetting it, the watchdog forces a
 reset.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Watchdog timer**
+     - A hardware countdown a program must keep resetting, or the system restarts
+     - A dead man's switch
+   * - **Pet / kick**
+     - Resetting the countdown to say "I'm alive"
+     - Pressing the button every ten seconds
+   * - **Timeout**
+     - The countdown length before the forced reset
+     - The length of the fuse
+   * - **Window watchdog**
+     - A watchdog that only accepts a reset inside a time window, not too early or too late
+     - A door that only opens between 3 and 7
+   * - **Fault**
+     - The watchdog's forced reset when the rules are broken
+     - The alarm going off
+
 The Basic Idea
 --------------------
 
@@ -283,6 +307,14 @@ simulate a crash and watch the reset fire on its own. Switch to
 **Window Watchdog** mode and the green zone in the bar below the
 counter is the *only* range where a pet is accepted -- petting inside
 the hatched red zone is itself a fault, covered next.
+
+Things to Try
+--------------
+
+* Pick **Classic Watchdog** and press **Pet the Watchdog** a few times, then **Freeze Program** and watch the forced reset.
+* Switch to **Window Watchdog** and press **Pet the Watchdog** immediately: why is that a fault?
+* Wait until the window opens and pet: confirm it is accepted.
+* Press **Reset Demo** and compare too-early with too-late faults.
 
 How Long Should the Timeout Be?
 --------------------------------------

@@ -140,6 +140,30 @@ actual items. It trades a small, tunable chance of a wrong "maybe" for
 a huge memory saving, and it comes with a guarantee most data
 structures don't bother making explicit: it can never wrongly say no.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Bloom filter**
+     - A fixed-size bit array answering "have I possibly seen this?"
+     - A guest list that can only say "definitely not" or "maybe"
+   * - **m and k**
+     - The number of bits (m) and the number of hash functions (k)
+     - The size of the board and the number of stamps
+   * - **False positive**
+     - Saying "probably in the set" for an item never added
+     - A stranger who happens to match the pattern
+   * - **False negative**
+     - Saying "not in the set" for an item that was added. Impossible in a Bloom filter
+     - Never happens: bits are only ever set
+   * - **Hash function**
+     - A function turning an item into a bit position
+     - A stamp that picks a hole to punch
+
 The Core Idea
 --------------------
 
@@ -163,6 +187,14 @@ Play With It
 
 .. raw:: html
    :file: _static/bloom_filter_widget.html
+
+Things to Try
+--------------
+
+* Add a few items, then **Test** one you added and one you did not.
+* Lower the bit array size (m) and press **Run 2,000 Random Probes** to see the false-positive rate climb.
+* Change the number of hash functions (k) and find which value gives the fewest false positives for your size.
+* Press **Reset** and check that you can never get a false negative.
 
 Reading the False-Positive Panel
 ---------------------------------------

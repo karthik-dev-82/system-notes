@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Standard Deviation Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .stats { display:flex; flex-wrap:wrap; gap:6px 26px; margin:6px 0 6px; }
+  .stat b { display:block; font:700 1.35rem Georgia,serif; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:.74rem; color:var(--muted); }
+  .step { border:1px solid var(--border); border-radius:8px; padding:8px 12px; margin:6px 0; background:var(--panel); opacity:.4; }
+  .step.on { opacity:1; border-color:var(--burg); }
+  .step b { font-family:Georgia,serif; color:var(--burg); }
+</style>
+</head>
+<body data-viz="sdViz">
+<h2>Standard Deviation: Play With It</h2>
+<p class="lead">Four tabs. Throw darts, bake cookies, run the recipe step by step, then drop 500 students onto a bell curve. The point of every tab: standard deviation measures consistency, not the average.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Darts</button>
+    <button class="tab" role="tab" data-t="2">2 · Cookies</button>
+    <button class="tab" role="tab" data-t="3">3 · The recipe</button>
+    <button class="tab" role="tab" data-t="4">4 · Bell rings</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label class="sl">Steady player's spread <b id="d-sa-v"></b><input type="range" id="d-sa" min="4" max="100" value="12"></label>
+    <label class="sl">Wild player's spread <b id="d-sb-v"></b><input type="range" id="d-sb" min="4" max="100" value="60"></label>
+    <button class="btn green" id="d-1">Throw 1 each</button>
+    <button class="btn" id="d-10">Throw 10 each</button>
+    <button class="btn alt" id="d-clear">Clear</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 840 290" role="img" aria-label="Two dartboards with darts thrown by a steady and a wild player"><g id="s1base"></g><g id="s1d"></g><g id="s1pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>Steady player</h3><div class="stats"><div class="stat"><b id="d-ma">-</b><span>measured spread (SD)</span></div><div class="stat"><b id="d-na">0</b><span>darts</span></div></div></div>
+    <div class="card"><h3>Wild player</h3><div class="stats"><div class="stat"><b id="d-mb">-</b><span>measured spread (SD)</span></div><div class="stat"><b id="d-nb">0</b><span>darts</span></div></div></div>
+  </div>
+  <p class="note">The little + marks the average landing spot of each player's darts. Both players aim at the same place, so both averages sit near the centre. Only the SD tells them apart. Measured SD here is the typical distance of a dart from that + mark, in pixels.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <button class="btn" data-b="A">Batch A</button><button class="btn alt" data-b="B">Batch B</button><button class="btn alt" data-b="C">Batch C</button>
+    <label class="sl">Stretch the spread <b id="c-k-v"></b><input type="range" id="c-k" min="0" max="1.4" step="0.05" value="1"></label>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 150" role="img" aria-label="Cookie sizes on a number line with the average and one standard deviation band"></svg></div>
+  <div class="row">
+    <div class="card"><h3>Numbers</h3><div class="stats"><div class="stat"><b id="c-mean"></b><span>average size</span></div><div class="stat"><b id="c-sd"></b><span>standard deviation</span></div></div></div>
+    <div class="card"><h3>Verdict</h3><div id="c-verdict"></div></div>
+  </div>
+  <p class="note">Batch A is five 5 cm cookies. Batch B is 4, 5, 5, 5, 6. Batch C is 2, 4, 5, 6, 8. All three average 5 cm. Slide the stretch bar and watch the blue band widen.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <label>Scores <select id="r-set"><option value="70,80,90">70, 80, 90</option><option value="60,80,100">60, 80, 100</option><option value="78,80,82">78, 80, 82</option></select></label>
+    <button class="btn alt" id="r-back">Back</button>
+    <button class="btn green" id="r-next">Next step</button>
+    <button class="btn" id="r-play">Play all</button>
+  </div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 260" role="img" aria-label="Distances, squares and the standard deviation drawn on a number line"></svg></div>
+  <div id="r-steps"></div>
+  <p class="note">Step 3 draws each squared distance as a real square. Step 5 takes the side of the average square. That side length is the standard deviation.</p>
+</section>
+
+<section class="panel" id="p4">
+  <div class="controls">
+    <label>Spread (SD) <select id="b-sd"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option></select></label>
+    <button class="btn green" id="b-drop">Drop 500 students</button>
+    <button class="btn alt" id="b-clear">Clear</button>
+  </div>
+  <div class="stage"><svg id="s4" viewBox="0 0 840 290" role="img" aria-label="Test scores pile up into a bell curve with one, two and three standard deviation rings"></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>within 1 SD</span><span><i style="background:#7fa3c7"></i>within 2 SD</span><span><i style="background:#bcd0e2"></i>within 3 SD</span><span><i style="background:#cdd6cc"></i>outside</span></div>
+  <div class="row">
+    <div class="card"><h3>Share of students so far</h3>
+      <div class="metric"><span>within 1 SD (expect 68%)</span><b id="b-1">-</b></div>
+      <div class="metric"><span>within 2 SD (expect 95%)</span><b id="b-2">-</b></div>
+      <div class="metric"><span>within 3 SD (expect 99.7%)</span><b id="b-3">-</b></div>
+    </div>
+    <div class="card"><h3>Where the rings sit</h3><div id="b-rings"></div></div>
+  </div>
+  <p class="note">Mean is 80. Change the spread and the rings move, but the percentages stay put. Only true for data shaped like a bell curve.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);};
+
+/* ---------- Tab 1: darts ---------- */
+const BO=[[210,140],[630,140]], R=120, base1=$('#s1base'), dg=$('#s1d'), pk1=$('#s1pk');
+let darts=[[],[]], busy1=false;
+function board(c){[R,R*.75,R*.5,R*.25,R*.08].forEach((r,i)=>el('circle',{cx:c[0],cy:c[1],r,fill:['#f7f6f2','#e7ece5','#f7f6f2','#e7ece5','#7a2f3d'][i],stroke:'#cdd6cc'},base1));}
+function sdOf(pts){ if(pts.length<2) return null; const mx=pts.reduce((a,p)=>a+p[0],0)/pts.length,my=pts.reduce((a,p)=>a+p[1],0)/pts.length;
+  return {mx,my,sd:Math.sqrt(pts.reduce((a,p)=>a+(p[0]-mx)**2+(p[1]-my)**2,0)/pts.length)}; }
+function draw1(){
+  base1.innerHTML=''; dg.innerHTML=''; BO.forEach((c,i)=>{board(c); svgText(base1,c[0],c[1]+R+22,i?'Wild player':'Steady player',{'text-anchor':'middle','font-size':12,fill:'#5c675d','font-weight':700});});
+  darts.forEach((pts,i)=>{pts.forEach(p=>el('circle',{cx:p[0],cy:p[1],r:4.5,fill:i?'#a67c1f':'#2f5d8a',stroke:'#fff'},dg));
+    const m=sdOf(pts); if(m){ el('path',{d:`M${m.mx-7} ${m.my}H${m.mx+7}M${m.mx} ${m.my-7}V${m.my+7}`,stroke:'#b0432a','stroke-width':2.5},dg);
+      $(i?'#d-mb':'#d-ma').textContent=m.sd.toFixed(1);} else $(i?'#d-mb':'#d-ma').textContent='-';
+    $(i?'#d-nb':'#d-na').textContent=pts.length; });
+  $('#d-sa-v').textContent=$('#d-sa').value; $('#d-sb-v').textContent=$('#d-sb').value;
+}
+async function throwOne(i,ms){
+  const sd=+$(i?'#d-sb':'#d-sa').value, c=BO[i];
+  const t=[Math.max(c[0]-R-30,Math.min(c[0]+R+30,c[0]+gauss()*sd)),Math.max(10,Math.min(270,c[1]+gauss()*sd))];
+  const ok=await fly(pk1,[c[0],285],t,{color:i?'#a67c1f':'#2f5d8a',r:5,ms}); if(!ok) return false;
+  darts[i].push(t); draw1(); return true;
+}
+async function throwMany(n,ms){ if(busy1) return; busy1=true; try{ for(let k=0;k<n;k++){ const a=await Promise.all([throwOne(0,ms),throwOne(1,ms)]); if(!a[0]||!a[1]) return; } } finally{ busy1=false; } }
+$('#d-1').addEventListener('click',()=>throwMany(1,450)); $('#d-10').addEventListener('click',()=>throwMany(10,260));
+$('#d-clear').addEventListener('click',()=>{cancelAll();busy1=false;darts=[[],[]];pk1.innerHTML='';draw1();});
+['#d-sa','#d-sb'].forEach(s=>$(s).addEventListener('input',draw1)); tabHooks[1]=()=>{busy1=false;pk1.innerHTML='';draw1();}; draw1();
+
+/* ---------- Tab 2: cookies ---------- */
+const batches={A:[0,0,0,0,0],B:[-1,0,0,0,1],C:[-3,-1,0,1,3]}; let batch='A';
+function draw2(){
+  const k=+$('#c-k').value; $('#c-k-v').textContent=k.toFixed(2)+'x';
+  const vals=batches[batch].map(o=>Math.min(10,Math.max(0,5+o*k))), mean=vals.reduce((a,b)=>a+b,0)/vals.length, sd=Math.sqrt(vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length);
+  const svg=$('#s2'); svg.innerHTML=''; const L=40,R=800,x=v=>L+(R-L)*v/10;
+  el('rect',{x:x(mean-sd),y:24,width:Math.max(x(mean+sd)-x(mean-sd),0),height:70,fill:'#2f5d8a',opacity:.16},svg);
+  el('line',{x1:L,x2:R,y1:100,y2:100,stroke:'#cdd6cc'},svg);
+  for(let t=0;t<=10;t++) svgText(svg,x(t),120,t,{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  svgText(svg,L,142,'cookie size (cm)',{'font-size':11,fill:'#5c675d'});
+  el('line',{x1:x(mean),x2:x(mean),y1:14,y2:100,stroke:'#7a2f3d','stroke-width':2,'stroke-dasharray':'5 4'},svg); svgText(svg,x(mean),11,'average',{'text-anchor':'middle','font-size':11,fill:'#7a2f3d'});
+  const seen={}; vals.forEach(v=>{const key=v.toFixed(2);seen[key]=(seen[key]||0)+1;el('circle',{cx:x(v),cy:92-(seen[key]-1)*16,r:7,fill:'#2f5d8a'},svg);});
+  $('#c-mean').textContent=mean.toFixed(2)+' cm'; $('#c-sd').textContent=sd.toFixed(2)+' cm';
+  $('#c-verdict').innerHTML=sd<.05?'<span class="badge ok">Zero spread</span> every cookie is identical.':sd<1.2?'<span class="badge ok">Small SD</span> a consistent batch.':'<span class="badge no">Large SD</span> same average, sizes all over the place.';
+  $$('[data-b]').forEach(b=>b.classList.toggle('alt',b.dataset.b!==batch));
+}
+$$('[data-b]').forEach(b=>b.addEventListener('click',()=>{batch=b.dataset.b;draw2();})); $('#c-k').addEventListener('input',draw2); draw2();
+
+/* ---------- Tab 3: recipe ---------- */
+let step=1;
+const NAMES=['','Step 1: find the average','Step 2: distance from the average','Step 3: square the distances','Step 4: average the squares','Step 5: take the square root'];
+function data3(){const v=$('#r-set').value.split(',').map(Number),mean=v.reduce((a,b)=>a+b)/v.length,d=v.map(x=>Math.abs(x-mean)),sq=d.map(x=>x*x),varr=sq.reduce((a,b)=>a+b)/v.length;return {v,mean,d,sq,varr,sd:Math.sqrt(varr)};}
+function draw3(p){
+  p=p===undefined?1:p; const D=data3(), svg=$('#s3'); svg.innerHTML='';
+  const L=60,R=780,lo=40,hi=120,x=v=>L+(R-L)*(v-lo)/(hi-lo),Y=215,u=5;
+  el('line',{x1:L,x2:R,y1:Y,y2:Y,stroke:'#cdd6cc'},svg); for(let t=lo;t<=hi;t+=10) svgText(svg,x(t),Y+18,t,{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  D.v.forEach(v=>el('circle',{cx:x(v),cy:Y,r:7,fill:'#2f5d8a'},svg));
+  if(step>=1){ el('line',{x1:x(D.mean),x2:x(D.mean),y1:20,y2:Y,stroke:'#7a2f3d','stroke-width':2,'stroke-dasharray':'5 4'},svg); svgText(svg,x(D.mean),14,'average '+D.mean,{'text-anchor':'middle','font-size':12,fill:'#7a2f3d','font-weight':700}); }
+  if(step>=2&&step<=3) D.v.forEach((v,i)=>{ if(D.d[i]===0) return; const g=step===2?p:1; el('line',{x1:x(v),y1:Y-16,x2:x(v)+(x(D.mean)-x(v))*g,y2:Y-16,stroke:'#a67c1f','stroke-width':3},svg); svgText(svg,(x(v)+x(D.mean))/2,Y-24,D.d[i]+' away',{'text-anchor':'middle','font-size':11,fill:'#a67c1f'}); });
+  if(step===3) D.v.forEach((v,i)=>{ if(D.d[i]===0) return; const s=D.d[i]*u*p; const left=v<D.mean; el('rect',{x:x(v)-(left?0:s),y:Y-40-s,width:s,height:s,fill:'#a67c1f',opacity:.35,stroke:'#a67c1f'},svg); if(step!==3||p>.9) svgText(svg,x(v)+(left?s/2:-s/2),Y-48-s/2+4,D.sq[i],{'text-anchor':'middle','font-size':12,fill:'#1c231d','font-weight':700}); });
+  if(step===4||step===5){ const s=Math.sqrt(D.varr)*u*(step===4?p:1); el('rect',{x:x(D.mean)-s/2,y:Y-40-s-(step===5?0:0),width:s,height:s,fill:'#7a2f3d',opacity:.3,stroke:'#7a2f3d','stroke-width':2},svg); svgText(svg,x(D.mean),Y-40-s-8,'average square: '+D.varr.toFixed(1),{'text-anchor':'middle','font-size':12,fill:'#1c231d','font-weight':700}); }
+  if(step===5){ const s=D.sd*u; el('line',{x1:x(D.mean)-s/2,x2:x(D.mean)+s/2,y1:Y-40+10,y2:Y-40+10,stroke:'#7a2f3d','stroke-width':4},svg); svgText(svg,x(D.mean),Y-40+26,'side of that square = SD = '+D.sd.toFixed(2),{'text-anchor':'middle','font-size':12,fill:'#7a2f3d','font-weight':700}); }
+  const t=[null,`(${D.v.join(' + ')}) / ${D.v.length} = ${D.mean}`,`distances: ${D.d.join(', ')}`,`squares: ${D.sq.join(', ')}`,`(${D.sq.join(' + ')}) / ${D.v.length} = ${D.varr.toFixed(2)}`,`sqrt(${D.varr.toFixed(2)}) = ${D.sd.toFixed(2)}`];
+  $('#r-steps').innerHTML=[1,2,3,4,5].map(i=>`<div class="step${i<=step?' on':''}"><b>${NAMES[i]}</b><div>${i<=step?t[i]:''}</div></div>`).join('');
+  $('#r-back').disabled=step<=1; $('#r-next').disabled=step>=5;
+}
+async function go(n){ step=n; draw3(0); await animate(700,draw3); }
+$('#r-next').addEventListener('click',()=>{cancelAll();if(step<5)go(step+1);}); $('#r-back').addEventListener('click',()=>{cancelAll();if(step>1){step--;draw3();}});
+$('#r-set').addEventListener('change',()=>{cancelAll();step=1;draw3();});
+$('#r-play').addEventListener('click',async()=>{cancelAll();step=1;draw3();for(let i=2;i<=5;i++){if(!await sleep(900))return;step=i;draw3(0);if(!await animate(700,draw3))return;}});
+tabHooks[3]=()=>draw3(); draw3();
+
+/* ---------- Tab 4: bell rings ---------- */
+const MU=80, LO=40, BW=5, NB=16; let bins=new Array(NB).fill(0), total=0, busy4=false;
+function ringOf(c,sd){const z=Math.abs(c-MU)/sd; return z<=1?0:z<=2?1:z<=3?2:3;}
+function draw4(){
+  const sd=+$('#b-sd').value, svg=$('#s4'); svg.innerHTML=''; const L=40,R=800,B=250,bw=(R-L)/NB, mx=Math.max(20,...bins);
+  el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#cdd6cc'},svg);
+  bins.forEach((c,i)=>{const cen=LO+i*BW+BW/2,h=c/mx*200; el('rect',{x:L+i*bw+1,y:B-h,width:bw-2,height:h,fill:['#2f5d8a','#7fa3c7','#bcd0e2','#cdd6cc'][ringOf(cen,sd)]},svg); svgText(svg,L+i*bw+bw/2,B+16,LO+i*BW+BW/2,{'text-anchor':'middle','font-size':10,fill:'#5c675d'});});
+  const pts=[];for(let s=LO;s<=LO+NB*BW;s+=1){const y=Math.exp(-.5*((s-MU)/sd)**2);pts.push((L+(s-LO)/(NB*BW)*(R-L)).toFixed(1)+','+(B-y*200*(total?Math.min(1,(total*BW/(sd*2.5066))/mx):.6)).toFixed(1));}
+  if(total) el('polyline',{points:pts.join(' '),fill:'none',stroke:'#7a2f3d','stroke-width':2,'stroke-dasharray':'5 4'},svg);
+  [1,2,3].forEach(k=>{const xs=[MU-k*sd,MU+k*sd].map(v=>L+(v-LO)/(NB*BW)*(R-L)); xs.forEach(xv=>el('line',{x1:xv,x2:xv,y1:30,y2:B,stroke:'#7a2f3d','stroke-width':1,opacity:.6},svg)); svgText(svg,xs[1],24-(k-1)*0,k+' SD',{'text-anchor':'middle','font-size':10,fill:'#7a2f3d'});});
+  const within=k=>bins.reduce((a,c,i)=>a+(Math.abs(LO+i*BW+BW/2-MU)<=k*sd?c:0),0);
+  [1,2,3].forEach(k=>$('#b-'+k).textContent=total?(within(k)/total*100).toFixed(1)+'%':'-');
+  $('#b-rings').innerHTML=[1,2,3].map(k=>`<div class="metric"><span>${k} SD</span><b>${MU-k*sd} to ${MU+k*sd}</b></div>`).join('')+`<div class="metric"><span>students dropped</span><b>${total}</b></div>`;
+}
+async function drop(){ if(busy4) return; busy4=true; try{ const sd=+$('#b-sd').value; for(let n=0;n<500;n+=10){ for(let k=0;k<10;k++){const s=MU+gauss()*sd,i=Math.floor((s-LO)/BW); if(i>=0&&i<NB){bins[i]++;total++;}} draw4(); if(!await sleep(40)) return; } } finally{busy4=false;} }
+$('#b-drop').addEventListener('click',drop);
+$('#b-clear').addEventListener('click',()=>{cancelAll();busy4=false;bins=new Array(NB).fill(0);total=0;draw4();});
+$('#b-sd').addEventListener('change',()=>{cancelAll();busy4=false;bins=new Array(NB).fill(0);total=0;draw4();});
+tabHooks[4]=()=>{busy4=false;draw4();}; draw4();
+</script>
+</body>
+</html>

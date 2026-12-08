@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>APT vs Snap Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .cols { grid-template-columns:1fr; } }
+  .pantry { display:flex; gap:8px; flex-wrap:wrap; padding:10px; border:2px dashed var(--blue); border-radius:10px; margin-bottom:10px; }
+  .pantry .pt { width:100%; font-size:.72rem; font-weight:700; color:var(--blue); }
+  .jar { font:600 .78rem ui-monospace,Menlo,monospace; background:var(--soft); color:var(--ink); border:1px solid var(--border); border-radius:7px 7px 12px 12px; padding:6px 10px; cursor:pointer; }
+  .jar:hover { border-color:var(--amber); }
+  .jar.broken { background:var(--red); color:#fff; border-color:var(--red); }
+  .apps { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:8px; }
+  .app { border:2px solid var(--border); border-radius:9px; padding:8px; background:var(--soft); }
+  .app.snap { border-color:var(--blue); }
+  .app.down { background:#f5ddd6; border-color:var(--red); }
+  .app h4 { margin:0 0 2px; font-size:.9rem; }
+  .app .nd { font-size:.72rem; color:var(--muted); }
+  .app .jars { display:flex; gap:5px; flex-wrap:wrap; margin:6px 0; }
+  .app .st { font-size:.74rem; font-weight:700; color:var(--green); }
+  .app.down .st { color:var(--red); }
+</style>
+</head>
+<body data-viz="aptViz">
+<h2>APT vs Snap: Play With It</h2>
+<p class="lead">Three tabs. Install apps and watch what gets downloaded, then break a library and see who suffers, then answer a few questions to pick one. Sizes are made-up units.</p>
+
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Install</button>
+    <button class="tab" role="tab" data-t="2">2 · Break a jar</button>
+    <button class="tab" role="tab" data-t="3">3 · Which one?</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label><input type="radio" name="mode" value="apt" checked> APT (shared pantry)</label>
+    <label><input type="radio" name="mode" value="snap"> Snap (meal kits)</label>
+    <span class="sep"></span>
+    <button class="btn" data-app="Firefox">Install Firefox</button>
+    <button class="btn" data-app="Email">Install Email</button>
+    <button class="btn" data-app="Spotify">Install Spotify</button>
+    <button class="btn alt" id="reset1">Reset</button>
+  </div>
+  <div class="stage"><svg id="s1" viewBox="0 0 840 340" role="img" aria-label="A software store sending packages to a computer"><g id="s1base"></g><g id="s1pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#a67c1f"></i>downloading</span><span><i style="background:#3d5c3d"></i>already have it, skipped</span></div>
+  <div class="row">
+    <div class="card"><h3>Counting</h3>
+      <div class="metric"><span>Downloaded so far</span><b id="m1a">0</b></div>
+      <div class="metric"><span>Disk used</span><b id="m1b">0</b></div>
+      <div class="metric"><span>Apps installed</span><b id="m1c">0</b></div>
+    </div>
+    <div class="card"><h3>Log</h3><div class="log" id="log1"><div>Pick an app to install. Newest line on top.</div></div></div>
+  </div>
+  <p class="note">Try this: in APT mode install Firefox, then Email. The second install skips libssl and libc. Then switch to Snap and do the same.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <span class="note" style="margin:0">Click any jar (a library) to spoil it. All three apps are already installed.</span>
+    <button class="btn alt" id="fix2">Fix everything</button>
+  </div>
+  <div class="cols">
+    <div class="card"><h3>APT: one shared pantry</h3><div id="aptBox"></div></div>
+    <div class="card"><h3>Snap: a sealed box each</h3><div id="snapBox"></div></div>
+  </div>
+  <div class="verdict" id="v2"><h3>Spoil a jar</h3>See how far the damage spreads in each style.</div>
+</section>
+
+<section class="panel" id="p3">
+  <div class="q">
+    <div><label for="q1">What are you installing?</label><select id="q1"><option value="sys">A system tool or terminal utility</option><option value="app">An everyday desktop app</option></select></div>
+    <div><label for="q2">Updates</label><select id="q2"><option value="ctl">I want to control when</option><option value="auto">Automatic is fine</option></select></div>
+    <div><label for="q3">Version</label><select id="q3"><option value="any">Whatever is stable</option><option value="new">I need the newest</option></select></div>
+    <div><label for="q4">Disk space</label><select id="q4"><option value="tight">Tight</option><option value="ok">Plenty</option></select></div>
+    <div><label for="q5">Isolation from the system</label><select id="q5"><option value="no">Not a concern</option><option value="yes">Important</option></select></div>
+  </div>
+  <div class="verdict" id="v3"></div>
+  <p class="note">Most people use both: system stuff via APT, user apps via Snap.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+const SZ={libssl:10,libc:20,libpython:30}, APP=20;
+const APPS={Firefox:['libssl','libc'],Email:['libssl','libc'],Spotify:['libc','libpython']};
+const NAMES=Object.keys(APPS), JARS=Object.keys(SZ);
+
+/* ---------- Tab 1: install ---------- */
+let mode='apt', pantry=new Set(), installed=[], parts={}, flash=new Set(), dl=0, busy=false;
+const base=$('#s1base'), pk=$('#s1pk');
+const STORE=[140,165];
+const jarPos=(app,j)=> mode==='apt' ? [220+JARS.indexOf(j)*200,46,180,44] : [230+NAMES.indexOf(app)*200,86+APPS[app].indexOf(j)*70,160,56];
+const appPos=n=> mode==='apt' ? [220+NAMES.indexOf(n)*200,150,180,120] : [230+NAMES.indexOf(n)*200,34,160,40];
+const centre=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+function rect(g,r,fill,stroke,dash){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+function diskUsed(){ return mode==='apt' ? [...pantry].reduce((a,j)=>a+SZ[j],0)+installed.length*APP : Object.keys(parts).reduce((a,n)=>a+(parts[n].app?APP:0)+parts[n].jars.reduce((b,j)=>b+SZ[j],0),0); }
+function draw1(){
+  base.innerHTML='';
+  rect(base,[20,110,120,110],'#f7f6f2','#cdd6cc'); svgText(base,80,160,'Software',{'text-anchor':'middle','font-size':14,fill:'#1c231d'}); svgText(base,80,180,'store',{'text-anchor':'middle','font-size':14,fill:'#1c231d'});
+  rect(base,[200,8,630,324],'#ffffff','#cdd6cc'); svgText(base,215,0+22,'Your computer',{'font-size':11,fill:'#5c675d'});
+  if(mode==='apt'){
+    rect(base,[210,28,610,76],'#eef3f8','#2f5d8a','6 4'); svgText(base,222,42,'SHARED PANTRY',{'font-size':10,fill:'#2f5d8a','font-weight':700});
+    JARS.forEach(j=>{const r=jarPos(null,j),has=pantry.has(j),fl=flash.has(j);
+      rect(base,r,fl?'#dfeedd':has?'#ffffff':'#f7f6f2',fl?'#3d5c3d':has?'#2f5d8a':'#cdd6cc',has||fl?'':'4 4');
+      svgText(base,r[0]+90,r[1]+27,j+(has?'':' (empty)'),{'text-anchor':'middle','font-size':13,fill:has?'#1c231d':'#9aa39b','font-family':'ui-monospace,Menlo,monospace'});
+      if(fl) svgText(base,r[0]+90,r[1]-4,'already have it, skip',{'text-anchor':'middle','font-size':11,fill:'#3d5c3d','font-weight':700}); });
+    NAMES.forEach(n=>{ if(!installed.includes(n)) return; const r=appPos(n);
+      APPS[n].forEach(j=>{const a=centre(r),b=centre(jarPos(null,j)); el('line',{x1:a[0],y1:r[1],x2:b[0],y2:b[1]+22,stroke:'#2f5d8a','stroke-width':1.5,'stroke-dasharray':'4 3'},base);});
+      rect(base,r,'#f7f6f2','#cdd6cc'); svgText(base,r[0]+90,r[1]+50,n,{'text-anchor':'middle','font-size':15,'font-weight':700,fill:'#1c231d'});
+      svgText(base,r[0]+90,r[1]+72,'uses '+APPS[n].join(', '),{'text-anchor':'middle','font-size':11,fill:'#5c675d'}); });
+  } else {
+    NAMES.forEach(n=>{ const p=parts[n]; if(!p) return; const x=220+NAMES.indexOf(n)*200;
+      rect(base,[x,18,180,300],'#eef3f8','#2f5d8a'); svgText(base,x+90,336-12,'',{});
+      if(p.app){const r=appPos(n);rect(base,r,'#f7f6f2','#cdd6cc');svgText(base,r[0]+80,r[1]+25,n+' box',{'text-anchor':'middle','font-size':14,'font-weight':700,fill:'#1c231d'});}
+      p.jars.forEach(j=>{const r=jarPos(n,j);rect(base,r,'#ffffff','#2f5d8a');svgText(base,r[0]+80,r[1]+25,j,{'text-anchor':'middle','font-size':13,fill:'#1c231d','font-family':'ui-monospace,Menlo,monospace'});svgText(base,r[0]+80,r[1]+43,'its own copy',{'text-anchor':'middle','font-size':10,fill:'#5c675d'});}); });
+  }
+  $('#m1a').textContent=dl; $('#m1b').textContent=diskUsed(); $('#m1c').textContent=installed.length;
+  $$('[data-app]').forEach(b=>b.disabled=busy||installed.includes(b.dataset.app));
+}
+const L1=m=>logTo($('#log1'),m);
+async function install(n){
+  if(busy||installed.includes(n)) return; busy=true; draw1();
+  try{
+    const ar=appPos(n);
+    if(mode==='apt'){
+      L1(`apt install ${n.toLowerCase()}: needs ${APPS[n].join(' + ')}`);
+      for(const j of APPS[n]){
+        if(pantry.has(j)){ L1(`${j}: already in the pantry, skip`); flash.add(j); draw1(); if(!await sleep(900)) return; flash.delete(j); draw1(); }
+        else { L1(`${j}: downloading ${SZ[j]}`); if(!await fly(pk,STORE,centre(jarPos(null,j)),{color:'#a67c1f'})) return; pantry.add(j); dl+=SZ[j]; draw1(); }
+      }
+      L1(`${n}: downloading ${APP}`); if(!await fly(pk,STORE,centre(ar),{color:'#a67c1f'})) return; installed.push(n); dl+=APP; draw1();
+    } else {
+      L1(`snap install ${n.toLowerCase()}: fetching the whole sealed box`);
+      parts[n]={app:false,jars:[]}; draw1();
+      L1(`${n}: downloading ${APP}`); if(!await fly(pk,STORE,centre(ar),{color:'#a67c1f',r:10})) return; parts[n].app=true; dl+=APP; installed.push(n); draw1();
+      for(const j of APPS[n]){ L1(`${j} (its own copy): downloading ${SZ[j]}`); if(!await fly(pk,STORE,centre(jarPos(n,j)),{color:'#a67c1f',r:10})) return; parts[n].jars.push(j); dl+=SZ[j]; draw1(); }
+    }
+    L1(`done: ${n} installed`);
+  } finally { busy=false; draw1(); }
+}
+function reset1(m){ cancelAll(); busy=false; if(m) mode=m; pantry=new Set(); installed=[]; parts={}; flash=new Set(); dl=0; pk.innerHTML=''; $('#log1').innerHTML='<div>Pick an app to install. Newest line on top.</div>'; draw1(); }
+$$('[data-app]').forEach(b=>b.addEventListener('click',()=>install(b.dataset.app)));
+$$('input[name=mode]').forEach(r=>r.addEventListener('change',()=>reset1(r.value)));
+$('#reset1').addEventListener('click',()=>reset1());
+tabHooks[1]=()=>reset1();
+draw1();
+
+/* ---------- Tab 2: break a jar ---------- */
+let bApt=null, bSnap=null;
+function render2(){
+  const aptDown=n=>bApt&&APPS[n].includes(bApt), snapDown=n=>bSnap&&bSnap.app===n;
+  $('#aptBox').innerHTML='<div class="pantry"><div class="pt">SHARED PANTRY</div>'+JARS.map(j=>`<button class="jar${bApt===j?' broken':''}" data-j="${j}">${j}</button>`).join('')+'</div>'+
+    '<div class="apps">'+NAMES.map(n=>`<div class="app${aptDown(n)?' down':''}"><h4>${n}</h4><div class="nd">uses ${APPS[n].join(', ')}</div><div class="st">${aptDown(n)?'BROKEN':'working'}</div></div>`).join('')+'</div>';
+  $('#snapBox').innerHTML='<div class="apps">'+NAMES.map(n=>`<div class="app snap${snapDown(n)?' down':''}"><h4>${n} box</h4><div class="nd">its own copies</div><div class="jars">`+APPS[n].map(j=>`<button class="jar${bSnap&&bSnap.app===n&&bSnap.j===j?' broken':''}" data-a="${n}" data-j="${j}">${j}</button>`).join('')+`</div><div class="st">${snapDown(n)?'BROKEN':'working'}</div></div>`).join('')+'</div>';
+  const an=NAMES.filter(aptDown).length, sn=NAMES.filter(snapDown).length;
+  $('#v2').innerHTML=(!bApt&&!bSnap)?'<h3>Spoil a jar</h3>See how far the damage spreads in each style.':
+    `<h3>${bApt?`APT: ${an} of 3 apps down`:'APT: all fine'} · ${bSnap?`Snap: ${sn} of 3 apps down`:'Snap: all fine'}</h3>`+
+    (bApt?`The shared <code>${bApt}</code> is one jar used by every app that needs it, so they all fail together. `:'')+
+    (bSnap?`<code>${bSnap.app}</code> had its own copy of <code>${bSnap.j}</code>, so only that app fails. `:'');
+}
+$('#aptBox').addEventListener('click',e=>{const b=e.target.closest('.jar');if(b){bApt=b.dataset.j;render2();}});
+$('#snapBox').addEventListener('click',e=>{const b=e.target.closest('.jar');if(b){bSnap={app:b.dataset.a,j:b.dataset.j};render2();}});
+$('#fix2').addEventListener('click',()=>{bApt=null;bSnap=null;render2();});
+render2();
+
+/* ---------- Tab 3: which one ---------- */
+function verdict(){
+  const v={q1:$('#q1').value,q2:$('#q2').value,q3:$('#q3').value,q4:$('#q4').value,q5:$('#q5').value};
+  let s=0; const why=[];
+  const add=(n,t)=>{s+=n;why.push((n>0?'APT: ':'Snap: ')+t);};
+  if(v.q1==='sys') add(1,'system tools belong in the shared pantry'); else add(-1,'user apps suit a self-contained box');
+  if(v.q2==='ctl') add(1,'you run updates when you choose'); else add(-1,'it updates itself in the background');
+  if(v.q3==='new') add(-1,'snaps tend to carry newer versions'); else add(1,'the stable distro version is fine');
+  if(v.q4==='tight') add(1,'shared libraries save disk'); else add(-1,'bigger downloads are OK');
+  if(v.q5==='yes') add(-1,'each snap is sandboxed'); else add(1,'no sandbox needed');
+  const t=s>=2?['Lean APT','mid']:s<=-2?['Lean Snap','mid']:['Either, or use both','mid'];
+  $('#v3').innerHTML=`<h3>${t[0]}</h3><ul style="margin:6px 0 0;padding-left:1.2em">${why.map(w=>`<li>${w}</li>`).join('')}</ul>`;
+}
+$$('#p3 select').forEach(x=>x.addEventListener('change',verdict)); verdict();
+</script>
+</body>
+</html>

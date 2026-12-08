@@ -143,6 +143,30 @@ one mechanism: the **page cache**, a single, system-wide, page-sized
 cache of file contents that every process's file I/O goes through,
 whether that process asked for it or not.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Page cache**
+     - A system-wide cache of file contents in RAM shared by every process
+     - A shared library shelf in the main room
+   * - **Cold vs warm access**
+     - The first access pays disk latency, later ones hit the cache
+     - The first trip to the archive, then it is on your desk
+   * - **mmap()**
+     - Mapping a file into memory so a process uses the cache directly without an extra copy
+     - Reading the original instead of photocopying
+   * - **fsync()**
+     - Forcing cached writes to be flushed to disk
+     - Posting the letter, not just writing it
+   * - **Dirty page**
+     - A cached page changed in RAM but not yet written to disk
+     - A draft not yet filed
+
 Play With It
 ------------------
 

@@ -145,6 +145,33 @@ the answer. The walk is expensive. The reason DNS feels instant is
 that almost every layer of it gets cached, and each layer expires on
 its *own* clock.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Recursive resolver**
+     - The server that does the lookup walk on your behalf and caches answers
+     - A receptionist who finds the desk for you and remembers it
+   * - **Root server**
+     - The first stop, which knows who runs each top-level domain such as .com
+     - The front desk of the whole building
+   * - **TLD**
+     - Top-level domain: the last part of a name, such as .com or .org
+     - The floor of the building
+   * - **Authoritative server**
+     - The server that holds the real records for a domain
+     - The office that actually owns the desk
+   * - **TTL**
+     - Time to live: how long a cached answer may be used before asking again
+     - The expiry date on a note
+   * - **CNAME**
+     - A record saying one name is an alias for another
+     - A nickname that points to the real name
+
 Play With It
 ------------------
 
@@ -161,6 +188,14 @@ re-resolve: exactly one hop happens, not three.
 
 .. raw:: html
    :file: _static/dns_resolution_widget.html
+
+Things to Try
+--------------
+
+* Press **Resolve** on example.com and count the hops (root, TLD, authoritative).
+* Resolve a different .com name next: which hop is now skipped, and why?
+* Resolve www.example.com and compare: which hops are cached now?
+* Press **+5m** to pass a 300-second TTL, then resolve again: exactly one hop should happen. Then try **+2d** and see all the long-lived referrals expire.
 
 Why Caching Has Layers
 ------------------------------

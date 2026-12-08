@@ -143,6 +143,30 @@ have to pass. Get any single one wrong and the whole connection is
 rejected, but *which* one failed tells you a very different story
 about what went wrong.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Certificate chain**
+     - A leaf certificate, intermediate and root, each signing the one below
+     - A chain of references
+   * - **Root / trust store**
+     - The root certificates a device already trusts
+     - The people you already vouch for
+   * - **Signature**
+     - A cryptographic proof that a certificate was issued unaltered
+     - A tamper-proof seal
+   * - **Validity window**
+     - The dates between which a certificate is valid
+     - An expiry date
+   * - **Hostname match**
+     - The certificate must be issued for the site you asked for
+     - The name on the ticket matches yours
+
 Play With It
 ------------------
 
@@ -154,6 +178,13 @@ exactly one check fail each time, never all four at once.
 
 .. raw:: html
    :file: _static/tls_cert_chain_widget.html
+
+Things to Try
+--------------
+
+* Press **Valid chain** and see all four checks pass.
+* Try **Tampered leaf**, **Untrusted root (self-signed)** and **Expired certificate** and see exactly one check fail each time.
+* Say which of the four checks would catch each failure, then check yourself against the table below.
 
 The Four Checks, and Why They're Independent
 --------------------------------------------------

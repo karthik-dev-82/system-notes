@@ -182,6 +182,30 @@ once it reaches zero, never comes back. This page lets you run all
 four against the same data and see exactly what "fast" means in each
 case.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Hash**
+     - A flat table of fields and values under one key
+     - A bin holding labelled items
+   * - **Sorted set**
+     - A set kept sorted on every write, so rank and top-N are cheap to read
+     - A leaderboard that re-ranks itself on each score
+   * - **Set**
+     - Unique members with real set operations such as intersection
+     - A combo menu with no duplicates
+   * - **TTL**
+     - Time to live: a countdown after which a key expires and does not come back
+     - A sandwich with a use-by date
+   * - **SINTER**
+     - Intersection of two sets
+     - Who is on both guest lists
+
 Play With It
 ------------------
 

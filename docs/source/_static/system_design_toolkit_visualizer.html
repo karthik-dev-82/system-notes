@@ -1,0 +1,331 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>System Design Toolkit</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font:700 1.35rem Georgia,serif; color:var(--burg); }
+  .bubbles { display:flex; flex-direction:column; gap:6px; min-height:7em; }
+  .bub { align-self:flex-end; background:#dfeedd; border-radius:10px 10px 2px 10px; padding:5px 10px; font-size:.85rem; }
+  .bub .tk { margin-left:8px; font-weight:700; color:#8a948b; } .bub .tk.rd { color:var(--blue); } .bub .tk.dl { color:#5c675d; }
+  .bub.in { align-self:flex-start; background:#fff; border:1px solid var(--border); border-radius:10px 10px 10px 2px; }
+  .bub.gap { background:#f3e8c9; border:1px dashed var(--amber); font-style:italic; }
+  .bub.dup { background:#f5ddd6; }
+  .phone { background:#fbfaf6; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .phone h4 { margin:0 0 6px; font:600 .78rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .comp { cursor:pointer; }
+  .stp { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; } .stp button { flex:1 1 130px; text-align:left; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; cursor:pointer; font:600 .8rem system-ui,sans-serif; color:var(--ink); } .stp button.on { border-color:var(--burg); background:#f6eaec; } .stp button.done { border-color:var(--green); }
+  .stp small { display:block; font-weight:400; color:var(--muted); }
+  .tagc { display:inline-block; font:600 .7rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:#fff; background:var(--blue); border-radius:999px; padding:2px 9px; margin-bottom:8px; }
+  input[type=number] { width:100%; padding:5px 7px; border:1px solid var(--border); border-radius:6px; font:inherit; background:#fff; }
+  .nf { display:flex; flex-direction:column; gap:2px; font-size:.78rem; color:var(--muted); }
+  .strat { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .scard { flex:1 1 220px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .scard.best { border-color:var(--green); box-shadow:0 0 0 2px #dfeedd; }
+  .scard h3 { margin:0 0 6px; } .scard .tag { font-size:.7rem; color:var(--muted); }
+  .meter { height:12px; background:#ecebe4; border-radius:6px; overflow:hidden; margin:3px 0 8px; } .meter i { display:block; height:100%; background:var(--blue); }
+  .meter.w i { background:var(--burg); }
+  .item { display:inline-block; font:600 .76rem ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--border); border-radius:6px; padding:3px 7px; margin:2px; }
+  .item.dup { background:#f5ddd6; border-color:var(--red); } .item.c { background:#f3e8c9; border-color:var(--amber); } .item.new { background:#dfeedd; border-color:var(--green); }
+  .pipe { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .step { flex:1 1 150px; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; min-height:96px; }
+  .step.on { border-color:var(--amber); background:#f3e8c9; } .step h4 { margin:0 0 4px; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+
+</style>
+</head>
+<body data-viz="sdVizT">
+<h2>System Design Toolkit</h2>
+<p class="lead">Three tools that work for any case: a <b>method walkthrough</b> you can apply to any of the worked cases, a <b>back-of-envelope calculator</b> for the estimating step, and a <b>trade-off drill</b> that mixes questions from every case. All numbers are illustrative assumptions.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Method walkthrough</button>
+    <button class="tab" role="tab" data-t="2">2 · Calculator</button>
+    <button class="tab" role="tab" data-t="3">3 · Trade-off drill</button>
+  </div>
+  <div class="speed" style="display:none"><select id="speed"><option value="1" selected>1×</option></select><button id="pause" class="btn alt">Pause</button></div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="controls">
+    <label>Walk through the method for <select id="m-c"></select></label>
+  </div>
+  <div class="stp" id="m-steps"></div>
+  <div class="card"><h3 id="m-t"></h3><div id="m-b" style="line-height:1.6"></div></div>
+  <div class="controls" style="margin-top:10px"><button class="btn alt" id="m-prev">Previous step</button><button class="btn green" id="m-next">Next step</button></div>
+  <p class="note">Interviewers mostly judge steps 2 and 5. Steps 3 and 4 are where people rush; keep them short and come back to numbers and trade-offs. Cases are summarised here; the full versions with visualizers are below on this page.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <label>Start from <select id="c-p"></select></label>
+    <span class="note" style="margin:0">Then change any number. Everything is an assumption you should say out loud.</span>
+  </div>
+  <div class="grid2" style="grid-template-columns:repeat(3,1fr)">
+    <label class="nf">Users or producers<input type="number" id="c-u" min="0" step="any"></label>
+    <label class="nf">Writes per user per day<input type="number" id="c-a" min="0" step="any"></label>
+    <label class="nf">Bytes per write<input type="number" id="c-b" min="0" step="any"></label>
+    <label class="nf">Reads per write<input type="number" id="c-r" min="0" step="any"></label>
+    <label class="nf">Peak vs average (×)<input type="number" id="c-k" min="1" step="any"></label>
+    <label class="nf">Years of data kept<input type="number" id="c-y" min="0" step="any"></label>
+    <label class="nf">Copies kept (replication)<input type="number" id="c-x" min="1" step="any"></label>
+    <label class="nf">Requests one server handles per second<input type="number" id="c-s" min="1" step="any"></label>
+  </div>
+  <div class="row" style="margin-top:10px">
+    <div class="card"><h3>Traffic</h3>
+      <div class="metric"><span>Writes per day</span><b id="o1"></b></div>
+      <div class="metric"><span>Write QPS, average / peak</span><b id="o2"></b></div>
+      <div class="metric"><span>Read QPS, average / peak</span><b id="o3"></b></div></div>
+    <div class="card"><h3>Bandwidth (peak)</h3>
+      <div class="metric"><span>Coming in (writes)</span><b id="o4"></b></div>
+      <div class="metric"><span>Going out (reads)</span><b id="o5"></b></div></div>
+    <div class="card"><h3>Storage</h3>
+      <div class="metric"><span>New data per day</span><b id="o6"></b></div>
+      <div class="metric"><span>Kept for the retention period, with copies</span><b id="o7"></b></div>
+      <div class="metric"><span>Servers for peak traffic</span><b id="o8"></b></div></div>
+  </div>
+  <div class="verdict" id="o9"></div>
+  <div class="card"><h3>Numbers worth knowing (orders of magnitude)</h3>
+    <div class="note" style="margin:0;line-height:1.7"><b>Time:</b> a day is 86,400 seconds, call it 100,000. So <b>1 million requests a day is about 12 per second</b>, and 100 million a day is about 1,200 per second.<br><b>Size:</b> a short text message is about 100 bytes, a typical web image 100 KB to a few MB, a minute of compressed video many MB. Each step up (KB, MB, GB, TB, PB) is 1,000 times bigger.<br><b>Speed:</b> memory is around 100 nanoseconds, an SSD read tens to hundreds of microseconds, a round trip inside one data centre around half a millisecond, a spinning-disk seek around 10 milliseconds, a cross-continent round trip over 100 milliseconds. See the Latency Numbers page for the measured ruler.</div></div>
+  <p class="note">Try this: pick "Chat", then change "reads per write" and watch only the read side move. Pick "Photo upload" and notice that storage and outgoing bandwidth, not request rate, dominate. Always ask which line is the biggest and design around it.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Each card is a "why this over that" question from one of the cases. Answer out loud with the choice and what it costs, then reveal.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>{const u=[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v>=100?0:1)+' '+l; return Math.round(n).toString();};
+const bytes=n=>{const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1000&&i<5){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+
+
+
+
+
+
+const bytesX=n=>{const u=['B','KB','MB','GB','TB','PB','EB','ZB'];let i=0;while(n>=1000&&i<7){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+/* ===== TAB 1: method walkthrough ===== */
+const STEPN=['Requirements','Estimates','API and data model','High-level design','Bottlenecks and trade-offs'];
+const CASES={
+ chat:{n:'Chat / messaging',s:[
+  'Functional: one-to-one and group chat, sent / delivered / read status, offline delivery, history. Non-functional: feels instant, no lost messages, ordered within a chat, highly available. Out of scope: calls, encryption details.',
+  'About 4 billion messages a day for 100 million users, roughly 46 thousand per second on average. Peak about 3 times that. The surprise: 10 million open connections need about 100 gateway servers. Connections, not request rate, limit the design.',
+  'Operations: send message, fetch history since a sequence number, mark read. Data: message (ID, chat ID, sender, sequence number, text, time), chat membership, per-user inbox for offline delivery.',
+  'Clients hold a WebSocket to a gateway. The message service assigns an ID and sequence number, saves first, then looks up the recipient\'s gateway in a session map and pushes. Offline recipients get an inbox entry and a push notification.',
+  'Duplicates from retries (unique IDs and dedupe), ordering (per-chat sequence numbers), reconnect storm after a gateway dies, group fan-out cost (write per member for small groups), presence heartbeat timeout trade-off.']},
+ feed:{n:'News feed',s:[
+  'Functional: publish posts, follow people, see a feed from people you follow, scroll for more. Non-functional: opening the feed feels instant, new posts show within seconds, eventual consistency is fine. Out of scope: comments, ads.',
+  'Reads outnumber writes about 10 to 1, so it is read-heavy. But copying each post to every follower multiplies writes, and a post by an account with 10 million followers is 10 million writes at once.',
+  'Operations: publish post, follow, get feed page with a cursor. Data: post (ID, author, text, time), follow graph in both directions, per-user inbox of post IDs.',
+  'Post service stores the post and puts an event on a queue. Fan-out workers write post IDs into follower inboxes (skipping celebrity accounts). The feed service reads the inbox, pulls recent celebrity posts, merges, orders, then fetches post details in one batch.',
+  'Push versus pull (write cost against read cost), the celebrity problem (hybrid), inboxes hold IDs only, cursor rather than offset pagination, inactive users do not need warm inboxes.']},
+ notif:{n:'Notification service',s:[
+  'Functional: send push, email and SMS triggered by events and campaigns, respect preferences and quiet hours, track delivery. Non-functional: nothing important lost, no duplicates, urgent messages fast even during a campaign, survive provider outages.',
+  'Everyday load is modest; the campaign blast sets the design. 50 million messages at a provider\'s 200 thousand per second takes about 4 minutes, and urgent codes must not wait in that line.',
+  'Operations: send (with an idempotency key), get status, update preferences. Data: notification (ID, user, channel, template, priority, status), preferences, device tokens, delivery receipts.',
+  'Notification service validates, dedupes, checks preferences, renders, and enqueues to per-channel priority queues. Workers call providers and retry with backoff and jitter. Failures end in a dead-letter queue. Receipts update the status store.',
+  'Retry storms (backoff with jitter), duplicates after a lost acknowledgement (idempotency key), priority queues or reserved pools so urgent messages are not stuck, provider outage (fallback provider), back-pressure.']},
+ fleet:{n:'Robot fleet telemetry',s:[
+  'Functional: collect readings, status and faults from every robot; live fleet view; alerts; history. Non-functional: tolerate dropped links without losing important data, alerts within seconds, affordable storage, per-robot authentication.',
+  'A thousand robots at 50 readings per second is 50 thousand readings per second and several hundred gigabytes a day raw. After an outage, the reconnect storm needs spare ingest capacity to drain the backlog.',
+  'Operations: publish a batch of readings, report a fault, query a robot\'s history. Data: reading (robot ID, sensor, event time, value), robot registry, rollups at several resolutions.',
+  'An edge agent on each robot filters, batches and buffers. A gateway authenticates and accepts batches into a message log partitioned by robot. A stream processor windows by event time and raises alerts. A time-series store holds recent data and rollups; object storage holds raw logs.',
+  'What to send versus drop at the edge, buffer overflow policy (drop routine data before faults), averaging hides spikes (keep min and max), late data and allowed lateness, reconnect storms.']},
+ rl:{n:'Rate limiter service',s:[
+  'Functional: limit requests per client and endpoint, reject extras with a clear error and retry hint. Non-functional: adds very little delay, accurate enough to mean something, works across many servers, not a single point of failure.',
+  'One check per request, so 200 thousand checks per second. All counters fit in a few gigabytes. Storage is not the problem; the delay and dependency a check adds to each request are.',
+  'Operation: check-and-increment for a client key and rule. Data: counter per client and rule with an expiry, and a rules table (limits per tier and endpoint).',
+  'Limiter middleware in the API gateway reads rules from a cache and does an atomic increment in a sharded in-memory counter store. Rejections return status 429 with a retry hint. Optional local counters synced in batches.',
+  'Where counters live (local loose, central exact but slow, hybrid), races (atomic increment), failure policy (fail open, fail closed, local fallback), hot keys, clock differences.']},
+ fs:{n:'File sync',s:[
+  'Functional: upload and download, automatic sync across devices, sharing, version history, offline support. Non-functional: never lose a file, efficient bandwidth and storage, consistent once synced. Out of scope: real-time co-editing.',
+  'Storage and upload traffic dominate. Whole-file re-uploads of 10 edits a day for 50 million users is huge; changed chunks only is a small fraction when edits are small.',
+  'Operations: get changes since a version, commit a new version with a base version, upload a chunk, download a chunk. Data: file tree and versions (metadata), chunk fingerprints per file version, chunk store.',
+  'Client agent chunks and fingerprints files and uploads only missing chunks to the block store, then commits metadata. A notification tells other devices something changed; they pull the changes and download missing chunks.',
+  'Chunking choice (fixed versus content-defined), deduplication and reference counting, conflict policy (keep both versus overwrite), garbage collection of unreferenced chunks, metadata database sharding.']}
+};
+let mi=0;
+$('#m-c').innerHTML=Object.entries(CASES).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+function drawM(){
+  const c=CASES[$('#m-c').value];
+  $('#m-steps').innerHTML=STEPN.map((n,i)=>`<button data-i="${i}" class="${i===mi?'on':''}${i<mi?' done':''}">${i+1} · ${n}<small>${i<mi?'done':i===mi?'now':''}</small></button>`).join('');
+  $('#m-t').textContent=(mi+1)+'. '+STEPN[mi]+' for '+c.n; $('#m-b').textContent=c.s[mi];
+  $('#m-prev').disabled=mi===0; $('#m-next').disabled=mi===4;
+}
+$('#m-steps').addEventListener('click',e=>{const b=e.target.closest('button'); if(b){mi=+b.dataset.i;drawM();}});
+$('#m-next').addEventListener('click',()=>{mi=Math.min(4,mi+1);drawM();}); $('#m-prev').addEventListener('click',()=>{mi=Math.max(0,mi-1);drawM();});
+$('#m-c').addEventListener('input',()=>{mi=0;drawM();}); drawM();
+
+/* ===== TAB 2: calculator ===== */
+const PRE={
+ chat:{n:'Chat (100M users)',u:100e6,a:40,b:100,r:1,k:3,y:5,x:3,s:5000},
+ feed:{n:'News feed (100M users)',u:100e6,a:1,b:1000,r:10,k:3,y:5,x:3,s:5000},
+ notif:{n:'Notifications (100M users)',u:100e6,a:5,b:200,r:1,k:3,y:1,x:3,s:5000},
+ fleet:{n:'Robot fleet (1,000 robots)',u:1000,a:4320000,b:120,r:0.01,k:3,y:1,x:3,s:20000},
+ rl:{n:'Rate limiter checks (10M clients)',u:10e6,a:1700,b:64,r:0,k:3,y:0,x:1,s:20000},
+ fs:{n:'File sync (50M users)',u:50e6,a:10,b:1e6,r:1.5,k:3,y:5,x:3,s:2000},
+ photo:{n:'Photo upload (50M users)',u:50e6,a:2,b:2e6,r:50,k:3,y:10,x:3,s:2000},
+ blank:{n:'Blank (type your own)',u:1e6,a:10,b:1000,r:1,k:3,y:1,x:3,s:1000}
+};
+$('#c-p').innerHTML=Object.entries(PRE).map(([k,v])=>`<option value="${k}">${v.n}</option>`).join('');
+const FIELD={u:'#c-u',a:'#c-a',b:'#c-b',r:'#c-r',k:'#c-k',y:'#c-y',x:'#c-x',s:'#c-s'};
+function load(){const p=PRE[$('#c-p').value]; Object.entries(FIELD).forEach(([k,s])=>$(s).value=p[k]); calc();}
+function calc(){
+  const g=k=>Math.max(0,+$(FIELD[k]).value||0), u=g('u'),a=g('a'),b=g('b'),r=g('r'),k=Math.max(1,g('k')),y=g('y'),x=Math.max(1,g('x')),s=Math.max(1,g('s'));
+  const wd=u*a, wq=wd/86400, rq=wq*r, pw=wq*k, pr=rq*k, day=wd*b, ret=day*365*y*x, servers=Math.ceil((pw+pr)/s);
+  $('#o1').textContent=fmt(wd);$('#o2').textContent=fmt(wq)+' / '+fmt(pw);$('#o3').textContent=fmt(rq)+' / '+fmt(pr);
+  $('#o4').textContent=bytesX(pw*b)+'/s';$('#o5').textContent=bytesX(pr*b)+'/s';
+  $('#o6').textContent=bytesX(day);$('#o7').textContent=bytesX(ret);$('#o8').textContent=servers.toLocaleString();
+  const items=[['write traffic',pw*(1/Math.max(1,s)),'writes'],['bandwidth out',pr*b,'reads'],['storage',ret,'storage']];
+  let big='storage'; const sc={traffic:pw+pr, out:pr*b, store:ret}; 
+  const msgs=[]; if((pw+pr)>5e5) msgs.push('very high request rate: expect many servers and a need to shard and cache'); if(pr*b>1e9) msgs.push('outgoing bandwidth in the gigabytes per second: a content delivery network or heavy caching is needed'); if(ret>1e15) msgs.push('storage in the petabytes: think tiering, compression, and retention limits'); if(!msgs.length) msgs.push('nothing here is extreme: a modest, well-organised system covers it, so spend your effort on correctness and trade-offs');
+  $('#o9').innerHTML='<h3>What stands out</h3>'+msgs.join('; ')+'.';
+}
+$('#c-p').addEventListener('input',load); Object.values(FIELD).forEach(s=>$(s).addEventListener('input',calc)); load();
+
+/* ===== TAB 3: trade-off drill ===== */
+const QA=[
+ ['Chat: why save a message before trying to deliver it?','If delivery fails or the server crashes mid-way, the saved copy can be retried, so nothing is lost. The cost is a write on every send, which is worth it for "no lost messages".','Chat'],
+ ['Chat: retries cause duplicates. Why not avoid retries instead?','Networks lose acknowledgements, so without retries messages are lost. Keep retries and dedupe with unique message IDs. Cost: the server remembers recent IDs.','Chat'],
+ ['Chat: fan-out on write or on read for a group?','Write a copy per member for small groups (cheap reads, simple). For huge groups the write cost explodes, so store once and let members read. Choose by group size.','Chat'],
+ ['Feed: push, pull or hybrid?','Push makes reads cheap but writes scale with followers; pull makes writes cheap but readers do repeated work. Hybrid pushes ordinary accounts and pulls celebrities, at the cost of more moving parts.','News feed'],
+ ['Feed: offset or cursor pagination?','Cursor. New posts shift a list, so offset repeats or skips items. A cursor ("older than the last one seen") stays correct.','News feed'],
+ ['Feed: why hold only post IDs in each inbox?','Inboxes stay small and cheap, and edits or deletions show everywhere because details are fetched at read time. Cost: an extra batch lookup to fill in details.','News feed'],
+ ['Notifications: immediate retries or backoff with jitter?','Backoff with jitter. Immediate retries land on top of new traffic and cause a retry storm; backoff spreads load and lets the provider recover. Cost: slower for the unlucky few.','Notifications'],
+ ['Notifications: shared queue, priority queue or separate pools?','Shared is simple but urgent messages wait behind a campaign. A priority queue uses all capacity but bulk can starve. Separate pools guarantee urgent capacity but idle when quiet.','Notifications'],
+ ['Notifications: how do you stop duplicates after a lost acknowledgement?','An idempotency key per notification, ignored if seen before. Cost: a store of recent keys.','Notifications'],
+ ['Fleet: send everything raw or filter at the edge?','Filter and downsample at the edge. Raw streaming is expensive and mostly redundant. Cost: you cannot recover detail you dropped, so keep raw logs on the robot for bulk upload later.','Robot fleet'],
+ ['Fleet: average or maximum in rollups?','Keep extremes (min and max) as well as the average. Averages hide short spikes that matter for alarms.','Robot fleet'],
+ ['Fleet: group by arrival time or event time?','Event time, because it reflects what happened. Arrival time makes a flush after an outage look like a burst. Cost: windows must wait for late data (allowed lateness).','Robot fleet'],
+ ['Rate limiter: local counters, one shared store, or hybrid?','Local is fast but loose (up to N times the limit). Shared is exact but adds a round trip to every request and a dependency. Hybrid syncs in batches: small overshoot, small delay.','Rate limiter'],
+ ['Rate limiter: fail open or fail closed when the store is down?','Fail open can let an abuser overload the backend; fail closed turns a limiter outage into a full outage. Best is usually local fallback limits: degrade accuracy, not availability.','Rate limiter'],
+ ['Rate limiter: why must check-and-update be atomic?','With separate read and write, two servers can read the same count, both allow, and exceed the limit. One atomic increment removes the gap.','Rate limiter'],
+ ['File sync: fixed-size or content-defined chunks?','Fixed is simple but an insert shifts every chunk. Content-defined keeps most chunks stable after an insert. Cost: more work to compute boundaries.','File sync'],
+ ['File sync: last writer wins or keep both on a conflict?','Last writer wins is simple but silently loses an edit. Keeping a conflicted copy loses nothing but needs a person to merge. Prefer keeping both for user files.','File sync'],
+ ['File sync: why a notification that carries no data?','It is tiny, cheap and tolerant of loss. Devices then pull the real state from the metadata service, and catch up anyway on reconnect.','File sync'],
+ ['General: when do you pick strong consistency versus eventual?','Strong where wrong answers are costly (file versions, counters that enforce limits). Eventual where small delays are fine (a feed, delivery status). Each step towards strong costs latency or availability.','General'],
+ ['General: what do you do first in any design question?','Clarify requirements, then estimate. Numbers tell you which resource limits you first, and that shapes the rest of the design.','General']
+];
+let deck=[],di=0,known=0,review=[],revealed=false;
+function newDeck(l){deck=l.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){const done=di>=deck.length; $('#d-sum').style.display=done?'block':'none';
+  if(done){$('#d-q').innerHTML='Round complete';$('#d-a').innerHTML='';$('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?review.length+' card(s) to review. Press Restart to drill only those.':'Nothing to review. Shuffle for another pass.'}`;}
+  else{$('#d-q').innerHTML='<span class="tagc">'+deck[di][2]+'</span><br>'+deck[di][0];$('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>';}
+  $('#d-reveal').disabled=done||revealed;$('#d-know').disabled=done||!revealed;$('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[3]=()=>{}; newDeck(QA);
+</script>
+</body>
+</html>

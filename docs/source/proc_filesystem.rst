@@ -173,6 +173,50 @@ Key points:
   entries can disappear mid-scan as processes exit; the total at the
   end is still ``0``)
 
+Play With It
+------------------
+
+Six tabs. Tab 1 shows a read skipping the disk. Tab 2 is a live pretend
+system you can explore. Tab 3 shows load average and why it can be high
+while the CPU is idle. Tab 4 shows the "deleted but still open" file.
+Tab 5 flips kernel knobs and compares ``/proc`` with ``/sys``. Tab 6 is
+an interview drill. All numbers and processes are invented for teaching.
+
+.. raw:: html
+
+   <iframe id="procViz" src="_static/proc_filesystem_visualizer.html"
+           title="/proc visualizer"
+           style="width:100%; height:900px; border:1px solid #cdd6cc; border-radius:4px; background:#eef1ee;"
+           loading="lazy"></iframe>
+   <script>
+   window.addEventListener('message', function (e) {
+     var f = document.getElementById('procViz');
+     if (f && e.source === f.contentWindow && e.data && e.data.vizId === 'procViz' && e.data.vizHeight) {
+       f.style.height = (e.data.vizHeight + 2) + 'px';
+     }
+   });
+   </script>
+
+The visualizer reads best wide;
+`open it in a full window <_static/proc_filesystem_visualizer.html>`__.
+
+Things to try:
+
+* Tab 1: ``cat`` ``/proc/uptime`` twice and watch the disk counter stay put.
+* Tab 2: read ``meminfo``, wait for a process to appear, read again.
+* Tab 3: press Disk stall and watch load rise while the CPU stays idle.
+* Tab 4: write, ``rm``, then look at disk space and the ``fd`` listing.
+* Tab 5: send a packet before and after enabling ``ip_forward``.
+
+What the Animation Simplifies
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+* Processes, PIDs, memory numbers and CPU details are invented.
+* Load average uses a simple exponential average ticking every 5
+  simulated seconds; the real kernel is more involved.
+* Real ``/proc/PID`` directories have many more files than shown.
+* Disk usage in tab 4 is a toy 100-unit scale.
+
 What's Inside /proc?
 --------------------------
 
@@ -474,8 +518,11 @@ Example 3: See What Files a Process Has Open
    # 3 -> /var/log/app.log (log file)
    # 4 -> /home/user/database.db (database)
 
-Real use case: "Why can't I delete this file? Oh, process 1234 still
-has it open!"
+Real use case: "I deleted a huge log file but the disk is still full."
+``rm`` only removes the file's *name*. If process 1234 still has the file
+open, the space is not freed until that process closes it. Such files
+show as ``(deleted)`` in ``ls -l /proc/1234/fd``, and ``lsof +L1`` lists
+them. Tab 4 of the visualizer below lets you see this happen.
 
 Example 4: Check CPU Features
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~

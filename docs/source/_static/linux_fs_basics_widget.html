@@ -186,7 +186,7 @@
       <li>The VFS (virtual filesystem switch) is the reason <code>open()</code>, <code>read()</code>,
         <code>write()</code>, and <code>close()</code> work identically whether the file is on a spinning
         disk, in RAM (<code>tmpfs</code>), doesn't physically exist at all (<code>procfs</code>, see
-        <a href="proc_filesystem_interactive.html">the live /proc explorer</a>), or is on another machine
+        <a href="proc_filesystem.html">the /proc guide and visualizer</a>), or is on another machine
         entirely (NFS). Every filesystem type implements the same handful of operations the VFS expects, and userspace
         code never has to know which one it's actually talking to.</li>
       <li>Mounting something over a non-empty directory doesn't delete what was there -- it just becomes

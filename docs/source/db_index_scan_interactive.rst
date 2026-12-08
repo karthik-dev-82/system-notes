@@ -185,6 +185,30 @@ query is. An index narrows the search first -- a hash lookup for an
 exact match, a binary search for a range -- and only fetches the rows
 that actually matched.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Full scan**
+     - Checking every row's condition one at a time
+     - Reading every page of a phone book
+   * - **Index**
+     - A structure that narrows the search first, then fetches only matching rows
+     - The index at the back of a book
+   * - **Hash lookup**
+     - An exact-match jump straight to a bucket
+     - Going straight to the right drawer
+   * - **Binary search**
+     - Halving a sorted list repeatedly to find a boundary
+     - Guessing a number by halving the range
+   * - **Selectivity**
+     - How few rows a query matches. Indexes shine when it is high
+     - How narrow your search is
+
 Play With It
 ------------------
 

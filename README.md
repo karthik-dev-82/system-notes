@@ -25,6 +25,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🔌 **[Linux Devices](docs/source/linux_devices.rst)** | Block/char/network/terminal/pseudo devices, and USB layering | `/dev`, `lsblk`, `ttyACM`/`ttyUSB`, `udevadm`, PTYs |
 | 🎮 **[USB Device Binding (Interactive)](docs/source/usb_binding_interactive.rst)** | Interactive USB driver binding -- class vs. vendor-chip matching, live minor-number allocation | `cdc_acm`, `ftdi_sio`/`cp210x`/`ch341`/`pl2303`, `/dev/ttyUSB*` |
 | 🎮 **[Terminal Sessions (Interactive)](docs/source/tty_sessions_interactive.rst)** | Interactive PTY/console/serial session allocation -- shared pts pool, console switching, `who` | `/dev/pts/N`, `tty1`-`tty6`, `ttyS0`, `who` |
+| 🎮 **[APT vs Snap (Interactive)](docs/source/apt_vs_snap_interactive.rst)** | Shared pantry vs sealed meal kit -- watch what each installs and downloads, then spoil one library and see who breaks | APT, Snap, shared libraries, sandbox, `apt install`, `snap install` |
 | 🎮 **[Linux Filesystem Basics (Interactive)](docs/source/linux_fs_basics_interactive.rst)** | Interactive inodes/links and mounting/VFS -- the foundation OverlayFS builds on | inodes, hard links, symlinks, mount points, VFS |
 | 🎮 **[OverlayFS (Interactive)](docs/source/overlayfs_interactive.rst)** | Interactive OverlayFS -- read/write/delete across layers, watch copy-up and whiteouts | lowerdir, upperdir, merged view, copy-up, whiteouts |
 | 🎮 **[Process Address Space (Interactive)](docs/source/process_memory_layout_interactive.rst)** | Interactive process address space -- click code to see where it lands, then watch ASLR reshuffle it | text/data/bss/heap/mmap/stack segments, ASLR |
@@ -40,6 +41,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[LIDAR Point Clouds (Interactive)](docs/source/lidar_pointcloud_interactive.rst)** | Interactive LIDAR ray-casting -- real ray-vs-wall geometry, real round-trip time-of-flight math | ray casting, point cloud, terrestrial vs. mobile scanning |
 | 🎮 **[SLAM Scan Matching (Interactive)](docs/source/slam_scan_matching_interactive.rst)** | Interactive SLAM -- odometry drift vs. real ICP scan-matching correction, side by side, with a live 100-trial statistic | ICP, point-to-point matching, pose estimation, dead reckoning |
 | 🎮 **[ROS 1 vs ROS 2 (Interactive)](docs/source/ros1_vs_ros2_interactive.rst)** | ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters | ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters |
+| 🎮 **[ros_babel_fish (Interactive)](docs/source/ros_babel_fish_interactive.rst)** | Subscribe to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 `header.seq` break | ros_babel_fish, dynamic subscription, runtime vs compile-time errors, MQTT |
 | 🎮 **[SSH Handshake (Interactive)](docs/source/ssh_secure_shell_interactive.rst)** | Interactive SSH handshake -- a real toy-scale Diffie-Hellman exchange, host-key MITM detection, and both auth methods | Diffie-Hellman, host key fingerprints, password vs. public-key auth |
 | 🔐 **[SSH: Your Secret Internet Tunnel](docs/source/ssh_secure_shell.rst)** | How the SSH handshake, encryption, and key auth actually work | key exchange, host keys, password vs. key auth, tunneling |
 | 🎮 **[DNS Resolution (Interactive)](docs/source/dns_resolution_interactive.rst)** | Interactive DNS resolver -- walk root/TLD/authoritative, then watch layered TTL caching and CNAME-following in action | recursive resolver, referral chain, TTL caching, CNAME |
@@ -66,8 +68,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[Threads & Sync (Interactive)](docs/source/threads_sync_interactive.rst)** | Interactive threads & synchronization -- step through race conditions and deadlock yourself | mutex, semaphore, condition variable, race condition, deadlock |
 | 🧵 **[Threads, Processes & Synchronization](docs/source/threads_processes_synchronization.rst)** | Threads, processes, and synchronization primitives in C++ | mutex, semaphore, condition variable, deadlock, race conditions |
 | 🔐 **[Complete Guide to OpenSSL](docs/source/openssl_guide.rst)** | Encryption, hashing, and certificates, plus practical OpenSSL commands | symmetric/asymmetric crypto, TLS, x509 certs, `openssl` CLI |
-| 🎮 **[Live /proc Explorer (Interactive)](docs/source/proc_filesystem_interactive.rst)** | Live /proc explorer -- click any path and watch it get generated on demand | /proc/PID, meminfo, loadavg, uptime, process lifecycle |
-| 🪟 **[The /proc Filesystem](docs/source/proc_filesystem.rst)** | The virtual /proc filesystem -- process info, system stats, tuning knobs | `/proc/PID`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/sys` |
+| 🪟 **[The /proc Filesystem](docs/source/proc_filesystem.rst)** | The virtual /proc filesystem -- process info, system stats, tuning knobs, plus a six-tab visualizer (disk vs /proc, live explorer, load average, deleted-but-open files, kernel knobs, interview drill) | `/proc/PID`, `/proc/cpuinfo`, `/proc/meminfo`, `/proc/sys` |
 | 🎮 **[Hash Load Balancer (Interactive)](docs/source/hash_load_balancer_interactive.rst)** | Interactive hash load balancer -- 10 clients, 3 servers, naive modulo hashing, and what a flow actually is | flow 5-tuple, hash % N, connection vs. user stickiness |
 | 🎮 **[Consistent Hashing (Interactive)](docs/source/consistent_hashing_interactive.rst)** | Interactive consistent hashing ring -- add/remove servers and watch what actually moves | hash ring, virtual nodes, reshuffling, load balancing |
 | ⚖️ **[Hash Load Balancer](docs/source/hash_load_balancer.rst)** | Hash-based load balancing, sticky sessions, and consistent hashing | modulo hashing, session affinity, CDN routing, reshuffling problem |
@@ -85,10 +86,19 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[Proxy Servers (Interactive)](docs/source/proxy_servers_interactive.rst)** | The real X-Forwarded-For spoofing bug (naive vs. trusted-hop-count parsing, fuzz-verified) and what TLS termination actually does and doesn't imply | forward proxy, reverse proxy, X-Forwarded-For, TLS termination, trusted proxies |
 | 🎮 **[CDN (Interactive)](docs/source/cdn_interactive.rst)** | The real thundering-herd/request-coalescing mechanism on a cold edge POP, and cache-key composition's two opposite failure modes, fuzz-verified | CDN, edge POP, thundering herd, request coalescing, cache key, origin pull |
 | 🎮 **[Resilience Patterns (Interactive)](docs/source/resilience_patterns_interactive.rst)** | A real closed/open/half-open circuit breaker across 8 service instances (fixed vs. jittered reset timeouts), plus bulkhead pool isolation | circuit breaker, half-open probe, jittered backoff, thundering herd, bulkhead, noisy neighbor |
+| 🧩 **[System Design: Method and Worked Cases](docs/source/system_design.rst)** | The five-step interview method with a toolkit (method walkthrough, back-of-envelope calculator, trade-off drill), then six worked cases, each with a six-tab visualizer. Chat / messaging: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination. Notifications: the delivery pipeline, retries and duplicates, priority queues. Robot fleet telemetry: flaky links, downsampling, late data. Rate limiter: where counters live, the race, failure policy. File sync: chunking and dedup, sync flow, conflicts | capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed, retry with backoff, idempotency key, edge buffering, event-time windows, atomic increment, fail open vs closed, chunking, deduplication |
+| 🧭 **[Principal Engineer: Leadership and Decisions](docs/source/principal_leadership.rst)** | Seven-tab practice page: decision-record builder, build vs buy scorer, tech debt as interest, hard-situation drill, blameless review drill, STAR story checker, interview flashcards | ADR, RFC, trade-offs, build vs buy, tech debt, blameless postmortem, STAR |
 | 🧩 **[URL Shortener Case Study (Interactive)](docs/source/url_shortener_interactive.rst)** | A worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling | short-code generation, base62, capacity estimation, system design synthesis |
 | 🎮 **[Message Brokers (Interactive)](docs/source/message_broker_interactive.rst)** | Why a broker exists, via a greenhouse fan-out (MQTT) and an image-job queue (ZeroMQ), with a decision helper and the costs | pub/sub, fan-out, work queue, retained message, QoS, lease, retry |
 | 🎮 **[Bitcoin Mining (Interactive)](docs/source/bitcoin_mining_interactive.rst)** | Interactive Bitcoin mining -- real SHA-256 in your browser, tamper with a block and watch the cascade | proof of work, SHA-256, block hashing, 51% attack cost |
 | ₿ **[Bitcoin, Distributed Ledgers & Zcash](docs/source/bitcoin_distributed_ledgers_zcash.rst)** | Bitcoin, distributed ledgers, and Zcash explained with analogies | blockchain, proof of work, mining, zero-knowledge proofs |
+
+### Interesting Ideas
+
+| Reference Guide | Primary Focus | Key Utilities Covered |
+| --- | --- | --- |
+| 🎮 **[Amortization (Interactive)](docs/source/amortization_interactive.rst)** | One word, two worlds -- a mortgage's interest/principal split and `std::vector::push_back`'s doubling, with a live copy animation and the `reserve()` fix | amortized O(1), reallocation, `reserve`, principal, interest |
+| 🎮 **[Standard Deviation (Interactive)](docs/source/standard_deviation_interactive.rst)** | Standard deviation as a consistency meter -- darts, cookies, the recipe drawn as real squares, and 500 students on a bell curve | mean, SD, variance, 68-95-99.7 rule |
 
 ### C++ Notes
 
@@ -96,7 +106,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | --- | --- | --- |
 | 📝 **[spdlog Sinks & Architecture](docs/source/spdlog_sinks_architecture.rst)** | spdlog logging architecture, sinks, and log levels | `spdlog`, sinks, formatters, log levels, rotation |
 | 🎮 **[spdlog Level Cascade (Interactive)](docs/source/spdlog_sinks_interactive.rst)** | Interactive spdlog level filtering -- logger gate first, then each sink's own gate independently | `set_level`, `trace`-`critical`/`off`, per-sink pattern |
-| 📦 **[Conan Package Manager Guide](docs/source/conan_package_manager.rst)** | Conan package manager for C++ -- conanfile structure, generators, and commands | `conanfile.txt`, `conanfile.py`, generators, ConanCenter |
+| 🎮 **[Conan Package Manager Guide](docs/source/conan_package_manager.rst)** | Everything about Conan in one page -- conanfile structure and commands, plus an interactive visualizer: a shopping trip through the local cache and Conan Center, why settings pick a prebuilt binary, and what the CMake generators write | `conanfile.txt`, `conanfile.py`, local cache, `package_id`, `--build=missing`, `CMakeToolchain`, `CMakeDeps` |
 | 🎮 **[C++ Memory (Interactive)](docs/source/cpp_memory_interactive.rst)** | Interactive C++ memory bugs -- dangling references, heap leaks, use-after-free, double-free | stack frames, heap allocation, raw pointers, undefined behavior |
 | 🎮 **[C++ RAII & Smart Pointers (Interactive)](docs/source/cpp_raii_smart_pointers_interactive.rst)** | Interactive RAII and smart pointers -- unique_ptr ownership/move, shared_ptr refcounting and the circular-reference leak | RAII, unique_ptr, shared_ptr, weak_ptr, reference counting |
 | 🎮 **[unique_ptr vs shared_ptr vs weak_ptr (Interactive)](docs/source/cpp_smart_pointers_interactive.rst)** | Play With It: all three ownership models side by side -- the strong-count/weak-count control block, lock(), and why weak_ptr never keeps an object alive | unique_ptr, shared_ptr, weak_ptr, control block, lock(), expired() |
@@ -174,6 +184,7 @@ system-notes/
         ├── linux_devices.rst
         ├── usb_binding_interactive.rst
         ├── tty_sessions_interactive.rst
+        ├── apt_vs_snap_interactive.rst
         ├── linux_fs_basics_interactive.rst
         ├── overlayfs_interactive.rst
         ├── process_memory_layout_interactive.rst
@@ -189,8 +200,11 @@ system-notes/
         ├── lidar_pointcloud_interactive.rst
         ├── slam_scan_matching_interactive.rst
         ├── ros1_vs_ros2_interactive.rst
+        ├── ros_babel_fish_interactive.rst
         ├── ssh_secure_shell_interactive.rst
         ├── ssh_secure_shell.rst
+        ├── amortization_interactive.rst
+        ├── standard_deviation_interactive.rst
         ├── dns_resolution_interactive.rst
         ├── rest_api_interactive.rst
         ├── rest_vs_rpc_interactive.rst
@@ -215,7 +229,6 @@ system-notes/
         ├── threads_sync_interactive.rst
         ├── threads_processes_synchronization.rst
         ├── openssl_guide.rst
-        ├── proc_filesystem_interactive.rst
         ├── proc_filesystem.rst
         ├── hash_load_balancer_interactive.rst
         ├── consistent_hashing_interactive.rst
@@ -234,6 +247,8 @@ system-notes/
         ├── proxy_servers_interactive.rst
         ├── cdn_interactive.rst
         ├── resilience_patterns_interactive.rst
+        ├── system_design.rst
+        ├── principal_leadership.rst
         ├── url_shortener_interactive.rst
         ├── message_broker_interactive.rst
         ├── bitcoin_mining_interactive.rst
@@ -270,6 +285,7 @@ system-notes/
             ├── poe_the_poet_widget.html
             ├── usb_binding_widget.html
             ├── tty_sessions_widget.html
+            ├── apt_vs_snap_visualizer.html
             ├── net_bridge_widget.html
             ├── net_tuntap_widget.html
             ├── net_vlan_widget.html
@@ -282,7 +298,7 @@ system-notes/
             ├── long_poll_vs_ws_widget.html
             ├── linux_fs_basics_widget.html
             ├── overlayfs_widget.html
-            ├── proc_explorer_widget.html
+            ├── proc_filesystem_visualizer.html
             ├── process_memory_layout_widget.html
             ├── vma_paging_widget.html
             ├── cow_fork_widget.html
@@ -325,12 +341,24 @@ system-notes/
             ├── proxy_servers_widget.html
             ├── cdn_widget.html
             ├── resilience_patterns_widget.html
+            ├── system_design_toolkit_visualizer.html
+            ├── system_design_visualizer.html
+            ├── system_design_feed_visualizer.html
+            ├── system_design_notification_visualizer.html
+            ├── system_design_fleet_visualizer.html
+            ├── system_design_ratelimiter_visualizer.html
+            ├── system_design_filesync_visualizer.html
+            ├── principal_leadership_visualizer.html
             ├── url_shortener_widget.html
             ├── broker_architecture_visualizer.html
             ├── lidar_pointcloud_widget.html
             ├── slam_scan_matching_widget.html
             ├── ros1_vs_ros2_visualizer.html
+            ├── ros_babel_fish_visualizer.html
+            ├── amortization_visualizer.html
+            ├── standard_deviation_visualizer.html
             ├── spdlog_sinks_widget.html
+            ├── conan_visualizer.html
             ├── cpp_memory_widget.html
             ├── cpp_unique_ptr_widget.html
             ├── cpp_shared_ptr_widget.html

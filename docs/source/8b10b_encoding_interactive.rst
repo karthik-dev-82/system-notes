@@ -134,6 +134,30 @@
      }
    </style>
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Line coding**
+     - Translating data bits into wire patterns that suit the receiver
+     - Writing in a script that is easier to read aloud
+   * - **8b/10b**
+     - Mapping every 8-bit byte to a 10-bit pattern so transitions never go missing for long
+     - Adding punctuation so a speaker never runs out of breath
+   * - **Transition**
+     - A flip from 0 to 1 or 1 to 0 on the wire, where the receiver can re-sync
+     - A beat the drummer can follow
+   * - **Running disparity**
+     - A running count of whether the wire has recently carried more 1s or more 0s
+     - A balance scale kept near zero
+   * - **Overhead**
+     - The extra bits sent for coding, which is why 5 Gbps links carry less data
+     - Packaging around a parcel
+
 Why a Wire Needs to Wiggle
 --------------------------------
 
@@ -170,6 +194,14 @@ every byte.
 
 .. raw:: html
    :file: _static/8b10b_encoding_widget.html
+
+Things to Try
+--------------
+
+* Send **00** and watch the encoder refuse to send eight flat zeros.
+* Try **ff**, **55** and **aa** and compare their 10-bit patterns.
+* Press **random** several times and watch the running disparity stay small.
+* Press **Reset stream** and send the same byte twice from different starting disparities.
 
 The Two Rules Everything Else Follows From
 -------------------------------------------------

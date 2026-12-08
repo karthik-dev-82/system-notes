@@ -164,6 +164,10 @@ Conan Package Manager Guide
      div.document div.admonition.important p.admonition-title { color: #3d5c3d; }
    </style>
 
+.. contents:: On this page
+   :local:
+   :depth: 1
+
 What is Conan?
 --------------------
 
@@ -200,6 +204,185 @@ How Conan Works
 5. Installs them locally
 6. Ready to use in your project
 
+Key Terms
+--------------
+
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Recipe**
+     - The instructions Conan keeps for a library (``conanfile.py``)
+     - A cooking recipe card
+   * - **Conan Center**
+     - The public warehouse of recipes and prebuilt binaries
+     - A big public warehouse
+   * - **Local cache**
+     - The folder on your machine where Conan keeps what it has already fetched or built
+     - Your own pantry shelf
+   * - **Settings**
+     - Facts about your build, such as OS, compiler and build type
+     - The kitchen you cook in
+   * - **Option**
+     - A choice about the library itself, such as ``shared``
+     - A choice in the recipe, like "with or without nuts"
+   * - **package_id**
+     - A hash Conan computes from settings, options and requirement information; it names one specific binary
+     - A label that identifies exactly one jar on the shelf
+   * - **Generator**
+     - A piece of Conan that writes files for your build system
+     - A translator that writes notes your build tool can read
+
+.. note::
+
+   CMake is the build system used in the examples. The library list,
+   versions, shelf contents and timings in the animation are simplified
+   or invented. This page follows Conan 2.x.
+
+Play With It
+-------------------
+
+Three tabs, each explained in the sections right below it. Tab 1 runs a
+shopping trip through the local cache and the warehouse. Tab 2 shows why
+your settings decide which prebuilt binary you get. Tab 3 shows what the
+generators write for CMake. Use the speed control and Pause to read each
+step. The library list, versions, shelf contents and timings are
+simplified or invented for teaching.
+
+.. raw:: html
+
+   <iframe id="conanViz" src="_static/conan_visualizer.html"
+           title="Conan visualizer"
+           style="width:100%; height:900px; border:1px solid #cdd6cc; border-radius:4px; background:#eef1ee;"
+           loading="lazy"></iframe>
+   <script>
+   window.addEventListener('message', function (e) {
+     var f = document.getElementById('conanViz');
+     if (f && e.source === f.contentWindow && e.data && e.data.vizId === 'conanViz' && e.data.vizHeight) {
+       f.style.height = (e.data.vizHeight + 2) + 'px';
+     }
+   });
+   </script>
+
+The visualizer reads best wide;
+`open it in a full window <_static/conan_visualizer.html>`__.
+
+How Conan Shops
+---------------------
+
+.. uml::
+
+   !theme plain
+   start
+   :Read the requires list; <<#LightBlue>>
+   :Work out dependencies of dependencies; <<#LightBlue>>
+   if (package already in local cache?) then (yes)
+     :Use the cached copy; <<#LightGreen>>
+   else (no)
+     :Download from Conan Center; <<#LightSalmon>>
+     :Store in local cache; <<#LightGreen>>
+   endif
+   :Run generators; <<#GreenYellow>>
+   stop
+
+Things to try in tab 1:
+
+#. Tick ``libcurl`` only and press **conan install .** Notice you asked
+   for one library and Conan resolved several. The dashed boxes are
+   libraries you did not ask for. A delivery that arrives with its own
+   batteries.
+#. Run it again. Every package turns green: **found in the local
+   cache**, nothing downloaded. Conan never re-buys what is already in
+   your pantry.
+#. Tick one more library and run again. Only the new package, plus
+   anything *it* needs that you do not have yet, travels from the
+   warehouse.
+#. Press **Clear local cache** and run again to see the full trip.
+
+Why Settings Matter: Binaries Are Made to Measure
+------------------------------------------------------
+
+A prebuilt library is a compiled file, and a compiled file only fits the
+exact setup it was compiled for. A shoe in your size, not a poncho.
+Conan turns your settings and options into a ``package_id``. Any change
+to them gives a different id, and a prebuilt binary is usable only when
+its id matches yours.
+
+.. uml::
+
+   !theme plain
+   start
+   :Compute package_id from your settings and options; <<#LightBlue>>
+   if (matching prebuilt binary exists?) then (yes)
+     :Download it, fast; <<#LightGreen>>
+   else (no)
+     if (using build equals missing?) then (yes)
+       :Build from source, slow; <<#LightSalmon>>
+       :Store the new binary in cache; <<#LightGreen>>
+     else (no)
+       :Stop with a missing binary error; <<#LightSalmon>>
+     endif
+   endif
+   stop
+
+Things to try in tab 2:
+
+#. Leave Linux, gcc-12, Release, static and press **conan install .**
+   The settings match a binary on the shelf, so it is downloaded.
+#. Switch to Debug and shared. The id changes and nothing on the shelf
+   matches. Press plain **conan install .** and read the **Missing
+   binary** error.
+#. Now press ``--build=missing``. Conan compiles the library for your
+   exact settings. It works, but compare the made-up timings: seconds to
+   download against minutes to build.
+#. Install the same settings again. It is already in the cache, so it
+   is instant.
+
+**This is why ``--build=missing`` exists.** It tells Conan to build from
+source only for packages whose binary is not found. The docs also
+describe patterns, such as ``--build=missing:zlib*``, to limit this to
+chosen packages.
+
+What Generators Do
+------------------------
+
+Conan fetches libraries. Your build system still has to *find* them.
+Generators are the translator: they write the files that tell CMake
+where the libraries are and which settings to use.
+
+.. list-table::
+   :class: longtable
+   :header-rows: 1
+   :widths: 26 74
+
+   * - Generator
+     - What it does for CMake
+   * - ``CMakeToolchain``
+     - Writes ``conan_toolchain.cmake`` (and may write CMake preset files).
+       You pass it with ``-DCMAKE_TOOLCHAIN_FILE=conan_toolchain.cmake`` so
+       CMake builds with the settings Conan used.
+   * - ``CMakeDeps``
+     - Writes the per-library files that make ``find_package(ZLIB)`` and
+       targets like ``ZLIB::ZLIB`` work.
+
+Things to try in tab 3:
+
+#. Keep both ticked, press **conan install .** then **cmake
+   (configure)**. Both libraries are found.
+#. Untick ``CMakeDeps``, install, and configure. ``find_package(fmt)``
+   fails because there is no file to read. For ``ZLIB`` CMake may
+   instead find a copy on the system by itself, which is not the one
+   Conan prepared. That is a quiet bug worth knowing about.
+#. Untick ``CMakeToolchain``. The libraries are found but CMake builds
+   with its own defaults instead of the settings of the binaries.
+
+Other build systems have their own pairs, for example
+``MSBuildToolchain``/``MSBuildDeps`` for Visual Studio.
+
 Conanfile Structure Explained
 ------------------------------------
 
@@ -221,13 +404,12 @@ Option 1: Simple conanfile.txt
 
    # === SPECIAL SETTINGS ===
    [options]
-   boost:shared=True    # Want Boost as shared library (.dll/.so)
-   openssl:shared=False # Want OpenSSL as static library (.lib/.a)
+   boost/*:shared=True    # Want Boost as shared library (.dll/.so)
+   openssl/*:shared=False # Want OpenSSL as static library (.lib/.a)
 
-   # === WHERE TO FIND PACKAGES ===
-   [imports]
-   bin, *.dll -> ./bin  # Copy all DLLs to my bin folder
-   lib, *.so -> ./lib   # Copy all .so files to my lib folder
+   # === WHERE FILES GO ===
+   [layout]
+   cmake_layout   # Predefined folder layout for CMake projects
 
 Option 2: Python conanfile.py (more power!)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
@@ -251,8 +433,8 @@ Option 2: Python conanfile.py (more power!)
 
        # === BUILD SETTINGS ===
        default_options = {
-           "sdl:shared": True,      # SDL as shared library
-           "bullet3:shared": False, # Bullet as static library
+           "sdl/*:shared": True,    # SDL as shared library
+           "bullet3/*:shared": False, # Bullet as static library
        }
 
        # === HOW TO BUILD ===
@@ -267,6 +449,15 @@ Option 2: Python conanfile.py (more power!)
    Conan 1.x -- those generator names were removed in 2.x in favor of
    ``CMakeToolchain``/``CMakeDeps``, shown throughout this page. Check
    ``conan --version`` if you're not sure which one a project expects.
+
+   Also note: Conan 2's ``conanfile.txt`` has no ``[imports]`` section.
+   Its sections are ``[requires]``, ``[tool_requires]``,
+   ``[test_requires]``, ``[generators]``, ``[options]`` and ``[layout]``.
+   Old tutorials that copy DLLs with ``[imports]`` are Conan 1.x; in
+   Conan 2 that file copying is done in a recipe's ``generate()``
+   method. Options are written ``package/*:option=value``, and the Conan
+   docs recommend setting option values in profile files rather than
+   ``conanfile.txt``.
 
 Key Sections Breakdown
 ------------------------------
@@ -294,11 +485,11 @@ Fine-tune how libraries are built: ``shared=True/False`` for dynamic
 (``.dll``/``.so``) vs. static (``.lib``/``.a``), ``with_ssl=True/False``
 to include SSL support or not.
 
-``[imports]`` -- File Organization
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+``[layout]`` -- Folder Layout
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Tells Conan where to put files after download: ``pattern, files ->
-destination``.
+Picks a predefined folder layout by name (``cmake_layout`` or
+``vs_layout``) so generated files land in a predictable place.
 
 Essential Conan Commands
 ------------------------------
@@ -308,7 +499,7 @@ Essential Conan Commands
    # Install all dependencies from conanfile
    conan install .
 
-   # Install with specific build type
+   # Build from source any package whose prebuilt binary is missing
    conan install . --build=missing
 
    # Search for available packages on a remote
@@ -346,9 +537,9 @@ Real-World Example: Game Project
    CMakeDeps
 
    [options]
-   sdl:shared=True
-   libcurl:with_ssl=True
-   libcurl:with_zlib=True
+   sdl/*:shared=True
+   libcurl/*:with_ssl=True
+   libcurl/*:with_zlib=True
 
 Why Each Part Matters
 ------------------------------
@@ -370,9 +561,9 @@ Why Each Part Matters
    * - ``options``
      - Customizes libraries
      - You'd get default settings (might not work)
-   * - ``imports``
-     - Organizes files
-     - Files scattered everywhere
+   * - ``layout``
+     - Predefined folder layout
+     - You'd choose and manage the folder structure yourself
 
 Tips for Success
 ----------------------
@@ -434,6 +625,21 @@ For a Network Application
    CMakeToolchain
    CMakeDeps
 
+What the Animation Simplifies
+----------------------------------
+
+* Dependencies are simplified. Real packages have more and their
+  dependencies vary by version and option.
+* The ``package_id`` here is an invented hash so you can watch it
+  change. Conan computes the real one from settings, options and
+  requirement information.
+* The shelf, the timings (about 2 seconds against about 90) and the
+  library list are invented. Real Conan Center has far more binaries.
+* Real CMake errors and generated file names vary by package. The
+  animation shows the idea, not exact output.
+* ``conanfile.txt`` and ``conanfile.py`` both go through these same
+  steps, so the animation does not separate them.
+
 Remember
 -------------
 
@@ -441,6 +647,9 @@ Remember
 * **conanfile** = your shopping list
 * **Conan Center** = the warehouse
 * **generators** = the translator
+* **local cache first**, then the warehouse; dependencies of dependencies come along
+* **settings** decide the ``package_id``; no matching binary means a
+  missing-binary error unless ``--build=missing`` lets Conan build it
 
 With Conan, setting up a complex C++ project goes from hours to
 minutes.

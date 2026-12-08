@@ -205,6 +205,13 @@ right.
 .. raw:: html
    :file: _static/cpp_futures_promises_widget.html
 
+Things to Try
+--------------
+
+* Press **+ Add async task** and **Advance 1 Tick**: does the work start immediately?
+* Add a deferred task and advance: when does it actually run?
+* Mix several of each and press **Auto-tick** to see which finish first, and where blocking can happen (only at get()).
+
 Run Many in Parallel
 ------------------------
 

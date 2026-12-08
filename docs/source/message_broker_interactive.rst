@@ -145,14 +145,35 @@ This page runs the idea through two fictional systems: a greenhouse
 (hand each job to exactly one worker). All names and numbers are
 invented.
 
-.. note::
+.. list-table:: Terms used here
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
 
-   Terms used here. **Producer**: sends messages. **Consumer**: receives
-   them. **Fan-out**: one message, a copy to each interested consumer.
-   **MQTT**: a lightweight publish/subscribe protocol; **EMQX** is a
-   broker product that speaks it (I do not know what the name EMQX
-   stands for). **ZeroMQ**: a messaging *library*, not a ready-made
-   broker. **QoS**: Quality of Service, MQTT's delivery-promise level.
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Producer**
+     - Sends messages
+     - The person posting a letter
+   * - **Consumer**
+     - Receives messages
+     - The person who gets it in their mailbox
+   * - **Fan-out**
+     - One message, a copy to each interested consumer
+     - A teacher announcing news to the whole class
+   * - **MQTT**
+     - A lightweight publish/subscribe protocol
+     - A noticeboard with simple rules: post on a topic, subscribers read it
+   * - **EMQX**
+     - A broker product that speaks MQTT. Its site describes it as "The Unified MQTT Platform for AI and IoT Data Streaming". I do not know what the name EMQX stands for
+     - The noticeboard's caretaker who runs the board for everyone
+   * - **ZeroMQ**
+     - A messaging *library*, not a ready-made broker
+     - A box of parts for building your own post office
+   * - **QoS**
+     - Quality of Service, MQTT's delivery-promise level
+     - Choosing ordinary post, tracked post or signed-for
 
 Play With It
 ------------------

@@ -123,6 +123,33 @@ book cover to cover with no stopping; a coroutine can place a bookmark
 code read top-to-bottom like normal code, and let you produce values
 lazily, one at a time.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Coroutine**
+     - A function that can suspend and resume where it left off
+     - A bookmark in a book
+   * - **co_await**
+     - Suspend until something is ready, then resume
+     - Waiting at the counter, saving your place
+   * - **co_yield**
+     - Produce one value and suspend
+     - A vending machine dispensing one item
+   * - **co_return**
+     - Finish and optionally return a value
+     - The final answer
+   * - **Generator**
+     - A coroutine that yields values one at a time on request
+     - Take-a-number dispenser
+   * - **Lazy**
+     - Nothing is computed until the next value is asked for
+     - Cooking only when ordered
+
 The Three Keywords
 ------------------------
 
@@ -179,6 +206,13 @@ its siblings from making their own progress on the same scheduler.
 
 .. raw:: html
    :file: _static/cpp_coroutines_widget.html
+
+Things to Try
+--------------
+
+* Tab 1: press **Pull next value** and see "computed" never run ahead of "pulled". Then **Pull 5 at once**.
+* Tab 2: use **Advance 1 Tick** and watch a coroutine awaiting something slow without blocking its siblings.
+* Press **Auto-run** and compare how the siblings finish.
 
 The Honest Caveat
 ------------------------

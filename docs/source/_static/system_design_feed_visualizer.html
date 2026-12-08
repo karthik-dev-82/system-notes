@@ -1,0 +1,418 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>News Feed Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font:700 1.35rem Georgia,serif; color:var(--burg); }
+  .bubbles { display:flex; flex-direction:column; gap:6px; min-height:7em; }
+  .bub { align-self:flex-end; background:#dfeedd; border-radius:10px 10px 2px 10px; padding:5px 10px; font-size:.85rem; }
+  .bub .tk { margin-left:8px; font-weight:700; color:#8a948b; } .bub .tk.rd { color:var(--blue); } .bub .tk.dl { color:#5c675d; }
+  .bub.in { align-self:flex-start; background:#fff; border:1px solid var(--border); border-radius:10px 10px 10px 2px; }
+  .bub.gap { background:#f3e8c9; border:1px dashed var(--amber); font-style:italic; }
+  .bub.dup { background:#f5ddd6; }
+  .phone { background:#fbfaf6; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .phone h4 { margin:0 0 6px; font:600 .78rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .comp { cursor:pointer; }
+  .strat { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .scard { flex:1 1 220px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .scard.best { border-color:var(--green); box-shadow:0 0 0 2px #dfeedd; }
+  .scard h3 { margin:0 0 6px; } .scard .tag { font-size:.7rem; color:var(--muted); }
+  .meter { height:12px; background:#ecebe4; border-radius:6px; overflow:hidden; margin:3px 0 8px; } .meter i { display:block; height:100%; background:var(--blue); }
+  .meter.w i { background:var(--burg); }
+  .item { display:inline-block; font:600 .76rem ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--border); border-radius:6px; padding:3px 7px; margin:2px; }
+  .item.dup { background:#f5ddd6; border-color:var(--red); } .item.c { background:#f3e8c9; border-color:var(--amber); } .item.new { background:#dfeedd; border-color:var(--green); }
+  .pipe { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .step { flex:1 1 150px; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; min-height:96px; }
+  .step.on { border-color:var(--amber); background:#f3e8c9; } .step h4 { margin:0 0 4px; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+
+</style>
+</head>
+<body data-viz="sdViz2">
+<h2>System Design: News Feed</h2>
+<p class="lead">Same six-step shape as the chat case. The big question here is <b>who does the work, and when</b>: at the moment of posting, or at the moment of reading. All numbers are illustrative assumptions.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Size it</button>
+    <button class="tab" role="tab" data-t="2">2 · Push vs pull</button>
+    <button class="tab" role="tab" data-t="3">3 · The celebrity problem</button>
+    <button class="tab" role="tab" data-t="4">4 · Building a page</button>
+    <button class="tab" role="tab" data-t="5">5 · Architecture</button>
+    <button class="tab" role="tab" data-t="6">6 · Interview drill</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="grid2">
+    <div class="card"><h3>Requirements (what we agreed to build)</h3>
+      <div class="note" style="margin:0"><b>Functional:</b> publish a post, follow people, see a feed of posts from the people you follow, newest or most relevant first, scroll for more.<br><b>Non-functional:</b> opening the feed feels instant, new posts show up quickly (seconds, not hours), highly available, eventual consistency is fine.<br><b>Out of scope for now:</b> comments, likes, ads, search.</div></div>
+    <div class="card"><h3>Your assumptions (move the sliders)</h3>
+      <label class="sl">Daily active users (millions) <b id="e-u-v"></b><input type="range" id="e-u" min="1" max="500" value="100"></label>
+      <label class="sl">Posts per user per day <b id="e-p-v"></b><input type="range" id="e-p" min="1" max="10" value="1"></label>
+      <label class="sl">Times each user opens the feed per day <b id="e-o-v"></b><input type="range" id="e-o" min="1" max="50" value="10"></label>
+      <label class="sl">Average followers per user <b id="e-f-v"></b><input type="range" id="e-f" min="10" max="1000" step="10" value="200"></label>
+      <label class="sl">Peak vs average traffic (×) <b id="e-k-v"></b><input type="range" id="e-k" min="1" max="6" value="3"></label>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Traffic</h3>
+      <div class="metric"><span>Posts per second (peak)</span><b id="e-r1"></b></div>
+      <div class="metric"><span>Feed opens per second (peak)</span><b id="e-r2"></b></div>
+      <div class="metric"><span>Reads for each write</span><b id="e-r3"></b></div></div>
+    <div class="card"><h3>If every post is copied to every follower</h3>
+      <div class="metric"><span>Inbox writes per second (peak)</span><b id="e-r4"></b></div>
+      <div class="metric"><span>One post by a 10-million-follower account</span><b id="e-r5"></b></div></div>
+  </div>
+  <div class="verdict" id="e-say"></div>
+  <p class="note">Try this: raise "feed opens" and watch the read-to-write ratio climb. Raise "followers" and watch the copy-everything write rate explode. These two numbers pull in opposite directions, and that tension is the whole case.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <label><input type="radio" name="strat" value="push" checked> <b>Push</b>: copy the post into every follower's inbox when it is published</label>
+    <label><input type="radio" name="strat" value="pull"> <b>Pull</b>: build the feed when someone opens it</label>
+  </div>
+  <div class="controls">
+    <label class="sl">Followers <b id="s-n-v"></b><input type="range" id="s-n" min="2" max="16" value="8"></label>
+    <label class="sl">People each reader follows <b id="s-k-v"></b><input type="range" id="s-k" min="2" max="10" value="5"></label>
+    <button class="btn green" id="s-post">Author publishes a post</button>
+    <button class="btn" id="s-open">A follower opens their feed</button>
+    <button class="btn alt" id="s-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 250" role="img" aria-label="A post is either copied to follower inboxes or read from authors at open time"><g id="s2b"></g><g id="s2p"></g></svg></div>
+  <div class="legend"><span><i style="background:#7a2f3d"></i>writes</span><span><i style="background:#2f5d8a"></i>reads</span></div>
+  <div class="row">
+    <div class="card"><h3>Running totals for this strategy</h3>
+      <div class="metric"><span>Writes so far</span><b id="s-w">0</b></div>
+      <div class="metric"><span>Reads so far</span><b id="s-r">0</b></div></div>
+    <div class="card"><h3>Log</h3><div class="log" id="log2" style="min-height:6em"><div>Publish a post, then open a feed. Newest on top.</div></div></div>
+  </div>
+  <div class="verdict" id="s-say"></div>
+  <p class="note">Analogy: a newspaper. <b>Push</b> is home delivery: the work happens once a day when papers are dropped at every door, so reading is instant. <b>Pull</b> is walking to the kiosk: no delivery cost, but every reader makes the trip. Try this: publish once and open once under each strategy and compare the counters, then raise the follower count.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <label>Author's followers <select id="c-f"><option value="200">200 (a normal person)</option><option value="20000">20 thousand</option><option value="1000000">1 million</option><option value="50000000">50 million (a celebrity)</option></select></label>
+    <label class="sl">Hybrid threshold: pull above <b id="c-t-v"></b><input type="range" id="c-t" min="1" max="6" value="3"></label>
+    <button class="btn green" id="c-go">Author publishes</button>
+  </div>
+  <div class="strat" id="c-cards"></div>
+  <div class="verdict" id="c-say"></div>
+  <p class="note">Assumptions: fan-out workers can write 100,000 inbox entries per second in total, a reader follows 300 accounts of which about 5 are celebrities. Try this: pick 50 million and press publish. Push takes minutes to reach the last follower while the queue jams everyone else's posts. Hybrid avoids it by not pushing that account at all.</p>
+</section>
+
+<section class="panel" id="p4">
+  <h3 style="margin:0 0 6px;font:600 1rem Georgia,serif;color:var(--burg)">Part A: assembling one page</h3>
+  <div class="controls">
+    <label><input type="checkbox" id="b-c" checked> hybrid: also pull posts from celebrities I follow</label>
+    <label>Order by <select id="b-o"><option value="time">newest first</option><option value="rank">relevance score</option></select></label>
+    <button class="btn green" id="b-go">Open feed</button>
+  </div>
+  <div class="pipe" id="b-pipe">
+    <div class="step" id="st1"><h4>1 · My inbox</h4><div id="o1"></div></div>
+    <div class="step" id="st2"><h4>2 · Celebrity posts</h4><div id="o2"></div></div>
+    <div class="step" id="st3"><h4>3 · Merge and order</h4><div id="o3"></div></div>
+    <div class="step" id="st4"><h4>4 · Fill in details</h4><div id="o4"></div></div>
+  </div>
+  <p class="note" style="margin-top:0">The inbox holds only post IDs, a few hundred per user. Details (text, author, counts) are fetched at the end, so inboxes stay tiny and edits show up everywhere.</p>
+  <h3 style="margin:14px 0 6px;font:600 1rem Georgia,serif;color:var(--burg)">Part B: scrolling for more</h3>
+  <div class="controls">
+    <label><input type="radio" name="pg" value="offset" checked> Offset: "skip what I already loaded"</label>
+    <label><input type="radio" name="pg" value="cursor"> Cursor: "give me items older than the last one I saw"</label>
+  </div>
+  <div class="controls">
+    <button class="btn" id="pg-next">Load next page (5)</button>
+    <button class="btn green" id="pg-new">A new post arrives</button>
+    <button class="btn alt" id="pg-reset">Reset</button>
+  </div>
+  <div class="card"><h3>What the reader sees (top to bottom)</h3><div id="pg-list" style="min-height:3em"></div></div>
+  <div class="verdict" id="pg-say"></div>
+  <p class="note">Try this: with Offset, load a page, let a new post arrive, then load the next page. The last item repeats. Switch to Cursor and repeat: no repeat, because the cursor is "after this item", not "after N items".</p>
+</section>
+
+<section class="panel" id="p5">
+  <p class="note" style="margin-top:0">Click any box to see why it is there and what it costs.</p>
+  <div class="stage"><svg id="s5" viewBox="0 0 840 350" role="img" aria-label="Final news feed architecture"></svg></div>
+  <div class="card"><h3 id="a-t">Pick a component</h3><div id="a-d" class="note" style="margin:0">Start with the fan-out workers: they are where the push-versus-pull decision becomes code.</div></div>
+</section>
+
+<section class="panel" id="p6">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Answer out loud first, then reveal. After a round, Restart drills just the "review again" cards.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>{const u=[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v>=100?0:1)+' '+l; return Math.round(n).toString();};
+const bytes=n=>{const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1000&&i<5){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+
+/* ===== TAB 1 ===== */
+function est(){
+  const U=+$('#e-u').value*1e6,P=+$('#e-p').value,O=+$('#e-o').value,F=+$('#e-f').value,K=+$('#e-k').value;
+  $('#e-u-v').textContent=$('#e-u').value+' M';$('#e-p-v').textContent=P;$('#e-o-v').textContent=O;$('#e-f-v').textContent=F;$('#e-k-v').textContent=K+'×';
+  const wq=U*P/86400*K, rq=U*O/86400*K;
+  $('#e-r1').textContent=fmt(wq);$('#e-r2').textContent=fmt(rq);$('#e-r3').textContent=(O/P).toFixed(0)+' : 1';
+  $('#e-r4').textContent=fmt(wq*F);$('#e-r5').textContent='10 million writes';
+  $('#e-say').innerHTML=`<h3>What this tells you</h3>Reads outnumber writes about <b>${(O/P).toFixed(0)} to 1</b>, so the feed is a <b>read-heavy</b> system: make opening it cheap. But if you copy each post to every follower you turn <b>${fmt(wq)}</b> posts per second into <b>${fmt(wq*F)}</b> inbox writes per second. And one post from an account with 10 million followers is 10 million writes at once. Cheap reads want pre-built inboxes; the celebrity case argues against them. The next tabs resolve that tension.`;
+}
+['#e-u','#e-p','#e-o','#e-f','#e-k'].forEach(s=>$(s).addEventListener('input',est)); est();
+
+/* ===== TAB 2: push vs pull ===== */
+const AU=[20,100,110,60], PS=[190,100,120,60], RD=[700,100,120,60];
+let strat='push', wr=0, rd=0, busy2=false, tot={push:[0,0],pull:[0,0]};
+const b2=$('#s2b'),p2=$('#s2p'),L2=m=>logTo($('#log2'),m);
+const nF=()=>+$('#s-n').value, nK=()=>+$('#s-k').value;
+function inbox(i){const n=nF(),cols=Math.ceil(n/4);const c=Math.floor(i/4),r=i%4;return [360+c*(240/Math.max(cols,1))+4,20+r*52,Math.min(46,220/cols-8),40];}
+function draw2(on){
+  on=on||{}; b2.innerHTML=''; $('#s-n-v').textContent=nF(); $('#s-k-v').textContent=nK();
+  box(b2,AU,'#fff','#7a2f3d'); T(b2,75,134,'Author',{'text-anchor':'middle','font-weight':700});
+  box(b2,PS,on.ps?'#f3e8c9':'#fff','#3d5c3d'); T(b2,250,126,'Post store',{'text-anchor':'middle','font-weight':700}); T(b2,250,144,strat==='pull'?'author lists':'all posts',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'});
+  box(b2,RD,'#fff','#7a2f3d'); T(b2,760,134,'Reader (follower 1)',{'text-anchor':'middle','font-weight':700,'font-size':11});
+  el('line',{x1:130,y1:130,x2:190,y2:130,stroke:'#9aa39b','stroke-width':2},b2);
+  if(strat==='push'){ for(let i=0;i<nF();i++){const r=inbox(i); box(b2,r,i===0&&on.rd?'#dce8f4':on.ib?'#f3e8c9':'#fbfaf6','#2f5d8a','',6); T(b2,r[0]+r[2]/2,r[1]+25,i===0?'inbox 1':String(i+1),{'text-anchor':'middle','font-size':10});}
+    T(b2,480,236,'Every follower has a ready-made inbox of post IDs.',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); }
+  else { T(b2,480,120,'No inboxes. Posts are read from the',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); T(b2,480,136,'authors the reader follows.',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'});
+    for(let i=0;i<nK();i++){ box(b2,[360+(i%5)*54,160+Math.floor(i/5)*34,46,26],on.rd?'#dce8f4':'#fbfaf6','#2f5d8a','',6); T(b2,383+(i%5)*54,177+Math.floor(i/5)*34,'A'+(i+1),{'text-anchor':'middle','font-size':10}); } T(b2,480,236,'Reader follows several authors (A1 to A'+nK()+').',{'text-anchor':'middle','font-size':10.5,fill:'#5c675d'}); }
+  $('#s-w').textContent=tot[strat][0]; $('#s-r').textContent=tot[strat][1]; $('#s-post').disabled=busy2; $('#s-open').disabled=busy2;
+  const n=nF(),k=nK(); $('#s-say').innerHTML=strat==='push'?`<h3>Push</h3>Each post costs <b>1 + ${n}</b> writes. Opening a feed costs <b>1 read</b>. Great for readers, but the write cost grows with the follower count.`:`<h3>Pull</h3>Each post costs <b>1</b> write. Opening a feed costs <b>${k} reads</b> plus a merge. Great for writers, but readers do the work every time, and reads are the common case.`;
+}
+$$('input[name=strat]').forEach(r=>r.addEventListener('change',()=>{strat=r.value;cancelAll();busy2=false;p2.innerHTML='';draw2();}));
+['#s-n','#s-k'].forEach(s=>$(s).addEventListener('input',()=>{cancelAll();busy2=false;p2.innerHTML='';draw2();}));
+$('#s-post').addEventListener('click',async()=>{
+  if(busy2) return; busy2=true; draw2();
+  try{
+    if(!await fly(p2,ctr(AU),ctr(PS),{color:'#7a2f3d',ms:500})) return; tot[strat][0]++; draw2({ps:1});
+    if(strat==='push'){ const rs=await Promise.all(Array.from({length:nF()},(_,i)=>fly(p2,ctr(PS),ctr(inbox(i)),{color:'#7a2f3d',ms:700}))); if(rs.some(x=>!x)) return; tot.push[0]+=nF(); draw2({ib:1}); L2(`Push: 1 write to the post store and ${nF()} inbox writes`); }
+    else L2('Pull: 1 write. Nothing else happens until someone reads.');
+  } finally{busy2=false;p2.innerHTML='';draw2();}
+});
+$('#s-open').addEventListener('click',async()=>{
+  if(busy2) return; busy2=true; draw2();
+  try{
+    if(strat==='push'){ if(!await fly(p2,ctr(RD),ctr(inbox(0)),{color:'#2f5d8a',ms:600})) return; tot.push[1]++; draw2({rd:1}); if(!await fly(p2,ctr(inbox(0)),ctr(RD),{color:'#2f5d8a',ms:600})) return; L2('Push: 1 read of the inbox. Feed ready.'); }
+    else { const k=nK(); const rs=await Promise.all(Array.from({length:k},(_,i)=>fly(p2,ctr(RD),[383+(i%5)*54,173+Math.floor(i/5)*34],{color:'#2f5d8a',ms:800}))); if(rs.some(x=>!x)) return; tot.pull[1]+=k; draw2({rd:1}); const bk=await Promise.all(Array.from({length:k},(_,i)=>fly(p2,[383+(i%5)*54,173+Math.floor(i/5)*34],ctr(RD),{color:'#2f5d8a',ms:800}))); if(bk.some(x=>!x)) return; L2(`Pull: ${k} reads, then merge and sort at read time`); }
+  } finally{busy2=false;p2.innerHTML='';draw2();}
+});
+$('#s-reset').addEventListener('click',()=>{cancelAll();busy2=false;tot={push:[0,0],pull:[0,0]};p2.innerHTML='';$('#log2').innerHTML='<div>Publish a post, then open a feed. Newest on top.</div>';draw2();});
+tabHooks[2]=()=>{busy2=false;p2.innerHTML='';draw2();}; draw2();
+
+/* ===== TAB 3: celebrity ===== */
+const RATE=100000, FOLLOWS=300, CELEBS=5;
+const THR=[1000,10000,100000,1000000,10000000,50000000]; // slider 1..6
+function secs(s){ if(s<1) return '< 1 second'; if(s<120) return s.toFixed(0)+' seconds'; if(s<7200) return (s/60).toFixed(0)+' minutes'; return (s/3600).toFixed(1)+' hours'; }
+let busy3=false;
+function cards3(animP){
+  const F=+$('#c-f').value, ti=+$('#c-t').value, th=THR[ti-1]; $('#c-t-v').textContent=fmt(th)+' followers';
+  const pushW=F, pushT=F/RATE, pushR=1;
+  const pullW=1, pullT=0, pullR=FOLLOWS;
+  const hyb=F>th; const hW=hyb?1:F, hT=hyb?0:F/RATE, hR=1+CELEBS;
+  const mk=(name,tag,w,t,r,key,best)=>`<div class="scard${best?' best':''}"><h3>${name}</h3><div class="tag">${tag}</div>
+    <div class="metric"><span>Writes for this post</span><b>${fmt(w)}</b></div>
+    <div class="meter w"><i style="width:${Math.max(1.5,Math.min(100,Math.log10(w+1)/Math.log10(5e7)*100))}%"></i></div>
+    <div class="metric"><span>Until last follower sees it</span><b>${secs(t)}</b></div>
+    <div class="meter w"><i style="width:${animP===undefined?Math.max(1.5,Math.min(100,Math.log10(t*1000+1)/Math.log10(5e8)*100)):animP*Math.max(1.5,Math.min(100,Math.log10(t*1000+1)/Math.log10(5e8)*100))}%"></i></div>
+    <div class="metric"><span>Reads each time a reader opens the feed</span><b>${r}</b></div>
+    <div class="meter"><i style="width:${Math.max(1.5,Math.min(100,r/FOLLOWS*100))}%"></i></div></div>`;
+  const best=hyb||F>=1e6?'h':(F<=20000?'push':'h');
+  $('#c-cards').innerHTML=mk('Push to everyone','copy into every inbox',pushW,pushT,pushR,'p',false)+mk('Pull at read time','nothing copied',pullW,pullT,pullR,'l',false)+mk('Hybrid','push normal accounts, pull celebrities',hW,hT,hR,'h',true);
+  $('#c-say').innerHTML=F>=1e6?`<h3>Why hybrid wins here</h3>Pushing a post from ${fmt(F)} followers needs ${fmt(F)} writes, about <b>${secs(pushT)}</b> at ${fmt(RATE)} writes per second, and it clogs the queue behind it so everyone else's posts are late too. Hybrid does not push this account at all. Readers fetch its recent posts directly, and only ${CELEBS} such accounts per reader on average, so reads stay cheap.`:F>th?`<h3>Hybrid already pulls this account</h3>It is above your threshold, so it is not pushed.`:`<h3>Push is fine here</h3>Normal accounts are cheap to push (${fmt(F)} writes, ${secs(pushT)}), and pushing keeps reads to a single inbox lookup. Hybrid behaves like push for this account. Move the threshold down to see it change.`;
+}
+$('#c-f').addEventListener('change',()=>cards3()); $('#c-t').addEventListener('input',()=>cards3());
+$('#c-go').addEventListener('click',async()=>{ if(busy3) return; busy3=true; $('#c-go').disabled=true; try{ await animate(2500,p=>cards3(p)); } finally{busy3=false;$('#c-go').disabled=false;cards3();} });
+tabHooks[3]=()=>{busy3=false;$('#c-go').disabled=false;cards3();}; cards3();
+
+/* ===== TAB 4: page assembly + pagination ===== */
+const INB=[{id:'p41',t:41,s:3},{id:'p39',t:39,s:9},{id:'p37',t:37,s:4},{id:'p33',t:33,s:8},{id:'p31',t:31,s:2}];
+const CEL=[{id:'c40',t:40,s:7,c:1},{id:'c35',t:35,s:10,c:1}];
+const DET={p41:'Maya: new bike',p39:'Omar: lunch',p37:'Li: photo',p33:'Ana: news link',p31:'Joe: joke',c40:'Star: concert!',c35:'Star: new song'};
+const chips=(l)=>l.map(x=>`<span class="item${x.c?' c':''}">${x.id}</span>`).join('');
+async function build(){
+  if(build.busy) return; build.busy=true; $('#b-go').disabled=true; ['o1','o2','o3','o4'].forEach(k=>$('#'+k).innerHTML=''); ['st1','st2','st3','st4'].forEach(k=>$('#'+k).classList.remove('on'));
+  try{
+    const useC=$('#b-c').checked, byRank=$('#b-o').value==='rank';
+    $('#st1').classList.add('on'); $('#o1').innerHTML=chips(INB)+'<div class="note" style="margin:4px 0 0">1 read</div>'; if(!await sleep(900)) return;
+    $('#st2').classList.add('on'); $('#o2').innerHTML=useC?chips(CEL)+'<div class="note" style="margin:4px 0 0">'+CEL.length+' reads at open time</div>':'<div class="note" style="margin:0">skipped: celebrity posts would be missing from the feed</div>'; if(!await sleep(900)) return;
+    let all=INB.concat(useC?CEL:[]); all.sort((a,b)=>byRank?b.s-a.s:b.t-a.t);
+    $('#st3').classList.add('on'); $('#o3').innerHTML=chips(all)+`<div class="note" style="margin:4px 0 0">${byRank?'by relevance score (higher first)':'by time (newest first)'}</div>`; if(!await sleep(900)) return;
+    $('#st4').classList.add('on'); $('#o4').innerHTML=all.map(x=>`<div style="font-size:.78rem">${esc(DET[x.id])}</div>`).join('')+'<div class="note" style="margin:4px 0 0">one batch lookup</div>'; 
+  } finally{ build.busy=false; $('#b-go').disabled=false; }
+}
+$('#b-go').addEventListener('click',build);
+/* pagination */
+let feed, shown, page, mode='offset', newest, lastId;
+function resetPg(){ feed=[];for(let i=20;i>=1;i--)feed.push(i); newest=20; shown=[]; page=0; lastId=null; drawPg(); $('#pg-say').innerHTML=''; }
+function drawPg(){ const seen=new Set(); $('#pg-list').innerHTML=shown.length?shown.map(x=>{const d=seen.has(x.n);seen.add(x.n);return `<span class="item${d?' dup':x.fresh?' new':''}">post ${x.n}${d?' (repeat!)':''}</span>`;}).join(''):'<span class="note">Press "Load next page".</span>'; }
+$$('input[name=pg]').forEach(r=>r.addEventListener('change',()=>{mode=r.value;resetPg();}));
+$('#pg-next').addEventListener('click',()=>{
+  let items; if(mode==='offset'){ items=feed.slice(page*5,page*5+5); } else { items=feed.filter(n=>lastId===null||n<lastId).slice(0,5); }
+  items.forEach(n=>shown.push({n})); page++; if(items.length) lastId=items[items.length-1]; drawPg();
+  const dups=shown.length-new Set(shown.map(x=>x.n)).size;
+  $('#pg-say').innerHTML=dups?`<h3>Repeat detected</h3>A new post pushed everything down by one, so "skip ${(page-1)*5}" landed on an item the reader had already seen. Offsets break when the list changes underneath.`:`<h3>${mode==='offset'?'Offset':'Cursor'}: no repeats so far</h3>${mode==='cursor'?'The cursor is the last item seen, so a new post at the top cannot shift the position.':'Works while nothing changes. Let a new post arrive, then load the next page.'}`;
+});
+$('#pg-new').addEventListener('click',()=>{feed.unshift(++newest); const x={n:newest,fresh:1}; $('#pg-say').innerHTML=`<h3>Post ${newest} arrived at the top</h3>It is not shown until you reload the top. Everything in the list below it moved down one place.`;});
+$('#pg-reset').addEventListener('click',resetPg);
+tabHooks[4]=()=>{}; resetPg();
+
+/* ===== TAB 5: architecture ===== */
+const COMP={
+ client:{short:'Clients',r:[20,150,100,60],t:'Mobile and web clients',d:'Ask for a page of the feed with a cursor, and publish posts. They cache the pages already loaded, so scrolling back is free.'},
+ api:{short:'API gateway',r:[170,150,110,60],t:'API gateway',d:'Authenticates, rate-limits and routes requests. Keeps the services behind it simple.'},
+ feed:{short:'Feed service',r:[330,60,130,60],t:'Feed service (read path)',d:'Builds one page: reads the inbox of post IDs, pulls recent posts from celebrity accounts, merges and orders them, then asks for the details. Stateless, so you add copies to scale reads.'},
+ post:{short:'Post service',r:[330,240,130,60],t:'Post service (write path)',d:'Validates and stores a new post, then puts an event on a queue. Returns quickly: the author does not wait for fan-out.'},
+ queue:{short:'Queue',r:[500,240,110,60],t:'Fan-out queue',d:'Decouples publishing from delivery. If fan-out is slow the queue absorbs the burst. Cost: a post appears in followers\' feeds a little later (eventual consistency).'},
+ fan:{short:'Fan-out workers',r:[650,240,160,60],t:'Fan-out workers',d:'Read the queue, look up the author\'s followers, and write the post ID into each follower\'s inbox. Skip accounts above the celebrity threshold, which are pulled at read time. This is where push-versus-pull becomes code.'},
+ inbox:{short:'Feed inboxes',r:[500,60,110,60],t:'Feed inbox store',d:'One short list of recent post IDs per user, kept in fast memory-based storage (a few hundred entries, old ones trimmed). Holds IDs only, never post bodies, so it stays small.'},
+ posts:{short:'Post store',r:[500,150,110,60],t:'Post store plus cache',d:'The source of truth for post content, with a cache in front because a small share of posts gets most of the reads. Hydration (filling in the details) is a batch lookup here.'},
+ graph:{short:'Follow graph',r:[650,150,160,60],t:'Follow graph store',d:'Answers "who follows X?" for fan-out and "whom does Y follow?" for pull. Both directions are needed, so it is usually stored both ways.'},
+ rank:{short:'Ranking',r:[180,40,110,60],t:'Ranking (optional)',d:'Scores candidate posts so the feed is by relevance rather than time. Adds latency and cost, so it runs on a small candidate set (a few hundred), not on everything.'}
+};
+function draw5(sel){
+  const s=$('#s5'); s.innerHTML='';
+  [['client','api'],['api','feed'],['api','post'],['feed','inbox'],['feed','posts'],['post','queue'],['queue','fan'],['fan','graph'],['fan','inbox'],['feed','rank'],['post','posts']].forEach(([a,b])=>el('line',{x1:ctr(COMP[a].r)[0],y1:ctr(COMP[a].r)[1],x2:ctr(COMP[b].r)[0],y2:ctr(COMP[b].r)[1],stroke:'#cdd6cc','stroke-width':2},s));
+  Object.entries(COMP).forEach(([k,c])=>{const g=el('g',{class:'comp'},s); box(g,c.r,sel===k?'#f3e8c9':'#fff',sel===k?'#a67c1f':'#2f5d8a'); T(g,c.r[0]+c.r[2]/2,c.r[1]+c.r[3]/2+4,c.short,{'text-anchor':'middle','font-weight':700,'font-size':11}); g.addEventListener('click',()=>{$('#a-t').textContent=c.t;$('#a-d').textContent=c.d;draw5(k);});});
+  T(s,20,336,'Top row: reading a feed. Bottom row: publishing and fan-out.',{'font-size':10.5,fill:'#5c675d'});
+}
+draw5();
+
+/* ===== TAB 6: drill ===== */
+const QA=[
+ ['Is a news feed read-heavy or write-heavy, and why does it matter?','Read-heavy: people open the feed many times for each post they write. So you optimise for cheap reads, usually by pre-building each user\'s feed.'],
+ ['What is fan-out on write (push)?','When a post is published, copy its ID into every follower\'s inbox. Reading is one lookup. Write cost grows with the number of followers.'],
+ ['What is fan-out on read (pull)?','Store the post once. When someone opens their feed, fetch recent posts from everyone they follow and merge. Cheap writes, expensive and repeated reads.'],
+ ['What is the celebrity problem?','Pushing one post from an account with tens of millions of followers means tens of millions of writes at once. It takes minutes and clogs the queue so other posts are delayed too.'],
+ ['How does a hybrid design work?','Push for ordinary accounts, pull for celebrities. At read time, merge the user\'s inbox with recent posts from the few celebrities they follow.'],
+ ['What exactly goes into a feed inbox?','Post IDs only, a few hundred per user, with old ones trimmed. Details are fetched later in one batch, so inboxes stay small and edits show everywhere.'],
+ ['Why put a queue between publishing and fan-out?','The author gets a fast response and bursts are absorbed. The cost is a short delay before followers see the post, which is acceptable for a feed (eventual consistency).'],
+ ['Why is offset pagination a problem for feeds?','New posts shift items down, so "skip N" can repeat or skip items. Use a cursor: "items older than the last one I saw".'],
+ ['How do you rank by relevance without scoring everything?','Gather a small candidate set (inbox plus celebrity posts), score only those, and return the top. Ranking everything would be too slow and costly.'],
+ ['What do you store in the follow graph and why both directions?','Who follows X (for fan-out) and whom Y follows (for pull and the celebrity merge). Each query needs a different direction, so it is usually stored both ways.'],
+ ['How do you handle a user who has not opened the app in months?','Do not keep inboxes warm for inactive users. Rebuild their feed on demand by pulling, and trim or skip pushing to them. Saves a large share of fan-out writes.'],
+ ['What breaks at ten times the load?','Fan-out workers and the inbox store first (write volume), then the post cache on hot posts. Fixes: shard inboxes by user, scale workers, raise the celebrity threshold, and cache hot posts.']
+];
+let deck=[],di=0,known=0,review=[],revealed=false;
+function newDeck(l){deck=l.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){const done=di>=deck.length; $('#d-sum').style.display=done?'block':'none';
+  if(done){$('#d-q').innerHTML='Round complete';$('#d-a').innerHTML='';$('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?review.length+' card(s) to review. Press Restart to drill only those.':'Nothing to review. Shuffle for another pass.'}`;}
+  else{$('#d-q').innerHTML=deck[di][0];$('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>';}
+  $('#d-reveal').disabled=done||revealed;$('#d-know').disabled=done||!revealed;$('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[6]=()=>{}; newDeck(QA);
+</script>
+</body>
+</html>

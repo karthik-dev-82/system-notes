@@ -141,6 +141,30 @@ that second number, made visible -- a real ring, with real servers and
 keys placed on it by hashing their names, where you can add and remove
 servers yourself and watch exactly which keys move.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Ring**
+     - A circle of hash positions where both servers and keys are placed by hashing their names
+     - A clock face with servers and keys marked on it
+   * - **Clockwise owner**
+     - Each key belongs to the next server found going clockwise
+     - The next stop along a one-way loop
+   * - **Naive modulo**
+     - Choosing a server with key_hash % server_count, recomputed from scratch
+     - Reassigning every seat when one chair is added
+   * - **Virtual node**
+     - One physical server placed at many positions on the ring to balance load
+     - One shop with many stalls around the market
+   * - **Reshuffle**
+     - The share of keys that change owner when a server is added or removed
+     - How many people have to move seats
+
 Play With It
 ------------------
 
@@ -153,6 +177,14 @@ ring never even notices.
 
 .. raw:: html
    :file: _static/consistent_hash_widget.html
+
+Things to Try
+--------------
+
+* Press **+ Add Server** and watch only the keys in the new slice move. Compare the two percentages in the comparison panel.
+* Press **− Remove Last Server** and see who picks up its keys.
+* Set virtual nodes to 1 and press **Reset** several times: how lopsided do the bars get?
+* Raise virtual nodes and repeat: do the bars balance out more reliably?
 
 Reading the Comparison Panel
 ------------------------------------

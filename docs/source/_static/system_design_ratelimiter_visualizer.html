@@ -1,0 +1,420 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rate Limiter Service Visualizer</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#ffffff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d; --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  .speed { display:flex; gap:6px; align-items:center; font-size:.8rem; color:var(--muted); }
+  select, input[type=text] { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button.btn:focus-visible, .tab:focus-visible, select:focus-visible, input:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.8rem; color:var(--muted); cursor:pointer; }
+  .controls label.sl { flex-direction:column; align-items:stretch; gap:2px; min-width:160px; }
+  .controls label.sl b { color:var(--ink); font-variant-numeric:tabular-nums; }
+  .controls .sep { width:1px; align-self:stretch; background:var(--border); }
+  input[type=range] { width:100%; accent-color:var(--burg); }
+  .stage { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:6px; margin-bottom:10px; }
+  svg { width:100%; height:auto; display:block; }
+  svg text { font-family:-apple-system,"Segoe UI",Roboto,sans-serif; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .row { grid-template-columns:1fr; } }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; line-height:1.5; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .log { font-family:ui-monospace,Menlo,monospace; font-size:.74rem; color:#2a2a24; min-height:7.5em; max-height:11em; overflow-y:auto; }
+  .log div { padding:1px 0; border-bottom:1px dashed #e5e2d8; }
+  .log div:first-child { font-weight:700; }
+  .metric { display:flex; justify-content:space-between; gap:10px; padding:4px 0; border-bottom:1px solid #ecebe4; font-size:.85rem; }
+  .metric:last-child { border-bottom:0; }
+  .metric b { font-family:ui-monospace,Menlo,monospace; font-size:1.05rem; font-variant-numeric:tabular-nums; }
+  .good { color:var(--green); } .bad { color:var(--red); } .warn { color:var(--amber); }
+  .badge { display:inline-block; padding:3px 10px; border-radius:999px; font-weight:700; font-size:.8rem; }
+  .badge.ok { background:#dfeedd; color:var(--green); } .badge.no { background:#f5ddd6; color:var(--red); } .badge.mid { background:#f3e8c9; color:var(--amber); }
+  .note { color:var(--muted); font-size:.82rem; margin:2px 0 8px; line-height:1.5; }
+  code { font-family:ui-monospace,Menlo,monospace; background:#f2f0ea; border:1px solid #d8d4c8; padding:0 4px; border-radius:3px; font-size:.9em; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.76rem; color:var(--muted); margin:2px 4px 6px; }
+  .legend i { display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px; }
+  .verdict { border-left:4px solid var(--burg); background:var(--soft); padding:10px 14px; border-radius:0 8px 8px 0; line-height:1.55; margin-bottom:10px; }
+  .verdict h3 { margin:0 0 4px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .q { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .q label { display:block; font-weight:700; font-size:.8rem; margin-bottom:4px; }
+  .q select { width:100%; }
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:.35 } }
+  .pulse { animation:pulse 1s ease-in-out infinite; }
+  @media (prefers-reduced-motion:reduce) { .pulse { animation:none; } }
+
+  .log div { white-space:pre-wrap; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px; }
+  @media (max-width:760px) { .grid2 { grid-template-columns:1fr; } }
+  .big { font:700 1.35rem Georgia,serif; color:var(--burg); }
+  .bubbles { display:flex; flex-direction:column; gap:6px; min-height:7em; }
+  .bub { align-self:flex-end; background:#dfeedd; border-radius:10px 10px 2px 10px; padding:5px 10px; font-size:.85rem; }
+  .bub .tk { margin-left:8px; font-weight:700; color:#8a948b; } .bub .tk.rd { color:var(--blue); } .bub .tk.dl { color:#5c675d; }
+  .bub.in { align-self:flex-start; background:#fff; border:1px solid var(--border); border-radius:10px 10px 10px 2px; }
+  .bub.gap { background:#f3e8c9; border:1px dashed var(--amber); font-style:italic; }
+  .bub.dup { background:#f5ddd6; }
+  .phone { background:#fbfaf6; border:1px solid var(--border); border-radius:12px; padding:10px; }
+  .phone h4 { margin:0 0 6px; font:600 .78rem system-ui,sans-serif; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .qcard { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:16px 18px; min-height:9em; }
+  .qcard .q { font:1.15rem/1.4 Georgia,serif; color:var(--burg); display:block; margin:0 0 10px; }
+  .qcard .a { border-top:1px dashed var(--border); padding-top:10px; line-height:1.55; }
+  .dots { display:flex; gap:5px; margin:8px 0; flex-wrap:wrap; }
+  .dots i { width:12px; height:12px; border-radius:50%; background:var(--border); display:inline-block; }
+  .dots i.k { background:var(--green); } .dots i.r { background:var(--amber); } .dots i.c { background:var(--burg); }
+  .comp { cursor:pointer; }
+  .strat { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:10px; }
+  .scard { flex:1 1 220px; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; }
+  .scard.best { border-color:var(--green); box-shadow:0 0 0 2px #dfeedd; }
+  .scard h3 { margin:0 0 6px; } .scard .tag { font-size:.7rem; color:var(--muted); }
+  .meter { height:12px; background:#ecebe4; border-radius:6px; overflow:hidden; margin:3px 0 8px; } .meter i { display:block; height:100%; background:var(--blue); }
+  .meter.w i { background:var(--burg); }
+  .item { display:inline-block; font:600 .76rem ui-monospace,Menlo,monospace; background:#fff; border:1px solid var(--border); border-radius:6px; padding:3px 7px; margin:2px; }
+  .item.dup { background:#f5ddd6; border-color:var(--red); } .item.c { background:#f3e8c9; border-color:var(--amber); } .item.new { background:#dfeedd; border-color:var(--green); }
+  .pipe { display:flex; flex-wrap:wrap; gap:8px; align-items:stretch; margin-bottom:10px; }
+  .step { flex:1 1 150px; background:var(--panel); border:2px solid var(--border); border-radius:10px; padding:8px 10px; min-height:96px; }
+  .step.on { border-color:var(--amber); background:#f3e8c9; } .step h4 { margin:0 0 4px; font-size:.74rem; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+
+</style>
+</head>
+<body data-viz="sdViz5">
+<h2>System Design: Rate Limiter Service</h2>
+<p class="lead">Which algorithm to use is a separate question (see the rate limiting page). This case is about running a limiter as a <b>service across many servers</b>: where the counters live, what happens when two servers race, and what to do when the limiter itself breaks. All numbers are illustrative assumptions.</p>
+<div class="bar">
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-t="1">1 · Size it</button>
+    <button class="tab" role="tab" data-t="2">2 · Where counters live</button>
+    <button class="tab" role="tab" data-t="3">3 · The race</button>
+    <button class="tab" role="tab" data-t="4">4 · When the limiter fails</button>
+    <button class="tab" role="tab" data-t="5">5 · Architecture</button>
+    <button class="tab" role="tab" data-t="6">6 · Interview drill</button>
+  </div>
+  <div class="speed">Speed
+    <select id="speed" aria-label="Animation speed"><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+    <button class="btn alt" id="pause">Pause</button>
+  </div>
+</div>
+
+<section class="panel active" id="p1">
+  <div class="grid2">
+    <div class="card"><h3>Requirements (what we agreed to build)</h3>
+      <div class="note" style="margin:0"><b>Functional:</b> limit requests per client (by API key or user), with different limits per endpoint; reject extra requests with a clear error and say when to retry.<br><b>Non-functional:</b> adds very little delay to each request, accurate enough that the limit means something, works across many API servers, and must not become a single point of failure.<br><b>Out of scope for now:</b> billing, per-plan quota management screens.</div></div>
+    <div class="card"><h3>Your assumptions (move the sliders)</h3>
+      <label class="sl">API requests per second (peak, thousands) <b id="e-q-v"></b><input type="range" id="e-q" min="1" max="1000" value="200"></label>
+      <label class="sl">Distinct clients (millions) <b id="e-c-v"></b><input type="range" id="e-c" min="1" max="100" value="10"></label>
+      <label class="sl">Rules per client (endpoint limits) <b id="e-r-v"></b><input type="range" id="e-r" min="1" max="10" value="3"></label>
+      <label class="sl">Bytes per counter <b id="e-b-v"></b><input type="range" id="e-b" min="16" max="256" value="64"></label>
+      <label class="sl">Round trip to the counter store (ms) <b id="e-t-v"></b><input type="range" id="e-t" min="1" max="10" step="0.5" value="1"></label>
+    </div>
+  </div>
+  <div class="row">
+    <div class="card"><h3>Load on the limiter</h3>
+      <div class="metric"><span>Counter checks per second</span><b id="e-r1"></b></div>
+      <div class="metric"><span>One check per request, so equals request rate</span><b id="e-r2"></b></div></div>
+    <div class="card"><h3>Memory for all counters</h3>
+      <div class="metric"><span>Counters</span><b id="e-r3"></b></div>
+      <div class="metric"><span>Total size</span><b id="e-r4"></b></div></div>
+    <div class="card"><h3>Cost to each request</h3>
+      <div class="metric"><span>Extra delay with a central store</span><b id="e-r5"></b></div>
+      <div class="metric"><span>Extra delay with local counters</span><b>about 0 ms</b></div></div>
+  </div>
+  <div class="verdict" id="e-say"></div>
+  <p class="note">Try this: push the requests per second up and watch the check rate; push clients up and watch memory. Which one is the harder problem? Notice that memory is small even at large scale, while the check rate and the round trip are what you have to design around.</p>
+</section>
+
+<section class="panel" id="p2">
+  <div class="controls">
+    <label>Where the counters live <select id="w-m"><option value="local">Each server keeps its own count</option><option value="central">One shared store, checked on every request</option><option value="hybrid">Local counts, synced every few requests</option></select></label>
+    <label class="sl">Sync every N requests (hybrid) <b id="w-s-v"></b><input type="range" id="w-s" min="1" max="10" value="2"></label>
+  </div>
+  <div class="controls">
+    <button class="btn green" id="w-one">Send 1 request</button>
+    <button class="btn" id="w-burst">Send a burst of 20</button>
+    <button class="btn alt" id="w-reset">New time window</button>
+  </div>
+  <div class="stage"><svg id="s2" viewBox="0 0 840 245" role="img" aria-label="Requests from one client spread across four servers with different counter placements"><g id="s2b"></g><g id="s2p"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>The rule: 10 requests per window for this client</h3>
+      <div class="metric"><span>Allowed</span><b id="w-m1">0</b></div>
+      <div class="metric"><span>Denied</span><b id="w-m2">0</b></div>
+      <div class="metric"><span>Allowed beyond the limit</span><b id="w-m3">0</b></div>
+      <div class="metric"><span>Added delay so far (1 ms per store call, assumed)</span><b id="w-m4">0 ms</b></div></div>
+    <div class="card"><h3>Reading it</h3><div id="w-say" class="note" style="margin:0"></div></div>
+  </div>
+  <p class="note">Analogy: four ticket booths selling the same limited tickets. If each booth tracks its own sales, together they sell far too many. If every booth phones head office for each sale, the count is exact, but every sale waits for the phone. Booths that report in every few sales are a compromise. Try this: send a burst of 20 in each mode, then change the sync interval.</p>
+</section>
+
+<section class="panel" id="p3">
+  <div class="controls">
+    <label>Counter update <select id="r-m"><option value="naive">Read the count, then write it back (two steps)</option><option value="atomic">Atomic increment (one step)</option></select></label>
+    <button class="btn green" id="r-next">Next step</button>
+    <button class="btn alt" id="r-back">Back</button>
+    <button class="btn alt" id="r-reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s3" viewBox="0 0 840 230" role="img" aria-label="Two limiter servers updating the same counter"></svg></div>
+  <div class="row">
+    <div class="card"><h3>What just happened</h3><div id="r-log" class="note" style="margin:0;min-height:5em"></div></div>
+    <div class="card"><h3>Truth vs what the store thinks</h3>
+      <div class="metric"><span>Requests actually allowed</span><b id="r-m1"></b></div>
+      <div class="metric"><span>Count the store holds</span><b id="r-m2"></b></div>
+      <div class="metric"><span>Limit</span><b>10</b></div></div>
+  </div>
+  <div class="verdict" id="r-say"></div>
+  <p class="note">Two requests from the same client reach two different servers at almost the same moment. The counter is at 9 and the limit is 10, so exactly one more request should be allowed. Step through both versions and compare the end result.</p>
+</section>
+
+<section class="panel" id="p4">
+  <div class="controls">
+    <label>If the counter store is down <select id="f-p"><option value="open">Fail open: allow everything</option><option value="closed">Fail closed: reject everything</option><option value="local">Fall back to per-server local limits</option></select></label>
+    <button class="btn green" id="f-go">Run 24 seconds (store fails at 8 to 16)</button>
+  </div>
+  <div class="stage"><svg id="s4" viewBox="0 0 840 250" role="img" aria-label="Requests reaching the backend over time compared with its capacity"></svg></div>
+  <div class="legend"><span><i style="background:#3d5c3d"></i>legitimate requests served</span><span><i style="background:#b0432a"></i>abuser's requests served</span><span><i style="background:#a67c1f"></i>backend capacity (40 per second)</span><span><i style="background:#cdd6cc"></i>store down</span></div>
+  <div class="row">
+    <div class="card"><h3>Result</h3>
+      <div class="metric"><span>Legitimate requests served</span><b id="f-m1">-</b></div>
+      <div class="metric"><span>Abuser requests that got through</span><b id="f-m2">-</b></div>
+      <div class="metric"><span>Seconds the backend was overloaded</span><b id="f-m3">-</b></div></div>
+    <div class="card"><h3>Reading it</h3><div id="f-say" class="note" style="margin:0">Press run.</div></div>
+  </div>
+  <p class="note">Assumptions: three legitimate clients send 5 requests per second each, one abuser sends 80, the per-client limit is 10 per second, there are 4 API servers, and the backend can serve 40 per second in total. When overloaded, the backend serves only a share of what arrives. Local fallback means each server enforces the limit divided by 4 while the store is down. Try this: run all three policies and compare.</p>
+</section>
+
+<section class="panel" id="p5">
+  <p class="note" style="margin-top:0">Click any box to see why it is there and what it costs.</p>
+  <div class="stage"><svg id="s5" viewBox="0 0 840 350" role="img" aria-label="Final rate limiter architecture"></svg></div>
+  <div class="card"><h3 id="a-t">Pick a component</h3><div id="a-d" class="note" style="margin:0">Start with the limiter middleware: it sits in the request path of every call.</div></div>
+</section>
+
+<section class="panel" id="p6">
+  <div class="controls">
+    <button class="btn alt" id="d-shuf">Shuffle</button>
+    <button class="btn alt" id="d-restart">Restart</button>
+    <span class="note" style="margin:0" id="d-prog"></span>
+  </div>
+  <div class="qcard"><span class="q" id="d-q"></span><div id="d-a"></div></div>
+  <div class="controls" style="margin-top:10px">
+    <button class="btn" id="d-reveal">Reveal answer</button>
+    <button class="btn green" id="d-know" disabled>I knew it</button>
+    <button class="btn red" id="d-review" disabled>Review again</button>
+  </div>
+  <div class="dots" id="d-dots"></div>
+  <div class="verdict" id="d-sum" style="display:none"></div>
+  <p class="note">Answer out loud first, then reveal. After a round, Restart drills just the "review again" cards.</p>
+</section>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function el(tag,attrs,parent){const e=document.createElementNS(NS,tag);for(const k in attrs||{})e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function svgText(parent,x,y,txt,attrs){const t=el('text',Object.assign({x,y},attrs||{}),parent);t.textContent=txt;return t;}
+const S={speed:1,paused:false,gen:0};
+/* animate(ms, fn(p)) resolves true when done, false if cancelled (S.gen changed). Honors speed and pause. */
+function animate(ms,fn){const g=S.gen;return new Promise(res=>{let t=0,last=null;function tick(now){if(g!==S.gen){res(false);return;}if(last===null)last=now;if(!S.paused)t+=(now-last)*S.speed;last=now;const p=Math.min(t/ms,1);if(fn)fn(p);if(p>=1)res(true);else requestAnimationFrame(tick);}requestAnimationFrame(tick);});}
+const sleep=ms=>animate(ms);
+const cancelAll=()=>{S.gen++;};
+async function fly(g,from,to,o){o=o||{};const c=el('circle',{r:o.r||7,fill:o.color||'#2f5d8a',stroke:'#fff','stroke-width':1.5,cx:from[0],cy:from[1]},g);
+  const ok=await animate(o.ms||900,p=>{c.setAttribute('cx',from[0]+(to[0]-from[0])*p);c.setAttribute('cy',from[1]+(to[1]-from[1])*p);});c.remove();return ok;}
+function logTo(box,msg,cls){const d=document.createElement('div');if(cls)d.className=cls;d.textContent=msg;box.insertBefore(d,box.firstChild);while(box.children.length>40)box.lastChild.remove();}
+const tabHooks={};
+function post(){try{window.parent.postMessage({vizId:document.body.dataset.viz,vizHeight:Math.ceil(document.documentElement.getBoundingClientRect().height)},'*');}catch(e){}}
+$$('.tab').forEach(b=>b.addEventListener('click',()=>{
+  cancelAll();
+  $$('.tab').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b);});
+  $$('.panel').forEach(p=>p.classList.toggle('active',p.id==='p'+b.dataset.t));
+  if(tabHooks[b.dataset.t])tabHooks[b.dataset.t]();
+  post();
+}));
+$('#speed').addEventListener('change',e=>{S.speed=+e.target.value;});
+$('#pause').addEventListener('click',e=>{S.paused=!S.paused;e.target.textContent=S.paused?'Resume':'Pause';});
+window.addEventListener('load',post);window.addEventListener('resize',post);
+if(window.ResizeObserver)new ResizeObserver(post).observe(document.body);
+
+function box(g,r,fill,stroke,dash,rx){return el('rect',{x:r[0],y:r[1],width:r[2],height:r[3],rx:rx||8,fill,stroke,'stroke-width':2,'stroke-dasharray':dash||''},g);}
+const T=(g,x,y,s,o)=>svgText(g,x,y,s,Object.assign({'font-size':12,fill:'#1c231d'},o||{}));
+const ctr=r=>[r[0]+r[2]/2,r[1]+r[3]/2];
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const fmt=n=>{const u=[[1e12,'trillion'],[1e9,'billion'],[1e6,'million'],[1e3,'thousand']];for(const [v,l] of u) if(n>=v) return (n/v).toFixed(n/v>=100?0:1)+' '+l; return Math.round(n).toString();};
+const bytes=n=>{const u=['B','KB','MB','GB','TB','PB'];let i=0;while(n>=1000&&i<5){n/=1000;i++;}return n.toFixed(n>=100?0:1)+' '+u[i];};
+
+
+
+
+/* ===== TAB 1 ===== */
+function est(){
+  const Q=+$('#e-q').value*1e3,C=+$('#e-c').value*1e6,Rr=+$('#e-r').value,B=+$('#e-b').value,Tm=+$('#e-t').value;
+  $('#e-q-v').textContent=$('#e-q').value+' thousand';$('#e-c-v').textContent=$('#e-c').value+' M';$('#e-r-v').textContent=Rr;$('#e-b-v').textContent=B;$('#e-t-v').textContent=Tm+' ms';
+  $('#e-r1').textContent=fmt(Q);$('#e-r2').textContent='1 per request';$('#e-r3').textContent=fmt(C*Rr);$('#e-r4').textContent=bytes(C*Rr*B);$('#e-r5').textContent='about '+Tm+' ms';
+  $('#e-say').innerHTML=`<h3>What this tells you</h3>All counters fit in <b>${bytes(C*Rr*B)}</b>, small enough for one in-memory store (or a few shards). So storage is not the problem. The problem is that every one of <b>${fmt(Q)}</b> requests per second needs a check, and a check against a central store adds about <b>${Tm} ms</b> to every request and makes the store a dependency of everything. The design is about <b>where the counters live</b>, <b>races</b> between servers, and <b>what to do when the limiter fails</b>.`;
+}
+['#e-q','#e-c','#e-r','#e-b','#e-t'].forEach(s=>$(s).addEventListener('input',est)); est();
+
+/* ===== TAB 2: where counters live ===== */
+const LIM=10, NSRV=4;
+const CL=[10,90,80,60], LB=[120,90,70,60], STR=[640,70,170,100];
+const SV=i=>[250,12+i*58,150,48];
+let st2, busy2=false, rr=0;
+function reset2(){ st2={srv:Array.from({length:NSRV},()=>({cnt:0,since:0,lastG:0,reqs:0,ok:0,no:0})),global:0,allowed:0,denied:0,ms:0}; rr=0; }
+reset2();
+const b2=$('#s2b'),p2=$('#s2p');
+function draw2(){
+  b2.innerHTML=''; const m=$('#w-m').value; $('#w-s-v').textContent=$('#w-s').value;
+  box(b2,CL,'#fff','#7a2f3d'); T(b2,50,125,'One client',{'text-anchor':'middle','font-weight':700,'font-size':11}); box(b2,LB,'#fff','#2f5d8a'); T(b2,155,125,'Load bal.',{'text-anchor':'middle','font-weight':700,'font-size':10.5});
+  el('line',{x1:90,y1:120,x2:120,y2:120,stroke:'#9aa39b','stroke-width':2},b2);
+  st2.srv.forEach((s,i)=>{ const r=SV(i); el('line',{x1:190,y1:120,x2:250,y2:r[1]+24,stroke:'#cdd6cc','stroke-width':1.5},b2); box(b2,r,'#fff','#3d5c3d'); T(b2,r[0]+75,r[1]+20,'API server '+(i+1),{'text-anchor':'middle','font-weight':700,'font-size':11}); T(b2,r[0]+75,r[1]+37,(m==='local'?'count '+s.cnt:m==='hybrid'?'local '+s.since+', known '+s.lastG:'no local count')+'  ok '+s.ok+' no '+s.no,{'text-anchor':'middle','font-size':9.5,fill:'#5c675d'}); if(m!=='local') el('line',{x1:400,y1:r[1]+24,x2:640,y2:120,stroke:m==='central'?'#9aa39b':'#e1e6e0','stroke-width':1.5,'stroke-dasharray':m==='central'?'':'4 4'},b2); });
+  if(m!=='local'){ box(b2,STR,'#fff','#2f5d8a'); T(b2,725,112,'Shared counter store',{'text-anchor':'middle','font-weight':700,'font-size':11}); T(b2,725,134,'count = '+st2.global,{'text-anchor':'middle','font-family':'ui-monospace,Menlo,monospace','font-size':13}); }
+  else { box(b2,STR,'#fbfaf6','#cdd6cc','5 4'); T(b2,725,125,'no shared store',{'text-anchor':'middle','font-size':11,fill:'#9aa39b'}); }
+  const over=Math.max(0,st2.allowed-LIM);
+  $('#w-m1').textContent=st2.allowed;$('#w-m2').textContent=st2.denied;$('#w-m3').textContent=over;$('#w-m4').textContent=st2.ms+' ms';
+  const sy=+$('#w-s').value; $('#w-say').innerHTML=m==='local'?`<b>Each server only sees its own traffic.</b> With ${NSRV} servers and a limit of ${LIM}, each lets through up to ${LIM}, so the client can send up to <b>${NSRV*LIM}</b>: ${NSRV}× the limit. No added delay, no shared dependency.`:m==='central'?`<b>Exact.</b> One atomic count means the limit holds. Cost: a network call on every request (delay added above) and the store is in the path of every request.`:`<b>A compromise.</b> Servers sync every ${sy} request(s) and decide from what they last knew. Overshoot is bounded by how stale that knowledge can be: sync more often for accuracy, less often for speed.`;
+  ['#w-one','#w-burst'].forEach(k=>$(k).disabled=busy2);
+}
+function decide(i){
+  const m=$('#w-m').value, s=st2.srv[i]; let ok;
+  if(m==='local'){ ok=s.cnt<LIM; if(ok) s.cnt++; }
+  else if(m==='central'){ st2.ms+=1; ok=st2.global<LIM; if(ok) st2.global++; }
+  else { ok=(s.lastG+s.since)<LIM; if(ok) s.since++; s.reqs++; if(s.reqs%(+$('#w-s').value)===0){ st2.global+=s.since; s.since=0; s.lastG=st2.global; st2.ms+=1; } }
+  if(ok){ st2.allowed++; s.ok++; } else { st2.denied++; s.no++; }
+  return ok;
+}
+function visual(i,ok){
+  const m=$('#w-m').value; const c=ok?'#3d5c3d':'#b0432a';
+  fly(p2,[90,120],[120,120],{color:'#2f5d8a',ms:220}).then(r=>{ if(!r) return; return fly(p2,[190,120],[250,SV(i)[1]+24],{color:'#2f5d8a',ms:250}); }).then(r=>{ if(!r) return; if(m==='central') return fly(p2,[400,SV(i)[1]+24],[640,120],{color:'#a67c1f',ms:300}); }).catch(()=>{});
+}
+async function one(){ const i=rr++%NSRV; const ok=decide(i); visual(i,ok); draw2(); }
+$('#w-one').addEventListener('click',async()=>{ if(busy2) return; await one(); });
+$('#w-burst').addEventListener('click',async()=>{ if(busy2) return; busy2=true; draw2(); try{ for(let k=0;k<20;k++){ await one(); if(!await sleep(110)) return; } } finally{ busy2=false; draw2(); } });
+$('#w-reset').addEventListener('click',()=>{cancelAll();busy2=false;p2.innerHTML='';reset2();draw2();});
+['#w-m','#w-s'].forEach(k=>$(k).addEventListener('input',()=>{cancelAll();busy2=false;p2.innerHTML='';reset2();draw2();}));
+tabHooks[2]=()=>{busy2=false;p2.innerHTML='';draw2();}; draw2();
+
+/* ===== TAB 3: the race ===== */
+const STEPS={
+ naive:[
+  {t:'Start: the client has used 9 of 10.',st:9,a:'',b:'',al:0},
+  {t:'Server A reads the count: 9.',st:9,a:'read 9',b:'',al:0},
+  {t:'Server B reads the count: 9 (A has not written yet).',st:9,a:'read 9',b:'read 9',al:0},
+  {t:'A checks 9 < 10, allows the request, writes back 10.',st:10,a:'allow, write 10',b:'read 9',al:1},
+  {t:'B checks 9 < 10 (its stale copy), allows the request, writes back 10.',st:10,a:'allow, write 10',b:'allow, write 10',al:2}
+ ],
+ atomic:[
+  {t:'Start: the client has used 9 of 10.',st:9,a:'',b:'',al:0},
+  {t:'Server A asks the store to add 1 and return the new value: 10. 10 is not above 10, so allow.',st:10,a:'add 1 -> 10: allow',b:'',al:1},
+  {t:'Server B asks the same: the store adds 1 and returns 11. 11 is above 10, so deny.',st:11,a:'add 1 -> 10: allow',b:'add 1 -> 11: deny',al:1}
+ ]
+};
+let step3=0;
+function draw3(){
+  const mode=$('#r-m').value, S=STEPS[mode], cur=S[Math.min(step3,S.length-1)]; const s=$('#s3'); s.innerHTML='';
+  box(s,[20,70,160,90],'#fff','#7a2f3d'); T(s,100,108,'API server A',{'text-anchor':'middle','font-weight':700}); T(s,100,134,cur.a||'idle',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  box(s,[660,70,160,90],'#fff','#2f5d8a'); T(s,740,108,'API server B',{'text-anchor':'middle','font-weight':700}); T(s,740,134,cur.b||'idle',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  box(s,[320,50,200,120],'#fff','#a67c1f'); T(s,420,86,'Counter store',{'text-anchor':'middle','font-weight':700}); T(s,420,128,String(cur.st),{'text-anchor':'middle','font-weight':700,'font-size':34,fill:cur.st>10?'#b0432a':'#1c231d','font-family':'ui-monospace,Menlo,monospace'}); T(s,420,152,'limit 10',{'text-anchor':'middle','font-size':11,fill:'#5c675d'});
+  el('line',{x1:180,y1:115,x2:320,y2:115,stroke:'#9aa39b','stroke-width':2},s); el('line',{x1:520,y1:115,x2:660,y2:115,stroke:'#9aa39b','stroke-width':2},s);
+  T(s,20,205,'Step '+step3+' of '+(S.length-1),{'font-size':11,fill:'#5c675d'});
+  $('#r-log').textContent=cur.t; $('#r-m1').textContent=9+cur.al>0?(cur.al)+' more (total '+(9+cur.al)+')':'0 more';
+  $('#r-m2').textContent=cur.st;
+  const done=step3>=S.length-1;
+  $('#r-say').innerHTML=!done?'':(mode==='naive'?'<h3>Both were allowed: the limit was broken</h3>Two requests were allowed, so the real total is <b>11</b>, but the store says <b>10</b>: one update was lost. The two steps (read, then write) were not one indivisible operation, so another server slipped in between. At scale this happens constantly.':'<h3>Exactly one was allowed</h3>The store did the add and the comparison as <b>one indivisible step</b>, so the second request saw the real total (11) and was denied. In practice this is an atomic increment command or a small server-side script.');
+  $('#r-next').disabled=done; $('#r-back').disabled=step3===0;
+}
+$('#r-next').addEventListener('click',()=>{step3++;draw3();}); $('#r-back').addEventListener('click',()=>{step3=Math.max(0,step3-1);draw3();});
+$('#r-reset').addEventListener('click',()=>{step3=0;draw3();}); $('#r-m').addEventListener('input',()=>{step3=0;draw3();});
+tabHooks[3]=draw3; draw3();
+
+/* ===== TAB 4: failure ===== */
+let busy4=false;
+function sim4(policy){
+  const out=[]; const CAP=40;
+  for(let t=0;t<24;t++){ const down=t>=8&&t<16; let legitA=15, abA=80, allowL, allowA;
+    if(!down){ allowL=15; allowA=10; }
+    else if(policy==='open'){ allowL=15; allowA=80; }
+    else if(policy==='closed'){ allowL=0; allowA=0; }
+    else { allowL=15; allowA=15; }
+    const load=allowL+allowA, frac=load>CAP?CAP/load:1;
+    out.push({t,down,load,l:allowL*frac,a:allowA*frac,over:load>CAP,legitOffered:15,abOffered:80}); }
+  return out;
+}
+function draw4(res,upto){
+  const s=$('#s4'); s.innerHTML=''; const L=44,R=830,B=215,top=12,mx=100, y=v=>B-v/mx*(B-top), bw=(R-L)/24;
+  el('line',{x1:L,x2:R,y1:B,y2:B,stroke:'#cdd6cc'},s); T(s,L-6,y(0)+4,'0',{'text-anchor':'end','font-size':10}); T(s,L-6,y(100)+4,'100',{'text-anchor':'end','font-size':10}); T(s,L,B+16,'0 s',{'font-size':10}); T(s,R,B+16,'24 s',{'text-anchor':'end','font-size':10});
+  for(let t=8;t<16;t++) el('rect',{x:L+t*bw,y:top,width:bw,height:B-top,fill:'#cdd6cc',opacity:.35},s);
+  if(res) res.slice(0,upto).forEach(r=>{ const x=L+r.t*bw+2, w=bw-4; el('rect',{x,y:y(r.l),width:w,height:B-y(r.l),fill:'#3d5c3d'},s); el('rect',{x,y:y(r.l+r.a),width:w,height:y(r.l)-y(r.l+r.a),fill:'#b0432a'},s); });
+  el('line',{x1:L,x2:R,y1:y(40),y2:y(40),stroke:'#a67c1f','stroke-width':2,'stroke-dasharray':'6 4'},s);
+}
+$('#f-go').addEventListener('click',async()=>{
+  if(busy4) return; busy4=true; $('#f-go').disabled=true; const pol=$('#f-p').value, res=sim4(pol);
+  try{ for(let i=0;i<=24;i++){ draw4(res,i); if(!await sleep(130)) return; }
+    const legit=res.reduce((a,r)=>a+r.l,0)/(15*24)*100, ab=res.reduce((a,r)=>a+r.a,0), over=res.filter(r=>r.over).length;
+    $('#f-m1').textContent=legit.toFixed(0)+'%'; $('#f-m2').textContent=Math.round(ab)+' of '+(80*24); $('#f-m3').textContent=over+' s';
+    $('#f-say').innerHTML=pol==='open'?`<b>Fail open</b> keeps the API answering, but with the limiter gone the abuser sent 80 per second into a backend that can do 40. The backend was overloaded for ${over} s and everyone's requests suffered (legitimate service dropped to ${legit.toFixed(0)}%). Availability of the limiter was traded for availability of the backend.`:pol==='closed'?`<b>Fail closed</b> protects the backend completely, but for 8 seconds <b>nobody</b> could use the API, so legitimate service was only ${legit.toFixed(0)}%. A limiter outage became a full outage.`:`<b>Local fallback</b> keeps legitimate clients served (${legit.toFixed(0)}%) and still limits the abuser to roughly the real limit, because each server enforces its share (the limit divided by 4 servers). It is looser than the exact count since traffic is never spread perfectly evenly, but it is a real limit. This is the usual best choice: degrade accuracy, not availability. Backend overload seconds: ${over}.`;
+  } finally{ busy4=false; $('#f-go').disabled=false; }
+});
+tabHooks[4]=()=>{draw4(null,0);}; draw4(null,0);
+
+/* ===== TAB 5: architecture ===== */
+const COMP={
+ client:{short:'Clients',r:[20,150,90,60],t:'Clients',d:'Identified by an API key, user ID or IP address. Each choice is a different rule: IP is easy but shared by many users behind one address; an API key is accurate but only for authenticated callers.'},
+ gw:{short:'API gateway',r:[150,150,120,60],t:'API gateway with limiter middleware',d:'Runs the check on every request before any real work happens, so rejected traffic costs almost nothing. Cost: it is in the path of everything, so it must be fast and must fail safely.'},
+ local:{short:'Local cache',r:[150,50,120,60],t:'Local counters and rule cache',d:'Each gateway keeps recent rules and, optionally, a local count to answer without a network call. Trades some accuracy for speed and for surviving a store outage.'},
+ rules:{short:'Rules service',r:[150,250,120,60],t:'Rules service',d:'Holds the limits: per client tier, per endpoint, burst size and window. Read often, changed rarely, so gateways cache it and refresh periodically. Changing a limit should not need a deploy.'},
+ store:{short:'Counter store',r:[320,150,120,60],t:'Counter store (in memory)',d:'Holds the counters with fast atomic operations and automatic expiry of old windows. Sharded by client key so load spreads. Replicated for availability, with the understanding that a replica may lag slightly.'},
+ shard:{short:'Shards and replicas',r:[320,250,120,60],t:'Shards and replicas',d:'A very busy client (a hot key) lands on one shard and can overload it. Mitigations: split that client\'s counter into several sub-counters, or count locally and sync in batches.'},
+ back:{short:'Backend services',r:[500,150,120,60],t:'Backend services',d:'Only see traffic the limiter allowed. A load that was dropped here would still have cost the backend, which is why the limiter sits in front.'},
+ resp:{short:'429 response',r:[500,50,120,60],t:'Rejection response',d:'Rejected requests get HTTP status 429 (Too Many Requests), usually with a Retry-After header and headers showing the limit and remaining quota, so well-behaved clients can slow down instead of hammering.'},
+ mon:{short:'Metrics',r:[680,150,120,60],t:'Metrics and alerts',d:'Counts of allowed and rejected requests per client and rule, store latency, and fallback activations. A sudden jump in rejections is either an attack or a bad rule, and you want to know which.'}
+};
+function draw5(sel){
+  const s=$('#s5'); s.innerHTML='';
+  [['client','gw'],['gw','local'],['gw','rules'],['gw','store'],['store','shard'],['gw','back'],['gw','resp'],['gw','mon']].forEach(([a,b])=>el('line',{x1:ctr(COMP[a].r)[0],y1:ctr(COMP[a].r)[1],x2:ctr(COMP[b].r)[0],y2:ctr(COMP[b].r)[1],stroke:'#cdd6cc','stroke-width':2},s));
+  Object.entries(COMP).forEach(([k,c])=>{const g=el('g',{class:'comp'},s); box(g,c.r,sel===k?'#f3e8c9':'#fff',sel===k?'#a67c1f':'#2f5d8a'); T(g,c.r[0]+c.r[2]/2,c.r[1]+c.r[3]/2+4,c.short,{'text-anchor':'middle','font-weight':700,'font-size':11}); g.addEventListener('click',()=>{$('#a-t').textContent=c.t;$('#a-d').textContent=c.d;draw5(k);});});
+  T(s,20,336,'The check happens in the gateway, before the request reaches any backend.',{'font-size':10.5,fill:'#5c675d'});
+}
+draw5();
+
+/* ===== TAB 6: drill ===== */
+const QA=[
+ ['Where should the rate limiter sit?','In front of the backends, in the API gateway or as middleware, so rejected requests cost almost nothing. Putting it inside each service means overload has already reached them.'],
+ ['Why does a per-server counter not work with many servers?','Each server only sees a share of a client\'s traffic, so a client can send up to N times the limit across N servers. You need a shared count or a sync between servers.'],
+ ['What do you pay for a central counter store?','A network round trip on every request, plus a new dependency in the path of everything. In exchange the count is exact.'],
+ ['How does the hybrid approach (local counts, periodic sync) behave?','It is fast and survives store outages, but each server decides from slightly old information, so the client can briefly exceed the limit. Sync more often for accuracy, less often for speed.'],
+ ['What is the race condition in a read-then-write counter?','Two servers read the same count, both allow, and both write back the same new value, so one update is lost and the limit is exceeded. Fix with one atomic increment (or a server-side script) so check and update are indivisible.'],
+ ['What should happen if the counter store is unreachable?','Prefer degrading accuracy over availability: fall back to local limits. Fail open risks overloading the backend, fail closed turns a limiter outage into a full outage. Choose per endpoint (be stricter on expensive or dangerous ones).'],
+ ['What is a hot key and what do you do about it?','One very busy client concentrates load on a single counter shard. Split its counter into sub-counters, or count locally and sync in batches.'],
+ ['Why use the store\'s clock rather than each server\'s clock?','Servers\' clocks drift, so windows would not line up and counts would be inconsistent. A single time source (or counters that expire in the store) keeps windows consistent.'],
+ ['What should a rejected request return?','HTTP 429 (Too Many Requests), usually with a Retry-After header and headers that show the limit and remaining quota, so clients can back off instead of retrying immediately.'],
+ ['How do you rate limit by user versus by IP versus by API key?','API key or user ID is accurate but only for authenticated callers. IP works before login but many people share one address and attackers can rotate addresses. Often you combine them with different limits.'],
+ ['How do you change a limit without redeploying?','Keep rules in a rules service or config store, cached by the gateways and refreshed periodically. A change takes effect within the refresh interval.'],
+ ['What breaks at ten times the traffic?','The counter store\'s throughput and network round trips first. Fixes: shard by client key, batch local counts and sync, answer from local caches, and add replicas for reads.']
+];
+let deck=[],di=0,known=0,review=[],revealed=false;
+function newDeck(l){deck=l.slice();di=0;known=0;review=[];revealed=false;drawD();}
+function drawD(){const done=di>=deck.length; $('#d-sum').style.display=done?'block':'none';
+  if(done){$('#d-q').innerHTML='Round complete';$('#d-a').innerHTML='';$('#d-sum').innerHTML=`<h3>${known} of ${deck.length} known</h3>${review.length?review.length+' card(s) to review. Press Restart to drill only those.':'Nothing to review. Shuffle for another pass.'}`;}
+  else{$('#d-q').innerHTML=deck[di][0];$('#d-a').innerHTML=revealed?`<div class="a">${deck[di][1]}</div>`:'<span class="note">Say your answer out loud, then reveal.</span>';}
+  $('#d-reveal').disabled=done||revealed;$('#d-know').disabled=done||!revealed;$('#d-review').disabled=done||!revealed;
+  $('#d-prog').textContent=done?'':`Card ${di+1} of ${deck.length}`;
+  $('#d-dots').innerHTML=deck.map((_,i)=>`<i class="${i<di?(review.includes(deck[i])?'r':'k'):(i===di?'c':'')}"></i>`).join('');}
+$('#d-reveal').addEventListener('click',()=>{revealed=true;drawD();});
+$('#d-know').addEventListener('click',()=>{known++;di++;revealed=false;drawD();});
+$('#d-review').addEventListener('click',()=>{review.push(deck[di]);di++;revealed=false;drawD();});
+$('#d-shuf').addEventListener('click',()=>newDeck(QA.slice().sort(()=>Math.random()-.5)));
+$('#d-restart').addEventListener('click',()=>newDeck(review.length&&di>=deck.length?review:QA));
+tabHooks[6]=()=>{}; newDeck(QA);
+</script>
+</body>
+</html>

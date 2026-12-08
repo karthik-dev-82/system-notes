@@ -17,6 +17,7 @@ worth writing down and coming back to.
    linux_devices
    usb_binding_interactive
    tty_sessions_interactive
+   apt_vs_snap_interactive
 
 .. toctree::
    :hidden:
@@ -42,7 +43,6 @@ worth writing down and coming back to.
    docker_dev_environment
    linux_fs_basics_interactive
    overlayfs_interactive
-   proc_filesystem_interactive
    proc_filesystem
 
 .. toctree::
@@ -160,8 +160,18 @@ worth writing down and coming back to.
    proxy_servers_interactive
    cdn_interactive
    resilience_patterns_interactive
+   system_design
+   principal_leadership
    url_shortener_interactive
    message_broker_interactive
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: Interesting Ideas
+
+   amortization_interactive
+   standard_deviation_interactive
 
 .. toctree::
    :hidden:
@@ -172,6 +182,7 @@ worth writing down and coming back to.
    lidar_pointcloud_interactive
    slam_scan_matching_interactive
    ros1_vs_ros2_interactive
+   ros_babel_fish_interactive
 
 .. toctree::
    :hidden:
@@ -244,6 +255,9 @@ Shell & System Basics
    * - :doc:`tty_sessions_interactive`
      - Play With It: PTY/console/serial session allocation, live
      - ``/dev/pts/N``, ``tty1``-``tty6``, ``ttyS0``, ``who``
+   * - :doc:`apt_vs_snap_interactive`
+     - Play With It: a shared pantry (APT) vs sealed meal kits (Snap) -- watch what each downloads, then spoil one library and see who breaks
+     - APT, Snap, shared libraries, sandbox, ``apt install``, ``snap install``
 
 Networking
 -----------------
@@ -307,11 +321,8 @@ Containers & Filesystems
    * - :doc:`overlayfs_interactive`
      - Interactive OverlayFS -- read/write/delete across layers, watch copy-up and whiteouts
      - lowerdir, upperdir, merged view, copy-up, whiteouts
-   * - :doc:`proc_filesystem_interactive`
-     - Live /proc explorer -- click any path and watch it get generated on demand
-     - /proc/PID, meminfo, loadavg, uptime, process lifecycle
    * - :doc:`proc_filesystem`
-     - The virtual /proc filesystem -- process info, system stats, tuning knobs
+     - The virtual /proc filesystem -- process info, system stats, tuning knobs, plus a six-tab visualizer (disk vs /proc, live explorer, load average, deleted-but-open files, kernel knobs, interview drill)
      - ``/proc/PID``, ``/proc/cpuinfo``, ``/proc/meminfo``, ``/proc/sys``
 
 Memory & Processes
@@ -595,12 +606,36 @@ System Design
    * - :doc:`resilience_patterns_interactive`
      - Play With It: a real closed/open/half-open circuit breaker across 8 service instances (watch fixed vs. jittered reset timeouts either synchronize or spread a recovery-probe herd), plus bulkhead pool isolation protecting a healthy dependency from a flaky one
      - circuit breaker, half-open probe, jittered backoff, thundering herd, bulkhead, noisy neighbor
+   * - :doc:`system_design`
+     - Method and worked cases: the five-step approach with a toolkit (method walkthrough, back-of-envelope calculator, trade-off drill), then chat / messaging, news feed, notification service, robot fleet telemetry, rate limiter service and file sync end to end, each with a six-tab visualizer. Chat: sizing, message flow, reliability, groups and presence. News feed: push vs pull, the celebrity problem, building a page, cursor pagination. Notifications: the delivery pipeline, retries and duplicates, priority queues. Robot fleet: flaky links, downsampling, late data. Rate limiter: where counters live, the race, failure policy. File sync: chunking and dedup, sync flow, conflicts
+     - system design method, capacity estimation, WebSocket gateway, idempotency, fan-out on write vs read, hybrid feed, cursor pagination, retry with backoff, idempotency key, dead-letter queue
+   * - :doc:`principal_leadership`
+     - Leadership and decision-making for principal-level roles: a decision-record builder, a build-vs-buy weighted scorer with a fragility check, a tech-debt-as-interest calculator, scenario drills for hard situations and blameless reviews, a STAR story checker and an interview drill
+     - ADR, RFC, trade-offs, build vs buy, technical debt, blameless postmortem, influencing without authority, STAR
    * - :doc:`url_shortener_interactive`
      - Case study: a worked "design a URL shortener" interview question end to end -- capacity math, real base62/hash short-code generation with live collision handling, and where sharding, caching, rate limiting, and consensus each actually fit
      - short-code generation, base62, capacity estimation, system design synthesis
    * - :doc:`message_broker_interactive`
      - Play With It: why a broker exists, shown through a greenhouse fan-out (MQTT topics, retained values, QoS 1 duplicates) and an image-job queue (ready workers, leases, retries), plus a decision helper and the costs
      - message broker, pub/sub, fan-out, work queue, MQTT, ZeroMQ, retained message, QoS, lease
+
+Interesting Ideas
+-----------------
+
+.. list-table::
+   :class: longtable
+   :header-rows: 1
+   :widths: 25 30 45
+
+   * - Reference Guide
+     - Primary Focus
+     - Key Utilities Covered
+   * - :doc:`amortization_interactive`
+     - Play With It: one word, two worlds -- a mortgage's interest/principal split and ``std::vector::push_back`` doubling, with a live copy animation and the ``reserve()`` fix
+     - amortized O(1), reallocation, ``reserve``, principal, interest
+   * - :doc:`standard_deviation_interactive`
+     - Play With It: standard deviation as a consistency meter -- darts, cookies, the recipe drawn as real squares, and 500 students on a bell curve
+     - mean, SD, variance, 68-95-99.7 rule
 
 Robotics
 -----------------
@@ -625,6 +660,9 @@ Robotics
    * - :doc:`ros1_vs_ros2_interactive`
      - Play With It: ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters
      - ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters
+   * - :doc:`ros_babel_fish_interactive`
+     - Play With It: subscribing to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 header.seq break
+     - ros_babel_fish, dynamic subscription, runtime vs. compile-time errors, MQTT
 
 C++ Notes
 -----------------
@@ -644,8 +682,8 @@ C++ Notes
      - Play With It: logger-then-sink level cascade, live
      - ``set_level``, ``trace``-``critical``/``off``, per-sink pattern
    * - :doc:`conan_package_manager`
-     - Conan package manager for C++ -- conanfile structure, generators, and commands
-     - ``conanfile.txt``, ``conanfile.py``, generators, ConanCenter
+     - Conan package manager for C++ in one page -- conanfile structure and commands, plus Play With It: shopping through the cache and warehouse, why settings pick a prebuilt binary, what the CMake generators write
+     - ``conanfile.txt``, ``conanfile.py``, local cache, ``package_id``, ``--build=missing``, generators, ConanCenter
    * - :doc:`cpp_memory_interactive`
      - Interactive C++ memory bugs -- dangling references, heap leaks, use-after-free, double-free
      - stack frames, heap allocation, raw pointers, undefined behavior

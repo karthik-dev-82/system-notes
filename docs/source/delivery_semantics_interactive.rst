@@ -132,6 +132,33 @@ applied a different number of times than the handler even ran. Getting
 these numbers to match is what "idempotency" and "delivery semantics"
 are actually about, underneath the vocabulary.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **At-most-once**
+     - Send once, never retry. A lost message is gone
+     - Posting a letter with no tracking
+   * - **At-least-once**
+     - Retry until acknowledged. The message may arrive more than once
+     - Ringing until someone answers
+   * - **Ack**
+     - An acknowledgment sent back to say the message arrived
+     - A delivery receipt
+   * - **Idempotency key**
+     - A unique id sent with a message so the consumer can recognise repeats and skip reapplying the effect
+     - A cheque number that stops a cheque being cashed twice
+   * - **Delivery vs effect**
+     - How many times the handler ran versus how many times the business action was applied
+     - The doorbell rang twice, the parcel was signed for once
+   * - **Effectively-once**
+     - At-least-once delivery plus idempotent processing, which gives the effect of exactly-once
+     - A lift button pressed twice: the lift still comes once
+
 The Three Delivery Guarantees
 ------------------------------------
 
@@ -172,6 +199,14 @@ Demo** for a guaranteed, deterministic example: the message is
 delivered and its ack is lost, so the producer retries and the message
 is delivered a second time. Watch what each column does with that
 second delivery.
+
+Things to Try
+--------------
+
+* Press **Force Ack-Loss Demo** and watch what each of the three columns does with the second delivery.
+* Press **Send 20-Message Storm** and compare deliveries and effects for each column.
+* In which column can deliveries climb past 1 while effects stay at 1? Why?
+* Use **Reset**, press **Send 1 Message** a few times and see whether at-most-once ever loses one.
 
 Why Deliveries and Effects Are Different Numbers
 --------------------------------------------------------------

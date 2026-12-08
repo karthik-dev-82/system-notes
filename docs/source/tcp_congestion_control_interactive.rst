@@ -148,6 +148,33 @@ first, if you haven't already -- congestion control decides *how
 fast* TCP sends; retransmission is what it does when something goes
 wrong along the way.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **cwnd**
+     - Congestion window: how many unacknowledged segments the sender may have in flight
+     - The number of cars allowed on the road at once
+   * - **ssthresh**
+     - The slow-start threshold: where growth switches from doubling to gentle
+     - The speed sign where you ease off the accelerator
+   * - **RTT**
+     - Round-trip time: how long a segment and its reply take
+     - One lap there and back
+   * - **Slow start**
+     - The opening phase where cwnd doubles each RTT
+     - Starting small and doubling to find the limit
+   * - **Congestion avoidance**
+     - The phase after ssthresh where cwnd grows by 1 segment per RTT
+     - Creeping up once you are near the limit
+   * - **Duplicate ACK**
+     - Repeated acknowledgments for the same segment, a hint that a later one was lost
+     - The receiver saying "still waiting for number 5" again and again
+
 Play With It
 ------------------
 
@@ -159,6 +186,14 @@ see plotted.
 
 .. raw:: html
    :file: _static/tcp_congestion_widget.html
+
+Things to Try
+--------------
+
+* Set loss to 0% and press **Play**: watch cwnd double, then switch to +1 per RTT once it reaches ssthresh.
+* Raise loss to about 5% and play again. Find a loss event and read the log: does it trigger fast retransmit or a timeout?
+* Use **Step +1 RTT** around a loss to see exactly what happens to cwnd and ssthresh in that one step.
+* Push loss high and watch cwnd collapse to 1 more often. Why is a small window worse at recovering from loss? (the page explains the duplicate-ACK reason).
 
 The Four Phases
 ------------------------
