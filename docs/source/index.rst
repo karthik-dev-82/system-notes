@@ -183,6 +183,7 @@ worth writing down and coming back to.
    slam_scan_matching_interactive
    ros1_vs_ros2_interactive
    ros_babel_fish_interactive
+   yocto_sysroots_interactive
 
 .. toctree::
    :hidden:
@@ -663,6 +664,9 @@ Robotics
    * - :doc:`ros_babel_fish_interactive`
      - Play With It: subscribing to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 header.seq break
      - ros_babel_fish, dynamic subscription, runtime vs. compile-time errors, MQTT
+   * - :doc:`yocto_sysroots_interactive`
+     - Play With It: cross-building with a Yocto SDK -- the two sysroots, how the dynamic loader finds libraries, colcon step by step, and a local library patch, using placeholders only
+     - Yocto, SDK, native vs target sysroot, toolchain file, RPATH/RUNPATH, colcon, find_package
 
 C++ Notes
 -----------------

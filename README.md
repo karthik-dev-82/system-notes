@@ -42,6 +42,7 @@ A curated collection of reference guides and revision notes -- Linux internals, 
 | 🎮 **[SLAM Scan Matching (Interactive)](docs/source/slam_scan_matching_interactive.rst)** | Interactive SLAM -- odometry drift vs. real ICP scan-matching correction, side by side, with a live 100-trial statistic | ICP, point-to-point matching, pose estimation, dead reckoning |
 | 🎮 **[ROS 1 vs ROS 2 (Interactive)](docs/source/ros1_vs_ros2_interactive.rst)** | ROS 1's central roscore and ROS 2's peer-to-peer discovery animated side by side across discovery, topics, services and parameters | ROS 1, ROS 2, roscore, DDS, QoS, topics, services, parameters |
 | 🎮 **[ros_babel_fish (Interactive)](docs/source/ros_babel_fish_interactive.rst)** | Subscribe to any ROS topic without knowing its type at compile time -- typed vs dynamic side by side, where errors surface, and the ROS2 `header.seq` break | ros_babel_fish, dynamic subscription, runtime vs compile-time errors, MQTT |
+| 🎮 **[Cross-Building with a Yocto SDK (Interactive)](docs/source/yocto_sysroots_interactive.rst)** | Two sysroots, the dynamic loader, colcon step by step and a local library patch, with placeholders only | Yocto, SDK, sysroot, toolchain file, RPATH/RUNPATH, colcon |
 | 🎮 **[SSH Handshake (Interactive)](docs/source/ssh_secure_shell_interactive.rst)** | Interactive SSH handshake -- a real toy-scale Diffie-Hellman exchange, host-key MITM detection, and both auth methods | Diffie-Hellman, host key fingerprints, password vs. public-key auth |
 | 🔐 **[SSH: Your Secret Internet Tunnel](docs/source/ssh_secure_shell.rst)** | How the SSH handshake, encryption, and key auth actually work | key exchange, host keys, password vs. key auth, tunneling |
 | 🎮 **[DNS Resolution (Interactive)](docs/source/dns_resolution_interactive.rst)** | Interactive DNS resolver -- walk root/TLD/authoritative, then watch layered TTL caching and CNAME-following in action | recursive resolver, referral chain, TTL caching, CNAME |
@@ -204,6 +205,12 @@ system-notes/
         ├── slam_scan_matching_interactive.rst
         ├── ros1_vs_ros2_interactive.rst
         ├── ros_babel_fish_interactive.rst
+        ├── yocto_sysroots_interactive.rst
+        ├── yocto_sysroots_roots.rst
+        ├── yocto_sysroots_loader.rst
+        ├── yocto_sysroots_colcon.rst
+        ├── yocto_sysroots_patching.rst
+        ├── yocto_sysroots_tests_glossary.rst
         ├── ssh_secure_shell_interactive.rst
         ├── ssh_secure_shell.rst
         ├── amortization_interactive.rst
@@ -371,6 +378,7 @@ system-notes/
             ├── lidar_pointcloud_widget.html
             ├── slam_scan_matching_widget.html
             ├── ros1_vs_ros2_visualizer.html
+            ├── yocto_sysroots_visualizer.html
             ├── ros_babel_fish_visualizer.html
             ├── amortization_visualizer.html
             ├── standard_deviation_visualizer.html

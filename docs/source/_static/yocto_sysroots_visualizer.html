@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross-Building with a Yocto SDK</title>
+<style>
+  :root { --bg:#eef1ee; --panel:#fff; --border:#cdd6cc; --ink:#1c231d; --muted:#5c675d; --burg:#7a2f3d; --green:#3d5c3d;
+    --blue:#2f5d8a; --amber:#a67c1f; --red:#b0432a; --soft:#f7f6f2; --host:#5b6b78; --native:#6b4fa8; --target:#1e7a68; --real:#b0601a; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,"Segoe UI",Roboto,sans-serif; font-size:14px; }
+  body { padding:14px; }
+  h2 { margin:0 0 4px; font-family:Georgia,"Iowan Old Style",serif; font-weight:400; font-size:1.3rem; color:var(--burg); }
+  .lead { margin:0 0 12px; color:var(--muted); line-height:1.5; }
+  .bar { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:12px; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; flex:1; }
+  .tab { background:var(--panel); border:1px solid var(--border); border-radius:8px; padding:8px 14px; font-weight:700; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .tab.active { color:#fff; background:var(--burg); border-color:var(--burg); }
+  button.btn { background:var(--burg); color:#fff; border:0; border-radius:7px; padding:8px 13px; font-weight:700; font-size:.82rem; cursor:pointer; }
+  button.btn.alt { background:transparent; color:var(--ink); border:1px solid var(--border); }
+  button.btn.green { background:var(--green); }
+  button.btn.red { background:var(--red); }
+  button.btn:disabled { opacity:.45; cursor:default; }
+  button:focus-visible, .tab:focus-visible { outline:3px solid var(--blue); outline-offset:2px; }
+  select { font:inherit; padding:5px 8px; border:1px solid var(--border); border-radius:6px; background:#fff; color:var(--ink); max-width:100%; }
+  .panel { display:none; } .panel.active { display:block; }
+  .controls { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:10px; }
+  .controls label { display:flex; gap:5px; align-items:center; font-size:.82rem; color:var(--muted); cursor:pointer; }
+  .note { color:var(--muted); font-size:.84rem; margin:2px 0 8px; line-height:1.5; }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px 14px; line-height:1.55; margin-bottom:10px; }
+  .card h3 { margin:0 0 6px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; color:var(--burg); }
+  .card h4 { margin:0 0 6px; font-family:Georgia,serif; font-weight:400; font-size:1.1rem; color:var(--burg); }
+  .analogy { border-left:3px solid var(--real); padding:2px 0 2px 10px; color:var(--muted); margin:8px 0 0; }
+  code, pre { font-family:ui-monospace,Menlo,monospace; font-size:.82rem; }
+  pre { margin:6px 0 0; background:#f2f0ea; border:1px solid #d8d4c8; border-radius:6px; padding:8px 10px; overflow-x:auto; white-space:pre-wrap; }
+  .files { font-family:ui-monospace,Menlo,monospace; font-size:.76rem; color:var(--muted); margin-top:6px; overflow-wrap:anywhere; }
+  .stack { display:flex; flex-direction:column; gap:6px; margin-bottom:10px; }
+  .layer { display:grid; grid-template-columns:150px 1fr; gap:10px; align-items:center; padding:9px 12px; border:1px solid var(--border); border-radius:8px; background:var(--panel); }
+  .layer b { font-family:ui-monospace,Menlo,monospace; font-size:.85rem; } .layer small { color:var(--muted); }
+  .layer.on { background:#efe3e5; border-color:var(--burg); } .layer.on b { color:var(--burg); }
+  @media (max-width:560px) { .layer { grid-template-columns:1fr; } }
+  svg { width:100%; height:auto; display:block; } svg text { font-family:ui-monospace,Menlo,monospace; }
+  .zone { transition:opacity .25s; } .dim .zone:not(.hl) { opacity:.25; }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 14px; font-size:.78rem; color:var(--muted); margin:2px 4px 8px; }
+  .legend i { display:inline-block; width:11px; height:11px; border-radius:3px; margin-right:5px; vertical-align:-1px; }
+  dl.answer { display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:0; }
+  dl.answer dt { font-size:.72rem; text-transform:uppercase; letter-spacing:.05em; color:var(--muted); padding-top:3px; font-weight:700; }
+  dl.answer dd { margin:0; overflow-wrap:anywhere; }
+  .fs { border:1px solid var(--border); border-radius:8px; padding:6px 12px; margin:0; min-width:0; background:var(--panel); }
+  .fs legend { font-size:.74rem; font-weight:700; color:var(--muted); padding:0 4px; font-family:ui-monospace,Menlo,monospace; }
+  .fs label { display:flex; gap:6px; align-items:flex-start; font-size:.84rem; padding:2px 0; cursor:pointer; }
+  .tg { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-bottom:10px; }
+  .search { display:flex; flex-direction:column; gap:4px; margin-bottom:10px; font-family:ui-monospace,Menlo,monospace; font-size:.78rem; }
+  .sline { display:grid; grid-template-columns:150px 1fr auto; gap:8px; align-items:center; padding:6px 9px; border-radius:6px; background:#f2f0ea; opacity:.4; transition:opacity .2s, background .2s; }
+  .sline.live { opacity:1; } .sline.hit { opacity:1; background:#dfeedd; } .sline.stale { opacity:1; background:#f5ddd6; } .sline.wrong { opacity:1; background:#f6efdc; }
+  .verdict { padding:10px 14px; border-radius:8px; line-height:1.5; }
+  .verdict.ok { background:#dfeedd; } .verdict.warn { background:#f6efdc; } .verdict.err { background:#f5ddd6; }
+  .state { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:8px; margin-bottom:10px; }
+  .cell { border:1px solid var(--border); border-radius:8px; padding:7px 10px; background:var(--panel); min-width:0; }
+  .cell .k { font-size:.68rem; font-weight:700; letter-spacing:.05em; text-transform:uppercase; color:var(--muted); }
+  .cell .v { font-weight:700; font-size:.86rem; overflow-wrap:anywhere; }
+  .cell.changed { border-color:var(--real); background:#f8ebdd; }
+  .steps { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:10px; }
+  .steps button { width:34px; height:34px; padding:0; border-radius:7px; border:1px solid var(--border); background:var(--panel); font-weight:700; cursor:pointer; }
+  .steps button.on { background:var(--burg); color:#fff; border-color:var(--burg); } .steps button.done { background:#dfeedd; border-color:var(--green); }
+  body.solo h2, body.solo .lead, body.solo .tabs { display:none; }
+  body.solo .bar { display:none; } body.solo { padding-top:6px; }
+</style>
+</head>
+<body>
+<h2>Cross-Building with a Yocto SDK</h2>
+<p class="lead">Five small models. All paths and names are placeholders: <code>&lt;sdk&gt;</code>, <code>&lt;machine&gt;</code>, <code>&lt;distro&gt;</code> and <code>libfoo</code> stand for whatever your own SDK uses.</p>
+<div class="bar"><div class="tabs" id="tabs" role="tablist">
+  <button class="tab active" data-t="1">1 · Layers</button>
+  <button class="tab" data-t="2">2 · Four roots</button>
+  <button class="tab" data-t="3">3 · The loader</button>
+  <button class="tab" data-t="4">4 · colcon, step by step</button>
+  <button class="tab" data-t="5">5 · Patching a library</button>
+</div></div>
+
+<!-- 1 -->
+<section class="panel active" id="p1">
+  <div class="controls"><b style="font-size:.82rem">Command:</b>
+    <button class="btn" id="c-build">colcon build</button><button class="btn alt" id="c-test">colcon test</button></div>
+  <div class="stack" id="stack"></div>
+  <div class="card"><h4 id="ld-t"></h4><div id="ld-b"></div><div class="analogy" id="ld-a"></div><div class="files" id="ld-f"></div></div>
+  <div class="controls"><button class="btn alt" id="ly-prev">← Back</button><button class="btn" id="ly-next">Next →</button><span class="note" id="ly-pos" style="margin-left:auto"></span></div>
+</section>
+
+<!-- 2 -->
+<section class="panel" id="p2">
+  <div class="controls"><label style="color:var(--ink);font-weight:700" for="q-root">Where is this found?</label><select id="q-root"></select></div>
+  <div class="legend"><span><i style="background:var(--host)"></i>Host</span><span><i style="background:var(--native)"></i>Native sysroot (tools)</span><span><i style="background:var(--target)"></i>Target sysroot (fake root)</span><span><i style="background:var(--real)"></i>Real root (device)</span></div>
+  <div class="card" style="padding:8px">
+    <svg id="map" viewBox="0 0 700 410" role="img" aria-label="Roots on the build host and on the device">
+      <g class="zone" id="z-host"><rect x="6" y="6" width="688" height="290" rx="14" fill="#e7ecef" stroke="#5b6b78" stroke-dasharray="5 4"/>
+        <text x="22" y="30" font-size="13" font-weight="700" fill="#5b6b78">Build host (or builder container)</text>
+        <text x="22" y="48" font-size="11" fill="#5c675d">its own /usr and /bin, your workspace</text></g>
+      <g class="zone" id="z-native"><rect x="22" y="64" width="318" height="124" rx="10" fill="#eee9f8" stroke="#6b4fa8"/>
+        <text x="36" y="88" font-size="13" font-weight="700" fill="#6b4fa8">Native sysroot</text>
+        <text x="36" y="106" font-size="10.5" fill="#5c675d">$OECORE_NATIVE_SYSROOT</text>
+        <text x="36" y="128" font-size="10.5" fill="#1c231d">&lt;sdk&gt;/sysroots/x86_64-&lt;distro&gt;sdk-linux</text>
+        <text x="36" y="150" font-size="10.5" fill="#5c675d">cross gcc, ld, cmake, python3, colcon:</text>
+        <text x="36" y="166" font-size="10.5" fill="#5c675d">programs that RUN on the host</text></g>
+      <g class="zone" id="z-target"><rect x="356" y="64" width="322" height="124" rx="10" fill="#e2f2ec" stroke="#1e7a68"/>
+        <text x="370" y="88" font-size="13" font-weight="700" fill="#1e7a68">Target sysroot (fake root)</text>
+        <text x="370" y="106" font-size="10.5" fill="#5c675d">$OECORE_TARGET_SYSROOT</text>
+        <text x="370" y="128" font-size="10.5" fill="#1c231d">&lt;sdk&gt;/sysroots/&lt;machine&gt;-&lt;distro&gt;-linux</text>
+        <text x="370" y="150" font-size="10.5" fill="#5c675d">/usr/include, /usr/lib/libfoo.so,</text>
+        <text x="370" y="166" font-size="10.5" fill="#5c675d">/opt/ros/&lt;distro&gt;: files OF the device</text></g>
+      <g class="zone" id="z-scratch"><rect x="22" y="206" width="318" height="76" rx="10" fill="#fff" stroke="#cdd6cc"/>
+        <text x="36" y="230" font-size="13" font-weight="700" fill="#1c231d">/tmp/libfoo-patch</text>
+        <text x="36" y="250" font-size="10.5" fill="#5c675d">your editable copy, outside the SDK</text></g>
+      <g class="zone" id="z-ws"><rect x="356" y="206" width="322" height="76" rx="10" fill="#fff" stroke="#cdd6cc"/>
+        <text x="370" y="230" font-size="13" font-weight="700" fill="#1c231d">workspace: build/ install/ log/</text>
+        <text x="370" y="250" font-size="10.5" fill="#5c675d">colcon's outputs, on the host</text></g>
+      <line x1="517" y1="296" x2="517" y2="332" stroke="#5c675d" stroke-dasharray="4 4"/><text x="530" y="320" font-size="10.5" fill="#5c675d">copy install/ over</text>
+      <g class="zone" id="z-real"><rect x="6" y="334" width="688" height="68" rx="14" fill="#f8ebdd" stroke="#b0601a"/>
+        <text x="22" y="360" font-size="13" font-weight="700" fill="#b0601a">Real root: the device (or runtime container)</text>
+        <text x="22" y="382" font-size="10.5" fill="#5c675d">its own /usr/lib. The fake-root path does not exist here.</text></g>
+    </svg>
+  </div>
+  <div class="card"><dl class="answer"><dt>Root</dt><dd id="a-root"></dd><dt>Path</dt><dd id="a-path" style="font-family:ui-monospace,Menlo,monospace;font-size:.82rem"></dd><dt>Why</dt><dd id="a-why"></dd></dl></div>
+</section>
+
+<!-- 3 -->
+<section class="panel" id="p3">
+  <div class="tg">
+    <fieldset class="fs"><legend>BUILD_RPATH</legend>
+      <label><input type="radio" name="rp" value="on" checked> Set to target sysroot paths</label>
+      <label><input type="radio" name="rp" value="off"> Not set</label></fieldset>
+    <fieldset class="fs"><legend>Path encoding</legend>
+      <label><input type="radio" name="dt" value="rpath" checked> --disable-new-dtags (RPATH)</label>
+      <label><input type="radio" name="dt" value="runpath"> new dtags (RUNPATH)</label></fieldset>
+    <fieldset class="fs"><legend>LD_LIBRARY_PATH</legend>
+      <label><input type="radio" name="llp" value="empty" checked> Empty</label>
+      <label><input type="radio" name="llp" value="stale"> Has an old libfoo.so in it</label></fieldset>
+    <fieldset class="fs"><legend>The host</legend>
+      <label><input type="checkbox" id="hosthas" checked> Also has its own libfoo.so in /usr/lib</label></fieldset>
+  </div>
+  <div class="search" id="search"></div>
+  <div class="verdict" id="verdict"></div>
+  <div class="controls" style="margin-top:10px"><button class="btn" id="replay">Replay the search</button>
+    <span class="note">Test binary run on the build host, so the loader is the host's.</span></div>
+</section>
+
+<!-- 4 -->
+<section class="panel" id="p4">
+  <div class="steps" id="csteps" role="group" aria-label="colcon steps"></div>
+  <div class="card"><h4 id="cs-t"></h4><div id="cs-b"></div><pre id="cs-cmd"></pre><div class="analogy" id="cs-a"></div></div>
+  <div class="state" id="cstate"></div>
+  <div class="controls"><button class="btn alt" id="cs-prev">← Back</button><button class="btn" id="cs-next">Next →</button></div>
+</section>
+
+<!-- 5 -->
+<section class="panel" id="p5">
+  <div class="steps" id="psteps" role="group" aria-label="Patch steps"></div>
+  <div class="card"><h4 id="ps-t"></h4><div id="ps-b"></div><pre id="ps-cmd"></pre><div class="note" id="ps-tip" style="margin-top:6px"></div></div>
+  <div class="state" id="pstate"></div>
+  <div class="controls"><button class="btn alt" id="ps-prev">← Back</button><button class="btn" id="ps-next">Next →</button><button class="btn red" id="ps-roll">Roll back the swap</button></div>
+</section>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+/* ---------- 1. layers ---------- */
+let cmd = 'build', li = 0;
+function layers() {
+  const t = cmd === 'test';
+  return [
+    { k: 'you / CI', s: 'front door', t: 'You (or a CI job)', b: 'Open a terminal, source the SDK environment script, then run <code>colcon ' + cmd + '</code> at the workspace root. The script sets the compiler, the sysroot variables and the CMake toolchain file for this shell.', a: 'The customer at the counter. Says what they want; never cooks.', f: '. <sdk>/environment-setup-*' },
+    { k: 'colcon', s: 'orders packages', t: 'colcon', b: t ? 'Runs each package\'s tests in dependency order, then <code>colcon test-result</code> summarises the result files. It does not compile anything itself.' : 'Finds every <code>package.xml</code> under <code>src/</code>, works out which package must build first, and runs the right build for each one with the arguments you passed. Writes <code>build/</code>, <code>install/</code> and <code>log/</code>.', a: 'The expediter. Decides which dish goes on the stove first.', f: 'colcon build --cmake-args -DCMAKE_TOOLCHAIN_FILE=…' },
+    { k: 'cmake', s: 'one package recipe', t: 'CMake', b: 'For one package: reads <code>CMakeLists.txt</code>, finds dependencies with <code>find_package</code>, decides what libraries, executables and tests exist, and writes build files. The toolchain file tells it to use the cross compiler and to look inside the target sysroot.', a: 'The recipe card for one dish.', f: 'CMakeLists.txt · toolchain file' },
+    { k: 'make / ninja', s: 'runs the steps', t: 'The build tool CMake generated', b: t ? 'Builds the test executables if needed, and CTest runs them. A test that was never registered never runs, and nothing fails.' : 'Runs thousands of compile and link commands in the right order, in parallel. Layers above it only decide what to ask for.', a: 'The kitchen line cooks following the recipe card.', f: 'Makefile or build.ninja in build/<pkg>' },
+    { k: 'toolchain', s: 'compiles for the device', t: 'Cross compiler and linker', b: 'The cross gcc and ld come from the native sysroot. Headers and libraries come from the target sysroot via <code>--sysroot</code>, never from the host\'s <code>/usr</code>. The linker records NEEDED entries and any RPATH in the output.', a: 'The cook, using ingredients flown in from the customer\'s country.', f: '<sdk>/sysroots/x86_64-<distro>sdk-linux (tools) · …/<machine>-<distro>-linux (target files)' },
+    { k: 'artifacts', s: t ? 'test results' : 'build/ install/', t: 'Artifacts', b: t ? 'Result files are written per package. <code>colcon test-result --verbose</code> prints the counts. Read the counts: a test run with zero tests looks green.' : 'Binaries and libraries land in <code>build/&lt;pkg&gt;</code> and are installed into <code>install/&lt;pkg&gt;</code>, with setup scripts written beside them.', a: 'The plated dish, ready to leave the kitchen.', f: t ? 'build/<pkg>/test_results/…' : 'install/' }
+  ];
+}
+function renderLayers() {
+  const L = layers(), st = $('stack'); st.innerHTML = '';
+  L.forEach((x, k) => { const d = document.createElement('div'); d.className = 'layer' + (k === li ? ' on' : ''); d.innerHTML = '<b></b><small></small>'; d.children[0].textContent = x.k; d.children[1].textContent = x.s; st.appendChild(d); });
+  const c = L[li];
+  $('ld-t').textContent = (li + 1) + '. ' + c.t; $('ld-b').innerHTML = c.b; $('ld-a').textContent = c.a; $('ld-f').textContent = c.f; $('ly-pos').textContent = (li + 1) + ' of 6';
+}
+$('c-build').onclick = () => { cmd = 'build'; $('c-build').className = 'btn'; $('c-test').className = 'btn alt'; renderLayers(); };
+$('c-test').onclick = () => { cmd = 'test'; $('c-test').className = 'btn'; $('c-build').className = 'btn alt'; renderLayers(); };
+$('ly-next').onclick = () => { li = (li + 1) % 6; renderLayers(); }; $('ly-prev').onclick = () => { li = (li + 5) % 6; renderLayers(); };
+
+/* ---------- 2. roots ---------- */
+const Q = [
+  { q: 'The cross compiler', z: ['z-native'], r: 'Native sysroot', p: '<sdk>/sysroots/x86_64-<distro>sdk-linux/usr/bin', w: 'It is a program that runs on the build host, so it lives with the host-side tools. It produces code for the device.' },
+  { q: '#include <foo/foo.h> while compiling', z: ['z-target'], r: 'Target sysroot', p: '<target sysroot>/usr/include/foo', w: 'The compiler is told the target sysroot is "/", so /usr/include means the device\'s headers, not the host\'s.' },
+  { q: 'libfoo.so when linking (-lfoo)', z: ['z-target'], r: 'Target sysroot', p: '<target sysroot>/usr/lib/libfoo.so', w: 'The linker checks symbols against the device\'s copy of the library. This is the file a local patch replaces.' },
+  { q: 'libfoo.so when a test binary runs on the build host', z: ['z-target', 'z-ws'], r: 'Target sysroot, via BUILD_RPATH', p: '$OECORE_TARGET_SYSROOT/usr/lib', w: 'The test runs on the host, but a path baked into it sends the loader into the fake root. Without that, the host loader looks in the host\'s /usr/lib.' },
+  { q: 'libfoo.so when the program runs on the device', z: ['z-real'], r: 'Real root', p: '/usr/lib (on the device)', w: 'The sysroot path does not exist there. Whatever library the device image ships is what runs, even if your build linked a patched copy.' },
+  { q: 'Python that runs colcon and build helper scripts', z: ['z-native'], r: 'Host or native sysroot', p: 'first python3 on PATH after sourcing the SDK script (likely the native one)', w: 'These tools run on the build host, so they need a Python that can run there. The "likely native" part is an inference: check with which python3.' },
+  { q: 'Python modules that ship to the device', z: ['z-target'], r: 'Target sysroot (must match the device)', p: '<target sysroot>/usr/lib/python3.x', w: 'Code that runs on the device must match the device\'s Python version and architecture, so it is resolved against the target side.' },
+  { q: 'ROS 2 base packages your code depends on', z: ['z-target'], r: 'Target sysroot', p: '<target sysroot>/opt/ros/<distro>', w: 'Cross-building needs the device\'s copies of the dependencies. CMake must be pointed at this prefix, usually by the toolchain file or CMAKE_PREFIX_PATH.' },
+  { q: 'The source you edit for a quick library fix', z: ['z-scratch'], r: 'Host, outside the SDK', p: '/tmp/libfoo-patch/src', w: 'Copy it out of the SDK so you never edit inside it, and rollback stays simple.' },
+  { q: 'colcon\'s output folders', z: ['z-ws'], r: 'Host workspace', p: './build  ./install  ./log', w: 'They are created next to your sources on the host. install/ is what you later copy to the device.' }
+];
+const sel = $('q-root'), map = $('map');
+Q.forEach((x, k) => { const o = document.createElement('option'); o.value = k; o.textContent = x.q; sel.appendChild(o); });
+function renderRoot() {
+  const x = Q[+sel.value]; map.classList.add('dim');
+  map.querySelectorAll('.zone').forEach(z => z.classList.toggle('hl', x.z.indexOf(z.id) >= 0 || (z.id === 'z-host' && x.z.some(i => i !== 'z-real'))));
+  $('a-root').textContent = x.r; $('a-path').textContent = x.p; $('a-why').textContent = x.w;
+}
+sel.onchange = renderRoot;
+
+/* ---------- 3. loader ---------- */
+const val = n => document.querySelector('input[name="' + n + '"]:checked').value;
+let timers = [];
+function runLoader() {
+  timers.forEach(clearTimeout); timers = [];
+  const rp = val('rp'), dt = val('dt'), llp = val('llp'), host = $('hosthas').checked;
+  const rpDirs = rp === 'on' ? ['$SYSROOT/usr/lib', '$SYSROOT/opt/ros/<distro>/lib'] : [];
+  const E = [];
+  if (dt === 'rpath') E.push({ tag: 'DT_RPATH', dirs: rpDirs, kind: 'sys' });
+  E.push({ tag: 'LD_LIBRARY_PATH', dirs: llp === 'stale' ? ['/home/dev/old-libs'] : [], kind: 'stale' });
+  if (dt === 'runpath') E.push({ tag: 'DT_RUNPATH', dirs: rpDirs, kind: 'sys' });
+  E.push({ tag: 'ld.so.cache', dirs: host ? ['/usr/lib/libfoo.so'] : [], kind: 'host' });
+  E.push({ tag: 'default dirs', dirs: host ? ['/lib, /usr/lib'] : [], kind: 'host' });
+  let fi = -1;
+  E.forEach((e, i) => { if (fi < 0 && e.dirs.length) fi = i; });
+  const found = fi >= 0 ? E[fi].kind : 'none';
+  const box = $('search'); box.innerHTML = '';
+  const rows = E.map((e, i) => {
+    const d = document.createElement('div'); d.className = 'sline';
+    const res = i === fi ? (found === 'sys' ? 'FOUND' : found === 'stale' ? 'FOUND (old!)' : 'FOUND (host copy)') : (e.dirs.length ? '(not reached)' : 'empty / none');
+    d.innerHTML = '<b></b><span></span><span></span>'; d.children[0].textContent = e.tag;
+    d.children[1].textContent = e.dirs.length ? e.dirs.join(' : ') : '—'; d.children[2].textContent = res;
+    box.appendChild(d); return d;
+  });
+  const v = $('verdict'); v.className = 'verdict'; v.textContent = 'Searching for libfoo.so…';
+  rows.forEach((d, i) => {
+    timers.push(setTimeout(() => {
+      d.classList.add('live');
+      if (i === fi) d.classList.add(found === 'sys' ? 'hit' : found === 'stale' ? 'stale' : 'wrong');
+      if (i === fi || (fi < 0 && i === rows.length - 1)) {
+        if (found === 'sys') { v.className = 'verdict ok'; v.innerHTML = '<b>Correct.</b> The loader used the target sysroot copy, the one the program was linked against.'; }
+        else if (found === 'stale') { v.className = 'verdict err'; v.innerHTML = '<b>Wrong library.</b> A stray LD_LIBRARY_PATH entry beat the intended copy. With RPATH, the baked-in path wins over it. With RUNPATH, it does not.'; }
+        else if (found === 'host') { v.className = 'verdict warn'; v.innerHTML = '<b>Silently wrong.</b> The host\'s own copy was loaded. It may run, or it may crash on a version mismatch. Nothing told you the sysroot was skipped.'; }
+        else { v.className = 'verdict err'; v.innerHTML = '<b>Fails to start:</b> <code>error while loading shared libraries: libfoo.so: cannot open shared object file</code>.'; }
+      }
+    }, 450 * (i + 1)));
+  });
+}
+document.querySelectorAll('#p3 input').forEach(i => i.onchange = runLoader); $('replay').onclick = runLoader;
+
+/* ---------- 4. colcon steps ---------- */
+const CS = [
+  { t: 'Source the SDK script', b: 'In each new shell, source the SDK\'s environment script. It sets the cross compiler, the sysroot variables and the CMake toolchain file. Skip it and you will build for the host without noticing.', c: '. <sdk>/environment-setup-*', a: 'Putting on the right uniform before the shift.', s: { env: 'SDK ready', pk: '—', ord: '—', now: '—', bd: '—', ins: '—', lg: '—', sc: '—' } },
+  { t: 'Run colcon build', b: 'colcon scans <code>src/</code> for <code>package.xml</code> files. Extra CMake arguments are passed through to every package, which is how the toolchain file reaches CMake.', c: 'colcon build --cmake-args \\\n  -DCMAKE_TOOLCHAIN_FILE=$TOOLCHAIN_FILE', a: 'The expediter reads every ticket on the rail.', s: { pk: '3 found', now: 'discovering' } },
+  { t: 'Order by dependencies', b: 'Each <code>package.xml</code> lists what the package needs. colcon sorts the packages so a package builds only after everything it depends on.', c: 'msgs → core_lib → app', a: 'You cannot ice a cake before it is baked.', s: { ord: 'msgs, core_lib, app' } },
+  { t: 'Package 1: msgs', b: 'CMake configures and builds the package in its own folder, then installs it into <code>install/msgs</code>. colcon also writes a log for the package.', c: 'build/msgs   install/msgs   log/…', a: 'First dish plated.', s: { now: 'msgs', bd: 'msgs', ins: 'msgs', lg: 'msgs' } },
+  { t: 'Package 2: core_lib', b: 'When core_lib calls <code>find_package(msgs)</code>, CMake finds it in <code>install/</code> because colcon added that prefix to the search path. System libraries still come from the target sysroot.', c: 'build/core_lib   install/core_lib', a: 'The second dish uses the first as an ingredient.', s: { now: 'core_lib', bd: 'msgs, core_lib', ins: 'msgs, core_lib', lg: 'msgs, core_lib' } },
+  { t: 'Package 3: app', b: 'The last package links against core_lib from <code>install/</code> and the device libraries in the target sysroot. The output is an executable built for the device.', c: 'build/app   install/app', a: 'The main course, plated last.', s: { now: 'done', bd: 'all 3', ins: 'all 3', lg: 'all 3' } },
+  { t: 'Setup scripts', b: 'colcon writes <code>install/setup.bash</code> and related scripts. They are plain shell scripts that set prefix variables so tools find the install. Look for build-host paths in them before copying <code>install/</code> to the device.', c: 'install/setup.bash\ninstall/local_setup.bash', a: 'The assembly instructions that travel with the furniture.', s: { sc: 'written' } },
+  { t: 'colcon test', b: 'colcon runs each package\'s registered tests and writes result files under each package\'s build folder. Run <code>colcon test-result --verbose</code> and read the counts: zero tests still finishes green.', c: 'colcon test\ncolcon test-result --verbose', a: 'A smoke alarm with no battery is very quiet.', s: { now: 'testing', sc: 'written' } }
+];
+let ci = 0;
+const CSK = [['env', 'SDK environment'], ['pk', 'Packages'], ['ord', 'Build order'], ['now', 'Now'], ['bd', 'build/'], ['ins', 'install/'], ['lg', 'log/'], ['sc', 'Setup scripts']];
+function stateAt(n) { const o = { env: 'not sourced', pk: '—', ord: '—', now: '—', bd: '—', ins: '—', lg: '—', sc: '—' }; for (let i = 0; i <= n; i++) Object.assign(o, CS[i].s); if (n >= 1 && o.env === 'not sourced') o.env = 'SDK ready'; return o; }
+function renderCS() {
+  const st = $('csteps'); st.innerHTML = '';
+  CS.forEach((x, k) => { const b = document.createElement('button'); b.textContent = k + 1; b.className = k === ci ? 'on' : k < ci ? 'done' : ''; b.onclick = () => { ci = k; renderCS(); }; st.appendChild(b); });
+  const c = CS[ci], cur = stateAt(ci), prev = ci ? stateAt(ci - 1) : {};
+  $('cs-t').textContent = (ci + 1) + '. ' + c.t; $('cs-b').innerHTML = c.b; $('cs-cmd').textContent = c.c; $('cs-a').textContent = c.a;
+  const g = $('cstate'); g.innerHTML = '';
+  CSK.forEach(([k, l]) => { const d = document.createElement('div'); d.className = 'cell' + (cur[k] !== prev[k] ? ' changed' : ''); d.innerHTML = '<div class="k"></div><div class="v"></div>'; d.children[0].textContent = l; d.children[1].textContent = cur[k]; g.appendChild(d); });
+  $('cs-prev').disabled = ci === 0; $('cs-next').disabled = ci === CS.length - 1;
+}
+$('cs-prev').onclick = () => { if (ci) { ci--; renderCS(); } }; $('cs-next').onclick = () => { if (ci < CS.length - 1) { ci++; renderCS(); } };
+
+/* ---------- 5. patch workflow ---------- */
+const PS = [
+  { t: 'Set up the shell', b: 'Every new terminal needs the SDK environment script and a variable for the target sysroot. Without it, a path like <code>$SYSROOT/usr/lib</code> quietly becomes the host\'s <code>/usr/lib</code>.', c: '. <sdk>/environment-setup-*\nSYSROOT=$OECORE_TARGET_SYSROOT', tip: 'Check: echo $SYSROOT prints a path inside the SDK.', s: {} },
+  { t: 'Copy the source out of the SDK', b: 'Work in a scratch folder, not inside the SDK. If the SDK ships debug sources, they are usually under <code>usr/src/debug</code>, and they may be incomplete.', c: 'mkdir -p /tmp/libfoo-patch\ncp -a <libfoo sources> /tmp/libfoo-patch/', tip: 'Prefer the library\'s own repository when you have it.', s: { src: 'copied' } },
+  { t: 'Fill in what is missing', b: 'The sysroot copy often lacks files: some sources, a top-level CMake file, or a find-module for a dependency. Copy them from the library\'s repository, or write the small find-module yourself.', c: '# CMakeLists.txt, missing .cpp files,\n# cmake/FindBar.cmake …', tip: 'Never add these into the SDK itself. Keep them in the scratch folder.', s: { src: 'complete' } },
+  { t: 'Make your fix', b: 'Edit the source in the scratch folder. Change as little as you can, and keep public headers and exported symbols the same unless you mean to change them.', c: '# edit /tmp/libfoo-patch/src/…', tip: 'Changing headers or the binary interface is the signal to stop and do the real update.', s: { edit: 'yes' } },
+  { t: 'Configure from a clean build folder', b: 'Delete any old build folder, because CMake remembers earlier results, including "not found". Pass the toolchain file so it uses the cross compiler and the target sysroot.', c: 'rm -rf build\ncmake -S . -B build \\\n  -DCMAKE_TOOLCHAIN_FILE=$TOOLCHAIN_FILE \\\n  -DBUILD_SHARED_LIBS=ON \\\n  -DBUILD_TESTING=OFF', tip: 'If CMake cannot find a dependency, see "find_package: config mode and module mode" on the patching page.', s: { cfg: 'done' } },
+  { t: 'Build', b: 'Compile and link the library. The output is a shared library built for the device, using the SDK compiler.', c: 'cmake --build build -j', tip: 'ldd will not help here: it uses the host loader. Use readelf instead.', s: { bld: 'done' } },
+  { t: 'Compare with the original', b: 'Before swapping, check the new library has the same SONAME and the same exported symbols as the one in the sysroot, apart from what you meant to change.', c: 'readelf -d build/libfoo.so | grep -E \'SONAME|NEEDED\'\nnm -D --defined-only $SYSROOT/usr/lib/libfoo.so \\\n  | awk \'{print $3}\' | sort > /tmp/old.syms\nnm -D --defined-only build/libfoo.so \\\n  | awk \'{print $3}\' | sort > /tmp/new.syms\ndiff /tmp/old.syms /tmp/new.syms', tip: 'A symbol missing from the new library shows up later as "undefined reference".', s: { cmp: 'checked' } },
+  { t: 'Back up and swap one file', b: 'Keep a copy of the original, then replace only the <code>.so</code> inside the target sysroot. Avoid <code>cmake --install</code> here: it may place headers differently from the original package.', c: 'cp $SYSROOT/usr/lib/libfoo.so{,.bak}\ncp build/libfoo.so $SYSROOT/usr/lib/libfoo.so\ncmp build/libfoo.so $SYSROOT/usr/lib/libfoo.so', tip: 'Now every project built with this SDK on this machine sees your patched library.', s: { lib: 'PATCHED', bak: 'exists' } },
+  { t: 'Rebuild your project', b: 'Rebuild the workspace that uses the library, and run its tests. A stale CMake cache can keep the old result, so force a reconfigure if needed.', c: 'colcon build --cmake-force-configure\ncolcon test\ncolcon test-result --verbose', tip: 'This proves your local build works. It does not prove the device or CI uses the patched library.', s: { prj: 'rebuilt' } }
+];
+let pi = 0, rolled = false;
+const PK = [['src', 'Scratch source'], ['edit', 'Fix made'], ['cfg', 'Configured'], ['bld', 'Built'], ['cmp', 'Compared'], ['lib', 'Sysroot libfoo.so'], ['bak', 'Backup .bak'], ['prj', 'Your project']];
+function pstate(n) { const o = { src: 'none', edit: 'no', cfg: 'no', bld: 'no', cmp: 'no', lib: 'original', bak: 'none', prj: 'not rebuilt' }; for (let i = 0; i <= n; i++) Object.assign(o, PS[i].s); if (rolled && n >= 7) { o.lib = 'RESTORED'; o.prj = 'needs rebuild'; } return o; }
+function renderPS() {
+  const st = $('psteps'); st.innerHTML = '';
+  PS.forEach((x, k) => { const b = document.createElement('button'); b.textContent = k + 1; b.className = k === pi ? 'on' : k < pi ? 'done' : ''; b.onclick = () => { pi = k; rolled = false; renderPS(); }; st.appendChild(b); });
+  const c = PS[pi], cur = pstate(pi), prev = pi ? pstate(pi - 1) : {};
+  $('ps-t').textContent = (pi + 1) + '. ' + c.t; $('ps-b').innerHTML = c.b; $('ps-cmd').textContent = c.c; $('ps-tip').textContent = c.tip;
+  const g = $('pstate'); g.innerHTML = '';
+  PK.forEach(([k, l]) => { const d = document.createElement('div'); d.className = 'cell' + (cur[k] !== prev[k] ? ' changed' : ''); d.innerHTML = '<div class="k"></div><div class="v"></div>'; d.children[0].textContent = l; d.children[1].textContent = cur[k]; g.appendChild(d); });
+  $('ps-prev').disabled = pi === 0; $('ps-next').disabled = pi === PS.length - 1; $('ps-roll').disabled = pi < 7;
+}
+$('ps-prev').onclick = () => { if (pi) { pi--; rolled = false; renderPS(); } };
+$('ps-next').onclick = () => { if (pi < PS.length - 1) { pi++; rolled = false; renderPS(); } };
+$('ps-roll').onclick = () => { rolled = true; renderPS(); $('ps-b').innerHTML = 'Rollback is one command: copy the backup over the patched file. Then rebuild the project so it links against the original again.'; $('ps-cmd').textContent = 'cp $SYSROOT/usr/lib/libfoo.so.bak $SYSROOT/usr/lib/libfoo.so'; $('ps-tip').textContent = 'This is why you copy the source out of the SDK and keep a .bak: nothing else changed.'; };
+
+/* ---------- shell ---------- */
+function show(n) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.t === n));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p' + n));
+  if (n === 1) renderLayers(); if (n === 2) renderRoot(); if (n === 3) runLoader(); if (n === 4) renderCS(); if (n === 5) renderPS();
+  post();
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(+t.dataset.t));
+function post() { try { window.parent.postMessage({ yoctoVizHeight: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); } catch (e) {} }
+new ResizeObserver(post).observe(document.body);
+(function () {
+  const h = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  const n = parseInt(h.get('tab'), 10);
+  if (h.get('solo') === '1') document.body.classList.add('solo');
+  show(n >= 1 && n <= 5 ? n : 1);
+})();
+</script>
+</body>
+</html>
