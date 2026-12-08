@@ -75,14 +75,15 @@
 </head>
 <body>
 <h2>Message Brokers: Play With It</h2>
-<p class="lead">Four tabs. Start at "Why a broker?", then watch the two fictional stories run. Everything here is a simplified, slowed-down model, not a real broker.</p>
+<p class="lead">Five tabs. Start at "Why a broker?", then watch the two fictional stories run. Everything here is a simplified, slowed-down model, not a real broker.</p>
 
 <div class="bar">
   <div class="tabs" role="tablist" id="tabs">
     <button class="tab active" role="tab" data-t="1">1 · Why a broker?</button>
-    <button class="tab" role="tab" data-t="2">2 · Greenhouse (EMQX)</button>
-    <button class="tab" role="tab" data-t="3">3 · Image jobs (ZeroMQ)</button>
-    <button class="tab" role="tab" data-t="4">4 · Do I need one?</button>
+    <button class="tab" role="tab" data-t="5">2 · Inside one process</button>
+    <button class="tab" role="tab" data-t="2">3 · Greenhouse (EMQX)</button>
+    <button class="tab" role="tab" data-t="3">4 · Image jobs (ZeroMQ)</button>
+    <button class="tab" role="tab" data-t="4">5 · Do I need one?</button>
   </div>
   <div class="speed">
     Speed
@@ -116,6 +117,36 @@
   </div>
 </section>
 
+<!-- ============ TAB 5: in-process ============ -->
+<section class="panel" id="p5">
+  <p class="note">A queue does not need a network. Threads inside one program can hand each other messages the same way: many threads <b>put</b>, one event-loop thread <b>gets</b>. Because the queue has a fixed size, you must decide what happens when it fills.</p>
+  <div class="controls">
+    <button class="btn green" id="t5ui">UI thread posts a message</button>
+    <button class="btn" id="t5req">UI thread asks and waits for a reply</button>
+    <button class="btn alt" id="t5timer">Start a 4 s timer</button>
+    <button class="btn alt" id="t5stop">Stop the timer</button>
+    <span class="sep"></span>
+    <label><input type="checkbox" id="t5auto" checked> Sensor thread posts automatically</label>
+  </div>
+  <div class="controls">
+    <label><input type="checkbox" id="t5slow"> Slow handler (3.5 s per message)</label>
+    <label>When the queue is full: <select id="t5pol"><option value="reject">reject the new message</option><option value="block">block the producer</option><option value="drop">drop the oldest</option></select></label>
+    <span class="sep"></span>
+    <button class="btn red" id="t5close">Close the queue</button>
+  </div>
+  <div class="stage"><svg id="s5" viewBox="0 0 840 440" role="img" aria-label="Threads posting to a bounded queue read by one event-loop thread"><g id="s5base"></g><g id="s5pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>data message</span><span><i style="background:#a67c1f"></i>timer callback</span><span><i style="background:#7a2f3d"></i>request</span><span><i style="background:#3d5c3d"></i>reply</span></div>
+  <div class="row">
+    <div class="card"><h3>Event log</h3><div class="log" id="t5log"></div></div>
+    <div class="card"><h3>Scoreboard</h3>
+      <div class="metric"><span>Messages handled</span><b id="m5a">0</b></div>
+      <div class="metric"><span>Rejected because the queue was full</span><b id="m5b">0</b></div>
+      <div class="metric"><span>Dropped (oldest thrown away)</span><b id="m5c">0</b></div>
+      <div class="metric"><span>Timer callbacks that ran after "stop"</span><b id="m5d">0</b></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ TAB 2 ============ -->
 <section class="panel" id="p2">
   <p class="note">Fan-out: every matching subscriber gets its own copy. Three zone devices publish; consumers subscribe with topic filters. <code>+</code> matches exactly one level.</p>
@@ -131,6 +162,15 @@
     <label><input type="checkbox" id="t2retain" checked> Broker retains latest value per topic</label>
     <label><input type="checkbox" id="t2flaky"> Historian's acknowledgement gets lost (QoS 1 resends)</label>
     <label><input type="checkbox" id="t2dedupe" checked> Historian de-duplicates</label>
+  </div>
+  <div class="controls">
+    <button class="btn alt" id="t2hist">Historian goes offline</button>
+    <button class="btn red" id="t2kill">Kill the broker</button>
+    <span class="sep"></span>
+    <label><input type="checkbox" id="t2persist" checked> Historian has a persistent session</label>
+    <label>Offline queue limit <select id="t2qlim"><option>3</option><option selected>6</option><option>12</option></select></label>
+    <label><input type="checkbox" id="t2disk"> Broker stores to disk</label>
+    <label><input type="checkbox" id="t2devbuf"> Devices buffer while the broker is down</label>
   </div>
   <div class="stage"><svg id="s2" viewBox="0 0 840 500" role="img" aria-label="Zone devices publish through an MQTT broker to subscribers"><g id="s2base"></g><g id="s2pk"></g></svg></div>
   <div class="legend"><span><i style="background:#2f5d8a"></i>published reading</span><span><i style="background:#3d5c3d"></i>delivered copy</span><span><i style="background:#7a2f3d"></i>retained value sent to a new subscriber</span><span><i style="background:#b0432a"></i>duplicate resend</span></div>
@@ -317,12 +357,12 @@ function t2Init() {
       { id: 'hist', name: 'Historian', filter: 'greenhouse/+/+/telemetry', active: true, y: 260, status: 'rows 0' },
       { id: 'energy', name: 'Energy analysis', filter: 'greenhouse/+/+/telemetry', active: false, y: 350, status: '' },
       { id: 'late', name: 'New dashboard', filter: 'greenhouse/site-a/+/telemetry', active: false, y: 440, status: '' }],
-    retained: {}, hot: false, log: [], rows: 0, dupStored: 0, dupRejected: 0, seen: new Set(), streak: {}, alarm: '',
+    retained: {}, hot: false, up: true, histOnline: true, histQ: [], devBuf: [], lost: 0, lastSeq: {}, gaps: 0, log: [], rows: 0, dupStored: 0, dupRejected: 0, seen: new Set(), streak: {}, alarm: '',
     energyCount: 0, devChanges: 0, rr: 0, dashVals: {}
   });
   $('t2log').innerHTML = ''; $('s2pk').innerHTML = '';
   $('t2heat').textContent = 'Heat wave in zone-07: OFF'; $('t2late').textContent = 'Open a new dashboard';
-  $('t2energy').disabled = false;
+  $('t2energy').disabled = false; $('t2hist').textContent = 'Historian goes offline'; $('t2kill').textContent = 'Kill the broker';
   t2Draw();
   Sim.every(2600, () => { if (!$('t2auto').checked) return; const d = T2.devs[T2.rr++ % 3]; t2Publish(d); });
   Sim.after(400, () => t2Publish(T2.devs[0]));
@@ -331,9 +371,12 @@ function t2Log(m) { addLog(T2.log, $('t2log'), m); }
 const SUBX = 650, BRX = 330, BRW = 170;
 function t2Draw() {
   const g = $('s2base'); g.innerHTML = '';
-  box(g, BRX, 40, BRW, 440, { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 });
-  el('text', { x: BRX + BRW / 2, y: 68, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 16, fill: '#7a2f3d' }, g, 'EMQX broker');
-  el('text', { x: BRX + BRW / 2, y: 86, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'matches topics to subscriptions');
+  box(g, BRX, 40, BRW, 440, T2.up ? { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 } : { fill: '#ecebe6', stroke: '#b0432a', sw: 2.5, dash: '8 5' });
+  el('text', { x: BRX + BRW / 2, y: 68, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 16, fill: T2.up ? '#7a2f3d' : '#b0432a' }, g, T2.up ? 'EMQX broker' : 'BROKER DOWN');
+  el('text', { x: BRX + BRW / 2, y: 86, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, T2.up ? 'matches topics to subscriptions' : 'nothing is being delivered');
+  el('text', { x: BRX + 12, y: 300, 'font-size': 11.5, 'font-weight': 700, fill: T2.lost ? '#b0432a' : '#1c231d' }, g, 'readings lost: ' + T2.lost);
+  el('text', { x: BRX + 12, y: 322, 'font-size': 11.5, fill: '#1c231d' }, g, 'held on devices: ' + T2.devBuf.length);
+  el('text', { x: BRX + 12, y: 344, 'font-size': 11.5, fill: '#1c231d' }, g, 'queued for historian: ' + T2.histQ.length + '/' + $('t2qlim').value);
   el('text', { x: BRX + 12, y: 125, 'font-size': 10.5, 'font-weight': 700, fill: '#7a2f3d' }, g, 'RETAINED (latest per topic)');
   const keys = ['a03', 'a07', 'b01'];
   keys.forEach((k, i) => {
@@ -362,7 +405,8 @@ function t2Draw() {
 function retainOn() { return $('t2retain').checked; }
 function t2Status(s) {
   if (s.id === 'alert') return T2.alarm || ('streak ' + Math.max(0, ...Object.values(T2.streak).concat([0])) + '/3 hot');
-  if (s.id === 'hist') return 'rows ' + T2.rows + (T2.dupStored ? ' (' + T2.dupStored + ' dups!)' : '') + (T2.dupRejected ? ' · skipped ' + T2.dupRejected : '');
+  if (s.id === 'hist') return !T2.histOnline ? 'OFFLINE · queued ' + T2.histQ.length + '/' + $('t2qlim').value
+    : 'rows ' + T2.rows + (T2.dupStored ? ' (' + T2.dupStored + ' dups!)' : '') + (T2.gaps ? ' · gaps ' + T2.gaps : '') + (T2.dupRejected ? ' · skip ' + T2.dupRejected : '');
   if (s.id === 'energy') return 'received ' + T2.energyCount;
   return s.status;
 }
@@ -384,12 +428,34 @@ function t2Publish(d) {
   const temp = hot ? 31.2 + Math.random() * 1.5 : d.base + (Math.random() - .5) * 1.2;
   const m = { dev: d.id, zone: d.zone, seq: d.seq, temp, topic: 'greenhouse/' + d.site + '/' + d.zone + '/telemetry' };
   t2Draw();
-  fly($('s2pk'), { x: 150, y: d.y }, { x: BRX, y: d.y }, { color: '#2f5d8a', label: temp.toFixed(1) + '°C', dur: 800 }, () => {
-    if (retainOn()) { T2.retained[d.id] = m; }
-    t2Draw();
-    const targets = T2.subs.filter(s => s.active && topicMatch(s.filter, m.topic));
-    t2Log(d.zone + ' #' + d.seq + ' (' + temp.toFixed(1) + '°C) → ' + (targets.length ? targets.map(s => s.id).join(', ') : 'nobody'));
-    targets.forEach(s => t2Send(s, m, false, false));
+  const toBroker = () => fly($('s2pk'), { x: 150, y: d.y }, { x: BRX, y: d.y }, { color: '#2f5d8a', label: temp.toFixed(1) + '°C', dur: 800 }, () => {
+    if (!T2.up) { t2BrokerDown(m); return; }
+    t2Ingest(m);
+  });
+  if (!T2.up) {
+    fly($('s2pk'), { x: 150, y: d.y }, { x: 240, y: d.y }, { color: '#b0432a', label: 'no answer', dur: 600 });
+    t2BrokerDown(m); return;
+  }
+  toBroker();
+}
+function t2BrokerDown(m) {
+  if ($('t2devbuf').checked) { T2.devBuf.push(m); t2Log(m.zone + ' #' + m.seq + ': broker down, kept on the device'); }
+  else { T2.lost++; t2Log(m.zone + ' #' + m.seq + ': broker down, reading LOST'); }
+  t2Draw();
+}
+function t2Ingest(m) {
+  if (retainOn()) T2.retained[m.dev] = m;
+  t2Draw();
+  const targets = T2.subs.filter(s => s.active && topicMatch(s.filter, m.topic));
+  t2Log(m.zone + ' #' + m.seq + ' (' + m.temp.toFixed(1) + '°C) → ' + (targets.length ? targets.map(s => s.id).join(', ') : 'nobody'));
+  targets.forEach(s => {
+    if (s.id === 'hist' && !T2.histOnline) {
+      if (!$('t2persist').checked) { T2.lost++; t2Log('historian offline, no persistent session: ' + m.zone + ' #' + m.seq + ' LOST'); }
+      else if (T2.histQ.length < +$('t2qlim').value) { T2.histQ.push(m); t2Log('historian offline: broker queued ' + m.zone + ' #' + m.seq); }
+      else { T2.lost++; t2Log('historian offline, queue full: ' + m.zone + ' #' + m.seq + ' LOST'); }
+      t2Draw(); return;
+    }
+    t2Send(s, m, false, false);
   });
 }
 function t2Send(s, m, dup, retained) {
@@ -413,6 +479,11 @@ function t2Deliver(s, m, dup, retained) {
     else if (Object.values(T2.streak).every(v => v < 3)) T2.alarm = '';
   } else if (s.id === 'hist') {
     const key = m.dev + '#' + m.seq;
+    if (!dup) {
+      const last = T2.lastSeq[m.dev] || 0;
+      if (m.seq > last + 1) { T2.gaps += m.seq - last - 1; t2Log('historian: sequence gap in ' + m.zone + ', missed ' + (m.seq - last - 1) + ' (the sequence field caught it, not the broker)'); }
+      if (m.seq > last) T2.lastSeq[m.dev] = m.seq;
+    }
     if (dup && $('t2dedupe').checked && T2.seen.has(key)) { T2.dupRejected++; t2Log('historian: ' + key + ' already stored, skipped'); }
     else { T2.rows++; if (dup) { T2.dupStored++; t2Log('historian stored a DUPLICATE row for ' + key); } T2.seen.add(key); }
   } else if (s.id === 'energy') T2.energyCount++;
@@ -424,18 +495,50 @@ $('t2heat').onclick = () => {
   t2Log(T2.hot ? 'zone-07 now reads above 30°C. The alert rule needs 3 in a row.' : 'zone-07 cooling down');
 };
 $('t2energy').onclick = () => {
+  if (!T2.up) { t2Log('cannot subscribe: the broker is down'); return; }
   const s = T2.subs.find(x => x.id === 'energy'); s.active = true; s.status = ''; $('t2energy').disabled = true;
   t2Log('Energy analysis subscribed. Devices changed: ' + T2.devChanges + '. No firmware touched.'); t2Draw();
 };
 $('t2late').onclick = () => {
   const s = T2.subs.find(x => x.id === 'late');
   if (s.active) { s.active = false; $('t2late').textContent = 'Open a new dashboard'; t2Draw(); return; }
+  if (!T2.up) { t2Log('cannot connect: the broker is down'); return; }
   s.active = true; $('t2late').textContent = 'Close the new dashboard'; s.status = 'connected, no data yet'; T2.dashVals.late = {};
   t2Draw();
   const ret = Object.values(T2.retained).filter(m => topicMatch(s.filter, m.topic));
   if (retainOn() && ret.length) { t2Log('new dashboard subscribed: broker sends ' + ret.length + ' retained value(s) at once'); ret.forEach(m => t2Send(s, m, false, true)); }
   else t2Log('new dashboard subscribed: ' + (retainOn() ? 'nothing retained yet' : 'retain is OFF, so it stays blank until the next reading (up to ~8 s)'));
 };
+$('t2hist').onclick = () => {
+  T2.histOnline = !T2.histOnline;
+  $('t2hist').textContent = T2.histOnline ? 'Historian goes offline' : 'Historian reconnects';
+  const hs = T2.subs.find(x => x.id === 'hist');
+  if (!T2.histOnline) t2Log('historian disconnected');
+  else {
+    const q = T2.histQ.splice(0);
+    t2Log('historian reconnected' + (q.length ? ': broker delivers ' + q.length + ' queued message(s)' : ', nothing queued (anything sent meanwhile is gone)'));
+    q.forEach((m, k) => Sim.after(k * 350, () => t2Send(hs, m, false, false)));
+  }
+  t2Draw();
+};
+$('t2kill').onclick = () => {
+  if (T2.up) {
+    T2.up = false; $('t2kill').textContent = 'Restart the broker';
+    if ($('t2disk').checked) t2Log('broker killed. Its state is on disk and will survive the restart.');
+    else { const n = T2.histQ.length; T2.lost += n; T2.histQ = []; T2.retained = {}; t2Log('broker killed. Memory only: retained values and ' + n + ' queued message(s) are gone.'); }
+  } else {
+    T2.up = true; $('t2kill').textContent = 'Kill the broker';
+    const buf = T2.devBuf.splice(0);
+    t2Log('broker restarted' + (buf.length ? '; devices send ' + buf.length + ' buffered reading(s)' : ''));
+    buf.forEach((m, k) => Sim.after(k * 400, () => {
+      const d = T2.devs.find(x => x.id === m.dev);
+      if (!T2.up) { T2.devBuf.push(m); t2Draw(); return; }
+      fly($('s2pk'), { x: 150, y: d.y }, { x: BRX, y: d.y }, { color: '#a67c1f', label: 'buffered', dur: 700 }, () => { if (T2.up) t2Ingest(m); else t2BrokerDown(m); });
+    }));
+  }
+  t2Draw();
+};
+$('t2qlim').onchange = () => t2Draw();
 $('t2retain').onchange = () => { if (!retainOn()) T2.retained = {}; t2Draw(); };
 function t2Test() {
   const ok = topicMatch($('t2f').value.trim(), $('t2t').value.trim());
@@ -582,6 +685,107 @@ $('t3restart').onclick = () => {
   });
 };
 
+/* ---------------- TAB 5: in-process queue ---------------- */
+const T5 = {}; const CAP = 5, QX = 330, QW = 220;
+const T5C = { data: '#2f5d8a', timer: '#a67c1f', req: '#7a2f3d' };
+function t5Init() {
+  Sim.clear();
+  Object.assign(T5, { q: [], closed: false, exited: false, busy: null, log: [], nextId: 1, rejected: 0, dropped: 0, blocked: [], handled: 0,
+    timerGen: 0, timerActive: false, timerAt: 0, waiting: false, stale: 0, gen: 0 });
+  $('s5pk').innerHTML = ''; $('t5log').innerHTML = ''; $('t5close').textContent = 'Close the queue'; $('t5close').className = 'btn red';
+  t5Draw(); t5Score();
+  Sim.every(1400, () => { if ($('t5auto').checked && !T5.closed) t5Put('data', 'Sensor thread', 90); });
+  Sim.every(250, () => t5Draw());
+}
+function t5Log(m) { addLog(T5.log, $('t5log'), m); }
+function t5Score() { $('m5a').textContent = T5.handled; $('m5b').textContent = T5.rejected; $('m5c').textContent = T5.dropped; $('m5d').textContent = T5.stale; }
+function t5Draw() {
+  const g = $('s5base'); g.innerHTML = '';
+  [['Sensor thread', 90], ['UI thread', 210], ['Timer thread', 340]].forEach(([n, y]) => {
+    box(g, 20, y - 32, 130, 64, { fill: '#e6edf5', stroke: '#2f5d8a' });
+    el('text', { x: 85, y: y - 8, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, n);
+    let sub = 'puts messages';
+    if (n === 'UI thread') sub = T5.waiting ? 'BLOCKED: waiting' : 'puts, or asks';
+    if (n === 'Timer thread') sub = T5.timerActive ? 'fires in ' + Math.max(0, (T5.timerAt - Sim.now) / 1000).toFixed(1) + ' s' : 'no timer set';
+    el('text', { x: 85, y: y + 12, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: n === 'UI thread' && T5.waiting ? '#b0432a' : '#5c675d' }, g, sub);
+    el('line', { x1: 150, y1: y, x2: QX, y2: 210, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
+  });
+  el('text', { x: QX + QW / 2, y: 158, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: T5.closed ? '#b0432a' : '#7a2f3d' }, g, T5.closed ? 'Queue (CLOSED)' : 'Bounded queue (room for ' + CAP + ')');
+  box(g, QX, 168, QW, 84, { fill: '#efe3e5', stroke: T5.closed ? '#b0432a' : '#7a2f3d', sw: 2.5 });
+  for (let i = 0; i < CAP; i++) {
+    const m = T5.q[i], x = QX + 8 + i * 42;
+    box(g, x, 180, 38, 60, { fill: m ? '#fff' : '#f7f6f2', stroke: m ? T5C[m.kind] : '#d8d4c8', sw: m ? 2.5 : 1.2, dash: m ? '' : '3 3' });
+    if (m) el('text', { x: x + 19, y: 215, 'text-anchor': 'middle', 'font-size': 10, 'font-weight': 700, fill: T5C[m.kind] }, g, m.label);
+  }
+  el('text', { x: QX + QW / 2, y: 272, 'text-anchor': 'middle', 'font-size': 11, fill: T5.blocked.length ? '#b0432a' : '#5c675d' }, g,
+    T5.q.length + ' of ' + CAP + ' used' + (T5.blocked.length ? ' · ' + T5.blocked.length + ' producer(s) blocked' : ''));
+  el('line', { x1: QX + QW, y1: 210, x2: 660, y2: 210, stroke: '#9aa89a', 'stroke-width': 1.6 }, g);
+  box(g, 660, 150, 160, 120, { fill: T5.exited ? '#ecebe6' : '#e4eee4', stroke: T5.exited ? '#b0432a' : '#3d5c3d', dash: T5.exited ? '6 4' : '' });
+  el('text', { x: 740, y: 178, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: T5.exited ? '#b0432a' : '#3d5c3d' }, g, 'Event-loop thread');
+  el('text', { x: 740, y: 200, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'the only one that gets');
+  el('text', { x: 740, y: 236, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, g, T5.exited ? 'exited (ABORTED)' : T5.busy ? 'handling ' + T5.busy.label : 'idle, waiting');
+  el('polyline', { points: '740,270 740,400 85,400 85,244', fill: 'none', stroke: '#9fc09f', 'stroke-width': 1.6, 'stroke-dasharray': '5 4' }, g);
+  el('text', { x: 400, y: 392, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#3d5c3d' }, g, 'private reply slot (used by "ask and wait")');
+}
+function t5Put(kind, who, y, extra) {
+  const m = Object.assign({ kind, who, y }, extra || {});
+  m.id = T5.nextId++;
+  m.label = kind === 'data' ? 'd' + m.id : kind === 'timer' ? 'tick' : 'ask' + m.id;
+  if (T5.closed) { t5Log(who + ': put refused, queue is closed'); if (kind === 'req') T5.waiting = false; return; }
+  fly($('s5pk'), { x: 150, y }, { x: QX, y: 210 }, { color: T5C[kind], label: m.label, dur: 650 }, () => t5Arrive(m));
+}
+function t5Arrive(m) {
+  if (T5.closed) { t5Log(m.label + ' arrived at a closed queue, ABORTED'); if (m.kind === 'req') T5.waiting = false; t5Draw(); return; }
+  if (T5.q.length >= CAP) {
+    const pol = $('t5pol').value;
+    if (pol === 'reject') { T5.rejected++; t5Log('queue full: ' + m.label + ' REJECTED (' + m.who + ' is told "full")'); if (m.kind === 'req') { T5.waiting = false; t5Log('the request failed; UI thread unblocked'); } }
+    else if (pol === 'block') { T5.blocked.push(m); t5Log('queue full: ' + m.who + ' waits for room with ' + m.label); }
+    else { const old = T5.q.shift(); T5.dropped++; t5Log('queue full: oldest (' + old.label + ') dropped to fit ' + m.label); if (old.kind === 'req') T5.waiting = false; T5.q.push(m); }
+  } else T5.q.push(m);
+  t5Kick(); t5Draw(); t5Score();
+}
+function t5Kick() {
+  if (T5.busy || T5.exited) return;
+  if (!T5.q.length) {
+    if (T5.closed) { T5.exited = true; t5Log('get() returns ABORTED: the loop exits. Join this thread BEFORE freeing the queue.'); t5Draw(); }
+    return;
+  }
+  const m = T5.q.shift(); T5.busy = m;
+  if (T5.blocked.length) { const b = T5.blocked.shift(); T5.q.push(b); t5Log(b.who + ' unblocked, ' + b.label + ' queued'); }
+  const gen = T5.gen, dur = $('t5slow').checked ? 3500 : 900;
+  t5Draw();
+  Sim.after(dur, () => {
+    if (gen !== T5.gen) return;
+    T5.busy = null; T5.handled++;
+    if (m.kind === 'timer') {
+      if (m.timerGen !== T5.timerGen) { T5.stale++; t5Log('timer callback ran AFTER stop: it was already in the queue'); }
+      else t5Log('timer callback ran');
+    } else if (m.kind === 'req') {
+      t5Log('handled ' + m.label + ', replying');
+      const L = $('s5pk'), c = T5C.req;
+      fly(L, { x: 740, y: 270 }, { x: 740, y: 400 }, { color: '#3d5c3d', label: 'reply', dur: 450 }, () =>
+        fly(L, { x: 740, y: 400 }, { x: 85, y: 400 }, { color: '#3d5c3d', label: 'reply', dur: 900 }, () =>
+          fly(L, { x: 85, y: 400 }, { x: 85, y: 244 }, { color: '#3d5c3d', label: 'reply', dur: 450 }, () => { T5.waiting = false; t5Log('UI thread got its reply and continues'); t5Draw(); })));
+    } else t5Log('handled ' + m.label);
+    t5Kick(); t5Draw(); t5Score();
+  });
+}
+$('t5ui').onclick = () => { if (T5.waiting) { t5Log('UI thread is blocked waiting for its reply, so it cannot post'); return; } t5Put('data', 'UI thread', 210); };
+$('t5req').onclick = () => { if (T5.waiting) return; if (T5.closed) { t5Log('UI thread: queue closed, ask fails at once'); return; } T5.waiting = true; t5Draw(); t5Put('req', 'UI thread', 210); };
+$('t5timer').onclick = () => {
+  if (T5.closed) return;
+  T5.timerGen++; const gen = T5.timerGen; T5.timerActive = true; T5.timerAt = Sim.now + 4000; t5Log('timer started: fires in 4 s');
+  Sim.after(4000, () => { if (gen !== T5.timerGen || !T5.timerActive) return; T5.timerActive = false; t5Put('timer', 'Timer thread', 340, { timerGen: gen }); });
+};
+$('t5stop').onclick = () => { if (T5.timerActive) t5Log('timer stopped before it fired: nothing is posted'); else t5Log('stop: a callback already in the queue still runs'); T5.timerGen++; T5.timerActive = false; };
+$('t5close').onclick = () => {
+  if (T5.closed) { t5Init(); return; }
+  T5.closed = true; $('t5close').textContent = 'Reopen (reset)'; $('t5close').className = 'btn alt';
+  const b = T5.blocked.splice(0); b.forEach(x => { if (x.kind === 'req') T5.waiting = false; });
+  t5Log('queue closed. Queued messages are still handled, then get() says ABORTED.' + (b.length ? ' ' + b.length + ' blocked producer(s) released with ABORTED.' : ''));
+  t5Kick(); t5Draw();
+};
+
 /* ---------------- TAB 4: decision helper ---------------- */
 const COSTS = [
   ['Extra network hop', 'More latency and jitter; payloads pass through a middleman.'],
@@ -624,12 +828,13 @@ const state = { tab: 1 };
 function show(n) {
   state.tab = n;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', +t.dataset.t === n));
-  document.querySelectorAll('.panel').forEach((p, i) => p.classList.toggle('active', i + 1 === n));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'p' + n));
   Sim.clear();
   if (n === 1) { T1.flash = -1; t1Render(); }
   if (n === 2) { t2Init(); t2Test(); }
   if (n === 3) t3Init();
   if (n === 4) t4Update();
+  if (n === 5) t5Init();
   post();
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(+t.dataset.t));
