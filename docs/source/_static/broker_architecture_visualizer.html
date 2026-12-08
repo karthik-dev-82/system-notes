@@ -66,6 +66,9 @@
   .q select { width: 100%; }
   .verdict { border-left: 4px solid var(--burg); background: var(--soft); padding: 10px 14px; border-radius: 0 8px 8px 0; line-height: 1.55; }
   .verdict h3 { margin: 0 0 4px; font-family: Georgia, serif; font-weight: 400; font-size: 1.1rem; color: var(--burg); text-transform: none; letter-spacing: 0; }
+  body.solo h2, body.solo .lead, body.solo .tabs { display: none; }
+  body.solo .bar { justify-content: flex-end; margin-bottom: 8px; }
+  body.solo { padding-top: 8px; }
   @keyframes dash { to { stroke-dashoffset: -20; } }
   .newline { stroke: var(--red) !important; stroke-width: 2.4 !important; stroke-dasharray: 6 4; animation: dash .8s linear infinite; }
   @keyframes pulse { 0%,100% { opacity: 1 } 50% { opacity: .35 } }
@@ -1108,7 +1111,12 @@ $('speed').onchange = e => { Sim.speed = +e.target.value; };
 $('pause').onclick = () => { Sim.paused = !Sim.paused; $('pause').textContent = Sim.paused ? 'Resume' : 'Pause'; };
 function post() { try { window.parent.postMessage({ brokerVizHeight: Math.ceil(document.documentElement.getBoundingClientRect().height) }, '*'); } catch (e) {} }
 new ResizeObserver(post).observe(document.body);
-show(1);
+(function () {
+  const h = new URLSearchParams((location.hash || '').replace(/^#/, ''));
+  const n = parseInt(h.get('tab'), 10);
+  if (h.get('solo') === '1') document.body.classList.add('solo');
+  show(n >= 1 && n <= 7 ? n : 1);
+})();
 </script>
 </body>
 </html>

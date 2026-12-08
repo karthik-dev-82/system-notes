@@ -251,6 +251,11 @@ system-notes/
         ├── principal_leadership.rst
         ├── url_shortener_interactive.rst
         ├── message_broker_interactive.rst
+        ├── message_broker_queue_inprocess.rst
+        ├── message_broker_queue_workbench.rst
+        ├── message_broker_greenhouse.rst
+        ├── message_broker_delivery_access.rst
+        ├── message_broker_image_jobs.rst
         ├── bitcoin_mining_interactive.rst
         ├── bitcoin_distributed_ledgers_zcash.rst
         ├── spdlog_sinks_architecture.rst
