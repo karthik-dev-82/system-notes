@@ -75,15 +75,17 @@
 </head>
 <body>
 <h2>Message Brokers: Play With It</h2>
-<p class="lead">Five tabs. Start at "Why a broker?", then watch the two fictional stories run. Everything here is a simplified, slowed-down model, not a real broker.</p>
+<p class="lead">Seven tabs. Start at "Why a broker?", then watch the two fictional stories run. Everything here is a simplified, slowed-down model, not a real broker.</p>
 
 <div class="bar">
   <div class="tabs" role="tablist" id="tabs">
     <button class="tab active" role="tab" data-t="1">1 · Why a broker?</button>
     <button class="tab" role="tab" data-t="5">2 · Inside one process</button>
-    <button class="tab" role="tab" data-t="2">3 · Greenhouse (EMQX)</button>
-    <button class="tab" role="tab" data-t="3">4 · Image jobs (ZeroMQ)</button>
-    <button class="tab" role="tab" data-t="4">5 · Do I need one?</button>
+    <button class="tab" role="tab" data-t="6">3 · Play with a queue</button>
+    <button class="tab" role="tab" data-t="2">4 · Greenhouse (EMQX)</button>
+    <button class="tab" role="tab" data-t="7">5 · Delivery &amp; access</button>
+    <button class="tab" role="tab" data-t="3">6 · Image jobs (ZeroMQ)</button>
+    <button class="tab" role="tab" data-t="4">7 · Do I need one?</button>
   </div>
   <div class="speed">
     Speed
@@ -147,6 +149,59 @@
   </div>
 </section>
 
+<!-- ============ TAB 6: queue workbench ============ -->
+<section class="panel" id="p6">
+  <p class="note">You are the program. Press the buttons and watch what a queue does. Try: (1) get() on an empty queue with each timeout; (2) block both readers, then put one message; (3) fill the queue; (4) close it while a reader is blocked.</p>
+  <div class="controls">
+    <button class="btn green" id="t6put">Put a message</button>
+    <button class="btn" id="t6g0">Reader 1: get()</button>
+    <button class="btn" id="t6g1">Reader 2: get()</button>
+    <label>get() waits <select id="t6to"><option value="0">0 s (do not wait)</option><option value="3" selected>up to 3 s</option><option value="inf">forever</option></select></label>
+  </div>
+  <div class="controls">
+    <label>Queue size <select id="t6cap"><option>3</option><option selected>5</option><option>8</option></select></label>
+    <label>When full <select id="t6pol"><option value="reject">put is rejected</option><option value="block">put blocks until room</option></select></label>
+    <span class="sep"></span>
+    <button class="btn red" id="t6close">Close the queue</button>
+    <button class="btn alt" id="t6reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s6" viewBox="0 0 840 420" role="img" aria-label="A producer, a queue and two readers you control by hand"><g id="s6base"></g><g id="s6pk"></g></svg></div>
+  <div class="row">
+    <div class="card"><h3>What just happened</h3><div id="t6exp">Press "Put a message", then "Reader 1: get()".</div></div>
+    <div class="card"><h3>Event log</h3><div class="log" id="t6log"></div></div>
+  </div>
+</section>
+
+<!-- ============ TAB 7: delivery & access ============ -->
+<section class="panel" id="p7">
+  <p class="note">Three rules a broker can enforce: how hard it tries to deliver (QoS), whether subscribers share a stream or each get a copy, and who may publish what.</p>
+  <div class="controls">
+    <button class="btn green" id="t7pub">zone-07 publishes its own topic</button>
+    <label><input type="checkbox" id="t7auto"> Publish automatically</label>
+    <span class="sep"></span>
+    <label>Delivery level <select id="t7qos"><option value="0">QoS 0: at most once</option><option value="1" selected>QoS 1: at least once</option><option value="2">QoS 2: exactly once</option></select></label>
+    <label><input type="checkbox" id="t7drop"> Network drops a delivery or its ack</label>
+    <label>Two subscribers <select id="t7mode"><option value="normal">each get a copy</option><option value="shared">share one stream</option></select></label>
+  </div>
+  <div class="controls">
+    <button class="btn red" id="t7a1">zone-07 tries zone-03's topic</button>
+    <button class="btn red" id="t7a2">Browser tries to publish a reading</button>
+    <button class="btn alt" id="t7a3">Browser subscribes to zone-07</button>
+    <button class="btn alt" id="t7reset">Reset</button>
+  </div>
+  <div class="stage"><svg id="s7" viewBox="0 0 840 400" role="img" aria-label="A device and a browser connected through a broker with access rules to two subscribers"><g id="s7base"></g><g id="s7pk"></g></svg></div>
+  <div class="legend"><span><i style="background:#2f5d8a"></i>published reading</span><span><i style="background:#3d5c3d"></i>delivered copy</span><span><i style="background:#b0432a"></i>resend, drop or denial</span></div>
+  <div class="row">
+    <div class="card"><h3>Event log</h3><div class="log" id="t7log"></div></div>
+    <div class="card"><h3>Reading the levels</h3>
+      <div class="metric"><span><b>QoS 0</b> sent once, no ack</span><span>a drop is lost</span></div>
+      <div class="metric"><span><b>QoS 1</b> resent until acked</span><span>may arrive twice</span></div>
+      <div class="metric"><span><b>QoS 2</b> extra handshake</span><span>duplicate suppressed</span></div>
+      <div class="metric"><span><b>Shared</b> group splits the stream</span><span>one reader per message</span></div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ TAB 2 ============ -->
 <section class="panel" id="p2">
   <p class="note">Fan-out: every matching subscriber gets its own copy. Three zone devices publish; consumers subscribe with topic filters. <code>+</code> matches exactly one level.</p>
@@ -202,6 +257,10 @@
     <span class="sep"></span>
     <button class="btn red" id="t3restart">Restart the broker</button>
   </div>
+  <div class="controls">
+    <label><input type="checkbox" id="t3hb"> Workers send heartbeats</label>
+    <label>Broker pending-job limit <select id="t3lim"><option value="0">no limit</option><option value="4">4 jobs</option><option value="2">2 jobs</option></select></label>
+  </div>
   <div class="wgrid" id="t3w"></div>
   <div class="stage"><svg id="s3" viewBox="0 0 840 470" role="img" aria-label="Inspection stations, a broker process and GPU workers"><g id="s3base"></g><g id="s3pk"></g></svg></div>
   <div class="legend"><span><i style="background:#2f5d8a"></i>job</span><span><i style="background:#3d5c3d"></i>READY</span><span><i style="background:#7a2f3d"></i>result</span><span><i style="background:#a67c1f"></i>re-sent job (new attempt)</span></div>
@@ -212,6 +271,8 @@
       <div class="metric"><span>Lease expiries (job re-queued)</span><b id="m3b">0</b></div>
       <div class="metric"><span>Late duplicate results discarded</span><b id="m3c">0</b></div>
       <div class="metric"><span>Jobs silently lost to a dead worker</span><b id="m3d">0</b></div>
+      <div class="metric"><span>Dead workers noticed by missing heartbeats</span><b id="m3e">0</b></div>
+      <div class="metric"><span>BUSY replies (broker full, station backs off)</span><b id="m3f">0</b></div>
     </div>
   </div>
 </section>
@@ -553,15 +614,39 @@ function t3Init() {
   Sim.clear();
   Object.assign(T3, {
     epoch: 0, nextId: 1042, readyQ: [], pendingQ: [], leases: [], log: [],
-    stations: [{ n: 'Station A', y: 130, pend: [], done: 0 }, { n: 'Station B', y: 340, pend: [], done: 0 }],
+    stations: [{ n: 'Station A', y: 130, pend: [], done: 0, backoff: 0 }, { n: 'Station B', y: 340, pend: [], done: 0, backoff: 0 }],
     workers: [0, 1, 2].map(i => ({ i, n: 'Worker ' + (i + 1), y: [90, 235, 380][i], state: 'idle', job: null, text: 'idle' })),
-    accepted: new Set(), jobs: {}, expiries: 0, dups: 0, lost: 0
+    accepted: new Set(), jobs: {}, expiries: 0, dups: 0, lost: 0, early: 0, busy: 0
   });
+  T3.workers.forEach(w => { w.lastHb = Sim.now; w.suspect = false; });
   $('s3pk').innerHTML = ''; $('t3log').innerHTML = '';
   t3Buttons(); t3Draw(); t3Score();
   T3.workers.forEach((w, k) => Sim.after(300 + k * 350, () => t3Ready(w)));
   Sim.every(250, () => t3Draw());
-  Sim.every(2300, () => { if ($('t3auto').checked) t3Submit(Math.random() < .5 ? 0 : 1); });
+  Sim.every(1500, () => {
+    if (!$('t3hb').checked) return;
+    const ep = T3.epoch;
+    T3.workers.forEach(w => {
+      if (w.state === 'dead') return;
+      fly($('s3pk'), { x: 660, y: w.y }, { x: bxr, y: w.y }, { color: '#8a948a', label: 'HB', r: 4, dur: 600 }, () => {
+        if (ep !== T3.epoch) return;
+        w.lastHb = Sim.now;
+        T3.leases.filter(l => l.w === w && l.live).forEach(l => { l.deadline = Sim.now + LEASE; });
+      });
+    });
+  });
+  Sim.every(500, () => {
+    if (!$('t3hb').checked) return;
+    T3.workers.forEach(w => {
+      if (w.suspect || Sim.now - w.lastHb < 3400) return;
+      w.suspect = true; T3.early++;
+      T3.readyQ = T3.readyQ.filter(i => i !== w.i);
+      t3Log('No heartbeat from W' + (w.i + 1) + ' for 3 s: presumed dead, removed from the ready list.');
+      T3.leases.filter(l => l.w === w && l.live).forEach(l => t3Expire(l, 'Heartbeat missed'));
+      t3Draw(); t3Score();
+    });
+  });
+  Sim.every(2300, () => { if (!$('t3auto').checked) return; const si = Math.random() < .5 ? 0 : 1; if (T3.stations[si].backoff > 0) return; t3Submit(si); });
 }
 function t3Log(m) { addLog(T3.log, $('t3log'), m); }
 function t3Buttons() {
@@ -612,12 +697,13 @@ function t3Draw() {
     el('line', { x1: B3.x + B3.w, y1: w.y, x2: 660, y2: w.y, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
   });
 }
-function t3Score() { $('m3a').textContent = T3.accepted.size; $('m3b').textContent = T3.expiries; $('m3c').textContent = T3.dups; $('m3d').textContent = T3.lost; }
+function t3Score() { $('m3a').textContent = T3.accepted.size; $('m3b').textContent = T3.expiries; $('m3c').textContent = T3.dups; $('m3d').textContent = T3.lost; $('m3e').textContent = T3.early; $('m3f').textContent = T3.busy; }
 const bx = B3.x, bxr = B3.x + B3.w;
 function t3Ready(w) {
   const ep = T3.epoch;
   fly($('s3pk'), { x: 660, y: w.y }, { x: bxr, y: w.y }, { color: '#3d5c3d', label: 'READY', dur: 700 }, () => {
     if (ep !== T3.epoch) return;
+    w.suspect = false; w.lastHb = Sim.now;
     if (!T3.readyQ.includes(w.i)) T3.readyQ.push(w.i);
     t3Dispatch(); t3Draw();
   });
@@ -628,9 +714,25 @@ function t3Submit(si, again) {
   const ep = T3.epoch;
   fly($('s3pk'), { x: 170, y: s.y }, { x: bx, y: s.y }, { color: '#2f5d8a', label: '#' + job.id, dur: 800 }, () => {
     if (ep !== T3.epoch) return;
+    const lim = +$('t3lim').value;
+    if (lim && !T3.readyQ.length && T3.pendingQ.length >= lim) {
+      T3.busy++; t3Score();
+      t3Log('Broker full (' + lim + ' pending): BUSY for #' + job.id + '. Station ' + 'AB'[job.st] + ' keeps it, retries in 3 s and slows its capture.');
+      fly($('s3pk'), { x: bx, y: s.y }, { x: 170, y: s.y }, { color: '#a67c1f', label: 'BUSY', dur: 600 });
+      s.backoff++;
+      Sim.after(3000, () => { s.backoff = Math.max(0, s.backoff - 1); if (ep === T3.epoch && !T3.accepted.has(job.id)) t3Submit(job.st, job); });
+      return;
+    }
     T3.pendingQ.push(job); t3Dispatch(); t3Draw();
   });
   t3Draw();
+}
+function t3Expire(lease, why) {
+  if (!lease.live) return;
+  lease.live = false; T3.leases = T3.leases.filter(l => l !== lease); T3.expiries++;
+  t3Log(why + ': #' + lease.job.id + ' back in the queue (W' + (lease.w.i + 1) + ' no longer trusted)');
+  if (!T3.accepted.has(lease.job.id)) T3.pendingQ.unshift(lease.job);
+  t3Dispatch(); t3Draw(); t3Score();
 }
 function t3Dispatch() {
   while (T3.readyQ.length && T3.pendingQ.length) {
@@ -640,13 +742,12 @@ function t3Dispatch() {
     const lease = { job, w, deadline: Sim.now + LEASE, live: true };
     T3.leases.push(lease);
     const ep = T3.epoch;
-    Sim.after(LEASE, () => {
+    const arm = () => Sim.after(Math.max(1, lease.deadline - Sim.now), () => {
       if (ep !== T3.epoch || !lease.live) return;
-      lease.live = false; T3.leases = T3.leases.filter(l => l !== lease); T3.expiries++;
-      t3Log('Lease for #' + job.id + ' on W' + (w.i + 1) + ' expired → back in the queue (W' + (w.i + 1) + ' no longer trusted)');
-      if (!T3.accepted.has(job.id)) { T3.pendingQ.unshift(job); }
-      t3Dispatch(); t3Draw(); t3Score();
+      if (lease.deadline > Sim.now + 1) { arm(); return; }
+      t3Expire(lease, 'Lease expired');
     });
+    arm();
     fly($('s3pk'), { x: bxr, y: w.y }, { x: 660, y: w.y }, { color: job.attempt > 1 ? '#a67c1f' : '#2f5d8a', label: '#' + job.id + (job.attempt > 1 ? ' try ' + job.attempt : ''), dur: 800 }, () => {
       if (w.state === 'dead') { T3.lost++; t3Log('#' + job.id + ' sent to W' + (w.i + 1) + ': silence. It said READY, but it was dead.'); t3Score(); t3Draw(); return; }
       w.job = job; t3Draw();
@@ -670,6 +771,7 @@ function t3Dispatch() {
     });
   }
 }
+$('t3hb').onchange = () => { T3.workers.forEach(w => { w.lastHb = Sim.now; }); t3Log($('t3hb').checked ? 'Heartbeats on: a silent worker is noticed within ~3 s; a slow one keeps its lease alive.' : 'Heartbeats off: only lease expiry catches a dead worker.'); };
 $('t3a').onclick = () => t3Submit(0);
 $('t3b').onclick = () => t3Submit(1);
 $('t3restart').onclick = () => {
@@ -786,6 +888,168 @@ $('t5close').onclick = () => {
   t5Kick(); t5Draw();
 };
 
+/* ---------------- TAB 6: queue workbench ---------------- */
+const T6 = {}; const Q6X = 290, Q6W = 280;
+function t6Init() {
+  Sim.clear();
+  Object.assign(T6, { q: [], cap: +$('t6cap').value, closed: false, next: 1, log: [], blockedPut: [], tok: 0,
+    readers: [{ n: 'Reader 1', y: 110, state: 'idle', txt: 'idle', deadline: 0 }, { n: 'Reader 2', y: 310, state: 'idle', txt: 'idle', deadline: 0 }] });
+  $('s6pk').innerHTML = ''; $('t6log').innerHTML = ''; $('t6exp').textContent = 'Press "Put a message", then "Reader 1: get()".';
+  $('t6close').disabled = false; t6Draw();
+  Sim.every(250, () => t6Draw());
+}
+function t6Say(logMsg, explain) { addLog(T6.log, $('t6log'), logMsg); if (explain) $('t6exp').textContent = explain; }
+function t6Draw() {
+  const g = $('s6base'); g.innerHTML = '';
+  box(g, 20, 175, 130, 70, { fill: '#e6edf5', stroke: '#2f5d8a' });
+  el('text', { x: 85, y: 205, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, 'Producer');
+  el('text', { x: 85, y: 224, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: T6.blockedPut.length ? '#b0432a' : '#5c675d' }, g, T6.blockedPut.length ? 'BLOCKED in put()' : 'calls put()');
+  el('line', { x1: 150, y1: 210, x2: Q6X, y2: 210, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g);
+  el('text', { x: Q6X + Q6W / 2, y: 160, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: T6.closed ? '#b0432a' : '#7a2f3d' }, g, T6.closed ? 'Queue (CLOSED)' : 'Queue (first in, first out)');
+  box(g, Q6X, 175, Q6W, 70, { fill: '#efe3e5', stroke: T6.closed ? '#b0432a' : '#7a2f3d', sw: 2.5 });
+  const sw = (Q6W - 16) / T6.cap;
+  for (let i = 0; i < T6.cap; i++) {
+    const m = T6.q[i];
+    box(g, Q6X + 8 + i * sw, 185, sw - 6, 50, { fill: m ? '#fff' : '#f7f6f2', stroke: m ? '#2f5d8a' : '#d8d4c8', sw: m ? 2.5 : 1.2, dash: m ? '' : '3 3' });
+    if (m) el('text', { x: Q6X + 8 + i * sw + (sw - 6) / 2, y: 215, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700, fill: '#2f5d8a' }, g, m.label);
+  }
+  el('text', { x: Q6X + 14, y: 262, 'font-size': 10.5, fill: '#5c675d' }, g, 'next out');
+  el('text', { x: Q6X + Q6W - 14, y: 262, 'text-anchor': 'end', 'font-size': 10.5, fill: '#5c675d' }, g, 'newest in');
+  el('text', { x: Q6X + Q6W / 2, y: 282, 'text-anchor': 'middle', 'font-size': 11 }, g, T6.q.length + ' of ' + T6.cap + ' used');
+  T6.readers.forEach(r => {
+    el('line', { x1: Q6X + Q6W, y1: 210, x2: 660, y2: r.y, stroke: '#9aa89a', 'stroke-width': 1.4 }, g);
+    const waiting = r.state === 'waiting';
+    box(g, 660, r.y - 45, 160, 90, { fill: waiting ? '#f6efdc' : '#e4eee4', stroke: waiting ? '#a67c1f' : '#3d5c3d', sw: waiting ? 3 : 2 });
+    el('text', { x: 740, y: r.y - 20, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: waiting ? '#a67c1f' : '#3d5c3d' }, g, r.n);
+    let t = r.txt;
+    if (waiting) t = r.deadline === Infinity ? 'blocked in get(): forever' : 'blocked: ' + Math.max(0, (r.deadline - Sim.now) / 1000).toFixed(1) + ' s left';
+    el('text', { x: 740, y: r.y + 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, g, t.length > 26 ? t.slice(0, 26) : t);
+    if (t.length > 26) el('text', { x: 740, y: r.y + 20, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 700 }, g, t.slice(26));
+  });
+}
+function t6Release() { if (T6.blockedPut.length && T6.q.length < T6.cap) { const b = T6.blockedPut.shift(); T6.q.push(b); t6Say('Room made: the blocked put() of ' + b.label + ' finishes.'); } }
+function t6Give(r, m) {
+  r.state = 'receiving'; r.txt = 'receiving ' + m.label;
+  fly($('s6pk'), { x: Q6X + Q6W, y: 210 }, { x: 660, y: r.y }, { color: '#2f5d8a', label: m.label, dur: 700 }, () => { r.state = 'idle'; r.txt = 'got ' + m.label; t6Draw(); });
+}
+function t6Put() {
+  if (T6.closed) { t6Say('put() on a closed queue: refused (ABORTED)', 'A closed queue refuses new messages at once. Nothing was queued.'); return; }
+  if (T6.blockedPut.length) { t6Say('The producer is already blocked in put()', 'The producer thread is stuck, so it cannot call put() again until a reader makes room.'); return; }
+  const m = { label: 'm' + T6.next++ };
+  fly($('s6pk'), { x: 150, y: 210 }, { x: Q6X, y: 210 }, { color: '#2f5d8a', label: m.label, dur: 650 }, () => {
+    if (T6.closed) { t6Say(m.label + ' arrived but the queue is closed'); return; }
+    const r = T6.readers.find(x => x.state === 'waiting');
+    if (r && !T6.q.length) {
+      t6Say(m.label + ' goes straight to ' + r.n + ', who was blocked in get()', 'A reader was already waiting, so the message skips the shelf and wakes exactly one reader, the one waiting. With two blocked readers, only one gets each message.');
+      r.deadline = 0; r.state = 'receiving'; t6Give(r, m);
+    } else if (T6.q.length >= T6.cap) {
+      if ($('t6pol').value === 'reject') t6Say(m.label + ' REJECTED: queue full', 'The queue is full, so put() fails and the producer is told. The message is gone unless the producer keeps it and tries again.');
+      else { T6.blockedPut.push(m); t6Say('Queue full: producer blocks holding ' + m.label, 'put() waits for room. The producer thread does nothing else until a reader takes a message.'); }
+    } else { T6.q.push(m); t6Say(m.label + ' queued (' + T6.q.length + '/' + T6.cap + ')', 'The message waits at the back of the line. Messages leave in the order they arrived.'); }
+    t6Draw();
+  });
+}
+function t6Get(i) {
+  const r = T6.readers[i], mode = $('t6to').value;
+  if (r.state !== 'idle') { t6Say(r.n + ' is busy (' + r.state + ')'); return; }
+  if (T6.q.length) {
+    const m = T6.q.shift(); t6Say(r.n + ' get() → ' + m.label, 'get() returns the oldest message at once. If the producer was blocked, it can now finish.'); t6Give(r, m); t6Release();
+  } else if (T6.closed) {
+    r.txt = 'ABORTED'; t6Say(r.n + ' get() → ABORTED', 'The queue is closed and empty, so get() returns ABORTED immediately, whatever timeout you chose. The reader should stop.');
+  } else if (mode === '0') {
+    r.txt = 'NONE (returned at once)'; t6Say(r.n + ' get(0) → NONE', 'A zero timeout never waits: empty means NONE right now. Good for polling, bad if you needed to wait.');
+  } else {
+    r.state = 'waiting'; r.deadline = mode === 'inf' ? Infinity : Sim.now + 3000; const tok = ++T6.tok; r.tok = tok;
+    t6Say(r.n + ' blocks in get()' + (mode === 'inf' ? ' forever' : ' for up to 3 s'), 'The queue is empty, so the reader sleeps inside get(). It wakes for a message, for the timeout, or when the queue is closed.');
+    if (mode !== 'inf') Sim.after(3000, () => { if (r.state === 'waiting' && r.tok === tok) { r.state = 'idle'; r.txt = 'NONE (timed out)'; t6Say(r.n + ' get() → NONE after 3 s', 'Nothing arrived in time. NONE here means "no message yet", not "the queue is finished".'); t6Draw(); } });
+  }
+  t6Draw();
+}
+$('t6put').onclick = t6Put; $('t6g0').onclick = () => t6Get(0); $('t6g1').onclick = () => t6Get(1);
+$('t6cap').onchange = t6Init; $('t6reset').onclick = t6Init;
+$('t6close').onclick = () => {
+  if (T6.closed) return;
+  T6.closed = true; $('t6close').disabled = true;
+  let n = 0; T6.readers.forEach(r => { if (r.state === 'waiting') { r.state = 'idle'; r.txt = 'ABORTED'; r.deadline = 0; n++; } });
+  const b = T6.blockedPut.splice(0).length;
+  t6Say('Queue closed: ' + n + ' blocked reader(s) released' + (b ? ', blocked producer released' : ''), 'close() wakes every blocked reader with ABORTED. Messages already on the shelf can still be fetched. Then readers see ABORTED and should stop. Join them before freeing the queue.');
+  t6Draw();
+};
+
+/* ---------------- TAB 7: delivery levels, shared subscriptions, access ---------------- */
+const T7 = {}; const B7X = 330, B7W = 170, S7X = 650;
+function t7Init() {
+  Sim.clear();
+  Object.assign(T7, { seq: 0, rr: 0, flip: 0, denied: 0, allowed: 0, log: [],
+    subs: [{ n: 'Subscriber A', y: 110, got: 0, dup: 0, lost: 0, supp: 0, flip: 0 }, { n: 'Subscriber B', y: 290, got: 0, dup: 0, lost: 0, supp: 0, flip: 0 }] });
+  $('s7pk').innerHTML = ''; $('t7log').innerHTML = '';
+  t7Draw();
+  Sim.every(2200, () => { if ($('t7auto').checked) t7Publish(); });
+}
+function t7Say(m) { addLog(T7.log, $('t7log'), m); }
+function t7Draw() {
+  const g = $('s7base'); g.innerHTML = '';
+  box(g, 20, 78, 130, 64, { fill: '#e6edf5', stroke: '#2f5d8a' });
+  el('text', { x: 85, y: 105, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, 'zone-07 device');
+  el('text', { x: 85, y: 124, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'sensor');
+  box(g, 20, 258, 130, 64, { fill: '#e6edf5', stroke: '#2f5d8a' });
+  el('text', { x: 85, y: 285, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#2f5d8a' }, g, 'Grower browser');
+  el('text', { x: 85, y: 304, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, 'a person');
+  [110, 290].forEach(y => el('line', { x1: 150, y1: y, x2: B7X, y2: y, stroke: '#b8c4b8', 'stroke-width': 1.4 }, g));
+  box(g, B7X, 30, B7W, 340, { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 });
+  el('text', { x: B7X + B7W / 2, y: 58, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 15, fill: '#7a2f3d' }, g, 'Broker');
+  el('text', { x: B7X + 12, y: 100, 'font-size': 10.5, 'font-weight': 700, fill: '#7a2f3d' }, g, 'ACCESS RULES');
+  ['device zone-07 may publish:', '  .../zone-07/telemetry only', 'browser may subscribe:', '  site-a/+/telemetry', 'browser may publish: nothing'].forEach((t, i) =>
+    el('text', { x: B7X + 12, y: 120 + i * 17, 'font-size': 10.5, fill: '#1c231d', 'font-family': 'ui-monospace,Menlo,monospace' }, g, t));
+  el('text', { x: B7X + 12, y: 240, 'font-size': 11.5, fill: '#3d5c3d', 'font-weight': 700 }, g, 'allowed: ' + T7.allowed);
+  el('text', { x: B7X + 12, y: 260, 'font-size': 11.5, fill: T7.denied ? '#b0432a' : '#1c231d', 'font-weight': 700 }, g, 'denied: ' + T7.denied);
+  el('text', { x: B7X + 12, y: 292, 'font-size': 10.5, fill: '#5c675d' }, g, $('t7mode').value === 'shared' ? 'group: $share/historians/...' : 'plain subscriptions');
+  T7.subs.forEach(s => {
+    el('line', { x1: B7X + B7W, y1: s.y, x2: S7X, y2: s.y, stroke: '#9aa89a', 'stroke-width': 1.6 }, g);
+    box(g, S7X, s.y - 50, 180, 100, { fill: '#e4eee4', stroke: '#3d5c3d' });
+    el('text', { x: S7X + 90, y: s.y - 26, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 13, fill: '#3d5c3d' }, g, s.n);
+    el('text', { x: S7X + 90, y: s.y - 6, 'text-anchor': 'middle', 'font-size': 12, 'font-weight': 700 }, g, 'received: ' + s.got);
+    el('text', { x: S7X + 90, y: s.y + 12, 'text-anchor': 'middle', 'font-size': 11, fill: s.dup ? '#b0432a' : '#5c675d' }, g, 'duplicates: ' + s.dup);
+    el('text', { x: S7X + 90, y: s.y + 28, 'text-anchor': 'middle', 'font-size': 11, fill: s.lost ? '#b0432a' : '#5c675d' }, g, 'lost: ' + s.lost + ' · suppressed: ' + s.supp);
+  });
+}
+function t7Publish() {
+  const m = { seq: ++T7.seq };
+  fly($('s7pk'), { x: 150, y: 110 }, { x: B7X, y: 110 }, { color: '#2f5d8a', label: '#' + m.seq, dur: 700 }, () => {
+    T7.allowed++;
+    const targets = $('t7mode').value === 'shared' ? [T7.subs[T7.rr++ % 2]] : T7.subs;
+    t7Say('#' + m.seq + ' → ' + targets.map(s => s.n.slice(-1)).join(' and ') + ($('t7mode').value === 'shared' ? ' (the group shares the stream)' : ' (each subscriber gets a copy)'));
+    targets.forEach(s => t7Deliver(s, m));
+    t7Draw();
+  });
+}
+function t7Deliver(s, m) {
+  const qos = +$('t7qos').value, drop = $('t7drop').checked, mid = (B7X + B7W + S7X) / 2;
+  if (drop && qos === 0 && (s.flip++ % 2 === 0)) {
+    fly($('s7pk'), { x: B7X + B7W, y: s.y }, { x: mid, y: s.y }, { color: '#b0432a', label: '✗ dropped', dur: 500 });
+    s.lost++; t7Say('QoS 0: #' + m.seq + ' to ' + s.n.slice(-1) + ' dropped. Nobody retries.'); t7Draw(); return;
+  }
+  fly($('s7pk'), { x: B7X + B7W, y: s.y }, { x: S7X, y: s.y }, { color: '#3d5c3d', label: '#' + m.seq, dur: 700 }, () => {
+    s.got++; t7Draw();
+    if (drop && qos === 1) Sim.after(1200, () => {
+      t7Say('QoS 1: ack for #' + m.seq + ' lost, so the broker sends it again');
+      fly($('s7pk'), { x: B7X + B7W, y: s.y }, { x: S7X, y: s.y }, { color: '#b0432a', label: 'resend', dur: 700 }, () => { s.dup++; t7Draw(); });
+    });
+    if (drop && qos === 2) Sim.after(1200, () => { s.supp++; t7Say('QoS 2: repeated #' + m.seq + ' recognised and suppressed by the handshake'); t7Draw(); });
+  });
+}
+function t7Deny(y, label, why) {
+  fly($('s7pk'), { x: 150, y }, { x: B7X, y }, { color: '#2f5d8a', label, dur: 650 }, () => {
+    T7.denied++; t7Say('DENIED: ' + why); t7Draw();
+    fly($('s7pk'), { x: B7X, y }, { x: 150, y }, { color: '#b0432a', label: '✗ denied', dur: 600 });
+  });
+}
+$('t7pub').onclick = t7Publish;
+$('t7a1').onclick = () => t7Deny(110, 'zone-03', 'zone-07 may publish only on its own topic, so zone-03 data was refused');
+$('t7a2').onclick = () => t7Deny(290, 'reading', 'a browser may only subscribe, so it cannot pose as a sensor');
+$('t7a3').onclick = () => fly($('s7pk'), { x: 150, y: 290 }, { x: B7X, y: 290 }, { color: '#3d5c3d', label: 'SUBSCRIBE', dur: 650 }, () => { T7.allowed++; t7Say('allowed: a browser may subscribe to authorized zones'); t7Draw(); });
+$('t7reset').onclick = t7Init; $('t7mode').onchange = () => t7Draw();
+
 /* ---------------- TAB 4: decision helper ---------------- */
 const COSTS = [
   ['Extra network hop', 'More latency and jitter; payloads pass through a middleman.'],
@@ -835,6 +1099,8 @@ function show(n) {
   if (n === 3) t3Init();
   if (n === 4) t4Update();
   if (n === 5) t5Init();
+  if (n === 6) t6Init();
+  if (n === 7) t7Init();
   post();
 }
 document.querySelectorAll('.tab').forEach(t => t.onclick = () => show(+t.dataset.t));

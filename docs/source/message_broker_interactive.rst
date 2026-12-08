@@ -178,16 +178,17 @@ invented.
 Play With It
 ------------------
 
-Five tabs. Tab 1 shows the core idea. Tab 2 shrinks a queue down to one
-program. Tabs 3 and 4 run the two stories. Tab 5 helps you decide
-whether you need a broker at all. Use the speed
+Seven tabs. Tab 1 shows the core idea. Tab 2 shrinks a queue down to one
+program, and tab 3 lets you drive one by hand. Tabs 4 and 6 run the two
+stories, and tab 5 covers delivery levels and access rules. Tab 7 helps
+you decide whether you need a broker at all. Use the speed
 control and Pause to read each message.
 
 .. raw:: html
 
    <iframe id="brokerViz" src="_static/broker_architecture_visualizer.html"
            title="Message broker architecture visualizer"
-           style="width:100%; height:1700px; border:1px solid #cdd6cc; border-radius:4px; background:#eef1ee;"
+           style="width:100%; height:1900px; border:1px solid #cdd6cc; border-radius:4px; background:#eef1ee;"
            loading="lazy"></iframe>
    <script>
    window.addEventListener('message', function (e) {
@@ -271,6 +272,29 @@ the same costs (a hidden delay, a limit to size, a shutdown order to
 get right). It also shows the cheapest answer to "do I need a broker?":
 sometimes a queue in the same program is enough.
 
+Play With a Queue
+----------------------
+
+Tab 3 hands you the controls. You press *Put*, and two readers press
+*get()*. Nothing is automatic, so you can see exactly what each call
+does. The analogy: a **sandwich shop counter**. Orders go on a rail in
+the order they arrive; two cooks take the oldest ticket.
+
+Things to try in tab 3:
+
+#. Set the wait to **0 s** and press ``get()`` on the empty queue. You
+   get ``NONE`` at once. A zero timeout never waits.
+#. Set the wait to **forever**, block both readers, then put one
+   message. **Exactly one** reader wakes. A message is handled once,
+   which is what separates a queue from fan-out.
+#. Put several messages, then ``get()`` them. They leave in the order
+   they arrived.
+#. Fill the queue. With "put is rejected" you get an error back. With
+   "put blocks" the producer freezes until a reader makes room.
+#. Block a reader, then **close** the queue. The reader wakes with
+   ``ABORTED`` instead of waiting forever. ``NONE`` means "nothing yet";
+   ``ABORTED`` means "this queue is finished, stop".
+
 Story 1: The Greenhouse (EMQX)
 -----------------------------------
 
@@ -306,7 +330,7 @@ device. That is up to 40 × 3 = 120 producer-to-consumer relationships
 are the *application's* fields, used to spot duplicates, gaps and old
 data. The broker gives them no meaning.
 
-Things to try in tab 3:
+Things to try in tab 4:
 
 #. Add the energy-analysis subscriber and watch "devices reconfigured"
    stay at 0.
@@ -348,6 +372,39 @@ Things to try in tab 3:
 * TLS, plus topic access rules: a device may publish its own telemetry
   only; a browser may read authorized zones but cannot pose as a sensor.
 
+Delivery Levels, Shared Subscriptions and Access
+-----------------------------------------------------
+
+Tab 5 isolates three rules that sit on top of basic publish and subscribe.
+
+**Delivery level (QoS).** Think of three ways to send a parcel. QoS 0
+is a postcard: dropped in the box, no receipt, if it is lost it is
+lost. QoS 1 is registered mail: you keep resending until you get a
+receipt, so the recipient can get it twice. QoS 2 adds a second
+handshake so a repeat is recognised and suppressed. Higher levels cost
+more messages and time. The animation applies the level to the last hop
+only; in real MQTT a message's effective level is the lower of the
+publisher's and the subscriber's.
+
+**Shared subscriptions.** Normally two subscribers each get a copy. A
+shared group (written ``$share/<group>/<topic filter>`` in MQTT 5) makes
+them split the stream, so each message goes to one member. That is a
+cheap way to spread load across, say, two historians. It is the
+work-distribution idea again, but without leases or results.
+
+**Access control.** The broker can refuse a publish. A device may
+write only its own topic; a browser may read but not write. Without
+this, anyone who can connect could pose as a sensor.
+
+Things to try in tab 5:
+
+#. Tick "Network drops a delivery or its ack" and compare the three
+   levels. QoS 0 loses messages, QoS 1 duplicates them, QoS 2 suppresses
+   the repeat.
+#. Switch the subscribers to "share one stream" and publish four times.
+   Each gets two.
+#. Press the two red buttons and watch the broker refuse them.
+
 Story 2: Image Jobs (ZeroMQ)
 ---------------------------------
 
@@ -371,7 +428,7 @@ Jobs carry an image *reference* and checksum (the image sits in a shared
 store), plus ``job_id``, ``model_version`` and a deadline. Results can
 come back out of order, so stations match them by ``job_id``.
 
-Things to try in tab 4:
+Things to try in tab 6:
 
 #. Watch two jobs finish out of order.
 #. **Kill** a worker while it is idle. It already said ``READY``, so the
@@ -382,6 +439,16 @@ Things to try in tab 4:
    redoes the job, then the slow one finally answers. The station keeps
    the first result and discards the duplicate. A timeout does not prove
    the first worker stopped.
+#. Tick **Workers send heartbeats**, then kill a worker. A heartbeat is
+   a small "still alive" message. Silence for about 3 seconds marks the
+   worker dead and re-queues its job, much sooner than waiting out the
+   lease. Now make a worker *slow*: its heartbeats keep arriving, so its
+   lease is extended and nobody repeats its job. Heartbeats tell dead
+   from slow.
+#. Set the **pending-job limit** to 2 and let the stations run. When the
+   broker is full it answers BUSY, and the station keeps the job, waits,
+   retries and slows its own capture. The limit pushes the problem back
+   to the senders instead of letting a queue grow without bound.
 #. **Restart the broker.** Its queues vanish. Stations resubmit
    unfinished jobs and workers re-register. Nothing in ZeroMQ saved them
    for you.
@@ -509,7 +576,7 @@ Seven Questions Before Choosing
 #. Who operates it: access control, upgrades, monitoring, recovery?
 
 Choose the distribution and failure semantics first, then the
-technology. Tab 5 of the visualizer walks through this.
+technology. Tab 7 of the visualizer walks through this.
 
 What the Animation Simplifies
 ----------------------------------
@@ -524,8 +591,14 @@ What the Animation Simplifies
   session expiry, per-client limits and storage rules.
 * Message delivery is drawn as one clean hop; real networks drop, delay
   and reorder.
-* The ZeroMQ story shows leases but not heartbeats, admission control or
-  high-water marks, though the notes above say a real design needs them.
+* The ZeroMQ story's heartbeats and BUSY replies are simple versions.
+  Real designs tune the intervals, add jitter and handle a worker that
+  heartbeats while its job is stuck. Socket high-water marks (the
+  library's own buffer limits) are not drawn.
+* QoS here covers one hop, and QoS 2 is shown as "duplicate suppressed"
+  without its full four-step handshake. Shared subscriptions are
+  round-robin; real brokers offer other strategies.
+* The queue workbench has two readers and no priorities.
 * The numbers (5-second readings, 7-second leases, six stations) are
   made up for the story.
 
