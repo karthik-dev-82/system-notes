@@ -181,6 +181,9 @@ system-notes/
         ├── tcp_udp_interactive.rst
         ├── tcp_congestion_control_interactive.rst
         ├── docker_dev_environment.rst
+        ├── docker_dev_files.rst
+        ├── docker_dev_filesystem.rst
+        ├── docker_dev_workflows.rst
         ├── linux_devices.rst
         ├── usb_binding_interactive.rst
         ├── tty_sessions_interactive.rst
@@ -214,6 +217,9 @@ system-notes/
         ├── unicode_utf8_encoding.rst
         ├── base64_encoding.rst
         ├── databases_postgresql_mongodb_redis.rst
+        ├── databases_data_organization.rst
+        ├── databases_tradeoffs_indexes.rst
+        ├── databases_practice.rst
         ├── db_country_dataset.rst
         ├── db_index_scan_interactive.rst
         ├── db_redis_structures_interactive.rst
@@ -248,6 +254,12 @@ system-notes/
         ├── cdn_interactive.rst
         ├── resilience_patterns_interactive.rst
         ├── system_design.rst
+        ├── system_design_chat.rst
+        ├── system_design_news_feed.rst
+        ├── system_design_notifications.rst
+        ├── system_design_robot_fleet.rst
+        ├── system_design_rate_limiter.rst
+        ├── system_design_file_sync.rst
         ├── principal_leadership.rst
         ├── url_shortener_interactive.rst
         ├── message_broker_interactive.rst
