@@ -150,17 +150,41 @@ This page uses placeholders (``<sdk>``, ``<machine>``, ``<distro>``,
 ``libfoo``) so it applies to any Yocto SDK. Nothing here is specific to one
 company or product.
 
-.. note::
+Terms Used Here
+-----------------
 
-   Terms used here. **Yocto Project**: a set of tools and metadata for
-   building custom embedded Linux systems. **OpenEmbedded**: the build
-   framework and metadata that Yocto is based on. **BitBake**: the engine
-   that runs the builds. **Recipe**: a file that describes how to build one
-   piece of software. **SDK**: a package of cross tools and target files made
-   from an image. **Sysroot**: a folder that is used as the root ``/`` for
-   some purpose. **colcon**: ROS 2's standard build tool (I won't guess what
-   the name stands for). **CMake**: the build-file generator that colcon
-   calls for each C++ package.
+.. list-table::
+   :class: longtable
+   :header-rows: 1
+   :widths: 20 48 32
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Yocto Project**
+     - A set of tools and metadata for building custom embedded Linux systems.
+     - A factory kit for making your own operating system
+   * - **OpenEmbedded**
+     - The build framework and metadata that Yocto is based on.
+     - The engine design the factory kit is built from
+   * - **BitBake**
+     - The engine that runs the builds.
+     - The factory foreman who follows the recipes
+   * - **Recipe**
+     - A file that describes how to build one piece of software.
+     - One recipe card in a cookbook
+   * - **SDK**
+     - A package of cross tools and target files made from an image.
+     - A take-home workshop kit
+   * - **Sysroot**
+     - A folder that is used as the root ``/`` for some purpose.
+     - A model house of the target's filesystem
+   * - **colcon**
+     - ROS 2's standard build tool. (I don't know what the name stands for.)
+     - A site manager who builds each package in the right order
+   * - **CMake**
+     - The build-file generator that colcon calls for each C++ package.
+     - The blueprint writer each builder asks for instructions
 
 Standard, Shortcut or Your Choice?
 ------------------------------------
