@@ -1,5 +1,5 @@
-Greenhouse (EMQX): Play With It
-===============================
+Greenhouse (MQTT Broker): Play With It
+======================================
 
 .. raw:: html
 
@@ -165,7 +165,7 @@ credentials and retry rules. Add the energy service and you touch every
 device. That is up to 40 × 3 = 120 producer-to-consumer relationships
 (a count of logical links, not necessarily TCP connections).
 
-**With EMQX**, devices publish once; consumers subscribe by topic.
+**With an MQTT broker**, devices publish once; consumers subscribe by topic.
 
 .. list-table::
    :class: longtable

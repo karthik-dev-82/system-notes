@@ -85,7 +85,7 @@
     <button class="tab active" role="tab" data-t="1">1 · Why a broker?</button>
     <button class="tab" role="tab" data-t="5">2 · Inside one process</button>
     <button class="tab" role="tab" data-t="6">3 · Play with a queue</button>
-    <button class="tab" role="tab" data-t="2">4 · Greenhouse (EMQX)</button>
+    <button class="tab" role="tab" data-t="2">4 · Greenhouse (MQTT)</button>
     <button class="tab" role="tab" data-t="7">5 · Delivery &amp; access</button>
     <button class="tab" role="tab" data-t="3">6 · Image jobs (ZeroMQ)</button>
     <button class="tab" role="tab" data-t="4">7 · Do I need one?</button>
@@ -1072,7 +1072,7 @@ function t4Update() {
     title = 'Probably direct request and reply';
     body = 'A broker spreads messages around. You want one specific service to answer you, and an intermediary adds a hop without removing much work.';
   } else if (who === 'all') {
-    if (off === 'drop') { title = 'Publish/subscribe broker'; body = 'Fan-out with no catch-up is the simplest case. Think EMQX-style MQTT with fire-and-forget or QoS 1 delivery.'; }
+    if (off === 'drop') { title = 'Publish/subscribe broker'; body = 'Fan-out with no catch-up is the simplest case. Think MQTT with fire-and-forget or QoS 1 delivery.'; }
     else if (off === 'latest') { title = 'Publish/subscribe broker with a retained value'; body = 'New subscribers get the latest value instantly. Remember a retained message is one value per topic, not a history. Show its timestamp and mark it stale.'; }
     else if (off === 'queue') { title = 'Publish/subscribe broker with persistent sessions'; body = 'A subscriber that reconnects can catch up, but only within session expiry and queue limits. Size those on purpose, and keep device-side storage if long outages must lose nothing.'; }
     else { title = 'A durable log, not just a broker'; body = 'Replay means keeping history. A queue forgets a message once it is consumed. Look at a replayable event log (Kafka-style systems are the usual example; that example is my addition) or write to a database.'; }

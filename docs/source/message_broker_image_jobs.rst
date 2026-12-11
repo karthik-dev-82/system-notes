@@ -165,7 +165,7 @@ and busy, and where to retry. Two stations can pick the same
 squinting at the queues, versus one person at the door pointing each
 shopper to a free cashier.
 
-**ZeroMQ is not a packaged equivalent of EMQX.** It is a library that
+**ZeroMQ is not a packaged equivalent of an MQTT broker.** It is a library that
 also supports brokerless designs. Here we deliberately build a small
 broker process from ROUTER and DEALER sockets: you write the ready-worker
 queue and the routing. Workers send ``READY`` when they can take work.

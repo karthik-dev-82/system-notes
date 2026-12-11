@@ -165,8 +165,8 @@ invented.
    * - **MQTT**
      - A lightweight publish/subscribe protocol
      - A noticeboard with simple rules: post on a topic, subscribers read it
-   * - **EMQX**
-     - A broker product that speaks MQTT. Its site describes it as "The Unified MQTT Platform for AI and IoT Data Streaming". I do not know what the name EMQX stands for
+   * - **MQTT broker**
+     - A server that receives MQTT messages and hands them to subscribers. Products include Mosquitto and EMQX; the ideas on these pages are the same for any of them
      - The noticeboard's caretaker who runs the board for everyone
    * - **ZeroMQ**
      - A messaging *library*, not a ready-made broker
@@ -228,8 +228,8 @@ Each part has its own page with its own demo and short notes.
   what to do when it fills.
 * :doc:`message_broker_queue_workbench`: drive a queue by hand and see
   timeouts, order and shutdown.
-* :doc:`message_broker_greenhouse`: one reading, many listeners (MQTT
-  with EMQX), including what survives an outage.
+* :doc:`message_broker_greenhouse`: one reading, many listeners (an MQTT
+  broker), including what survives an outage.
 * :doc:`message_broker_delivery_access`: delivery levels, shared
   subscriptions and who may publish.
 * :doc:`message_broker_image_jobs`: each job to exactly one worker
@@ -257,7 +257,7 @@ Side by Side
    :widths: 22 39 39
 
    * - Question
-     - Greenhouse (EMQX)
+     - Greenhouse (MQTT broker)
      - Image jobs (ZeroMQ)
    * - Producer intention
      - Announce a measurement
