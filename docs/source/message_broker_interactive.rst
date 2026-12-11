@@ -166,7 +166,7 @@ invented.
      - A lightweight publish/subscribe protocol
      - A noticeboard with simple rules: post on a topic, subscribers read it
    * - **MQTT broker**
-     - A server that receives MQTT messages and hands them to subscribers. Products include Mosquitto and EMQX; the ideas on these pages are the same for any of them
+     - A server that receives MQTT messages and hands them to subscribers. The ideas on these pages are the same whichever broker product you use
      - The noticeboard's caretaker who runs the board for everyone
    * - **ZeroMQ**
      - A messaging *library*, not a ready-made broker
