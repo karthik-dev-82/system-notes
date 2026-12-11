@@ -436,7 +436,7 @@ const SUBX = 650, BRX = 330, BRW = 170;
 function t2Draw() {
   const g = $('s2base'); g.innerHTML = '';
   box(g, BRX, 40, BRW, 440, T2.up ? { fill: '#efe3e5', stroke: '#7a2f3d', sw: 2.5 } : { fill: '#ecebe6', stroke: '#b0432a', sw: 2.5, dash: '8 5' });
-  el('text', { x: BRX + BRW / 2, y: 68, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 16, fill: T2.up ? '#7a2f3d' : '#b0432a' }, g, T2.up ? 'EMQX broker' : 'BROKER DOWN');
+  el('text', { x: BRX + BRW / 2, y: 68, 'text-anchor': 'middle', 'font-weight': 700, 'font-size': 16, fill: T2.up ? '#7a2f3d' : '#b0432a' }, g, T2.up ? 'MQTT broker' : 'BROKER DOWN');
   el('text', { x: BRX + BRW / 2, y: 86, 'text-anchor': 'middle', 'font-size': 10.5, fill: '#5c675d' }, g, T2.up ? 'matches topics to subscriptions' : 'nothing is being delivered');
   el('text', { x: BRX + 12, y: 300, 'font-size': 11.5, 'font-weight': 700, fill: T2.lost ? '#b0432a' : '#1c231d' }, g, 'readings lost: ' + T2.lost);
   el('text', { x: BRX + 12, y: 322, 'font-size': 11.5, fill: '#1c231d' }, g, 'held on devices: ' + T2.devBuf.length);
