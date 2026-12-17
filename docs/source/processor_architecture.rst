@@ -1,5 +1,5 @@
-Beyond the Bridges
-========================
+Processor Architecture: Beyond the Bridges
+==========================================
 
 Where memory and I/O actually connect inside a modern chip -- and why
 "northbridge" and "southbridge," the terms most explainers still use,

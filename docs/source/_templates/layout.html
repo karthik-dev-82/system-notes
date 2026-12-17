@@ -1,0 +1,9 @@
+{% extends "!layout.html" %}
+{# Mark every page except the home page and the dark-themed Linux devices
+   page, so the shared page styling in custom.css applies to them. The class
+   is set before the page content is painted, so there is no flash. #}
+{% block extrabody %}
+{% if pagename not in ['index', 'linux_devices'] %}
+<script>document.body.classList.add('sn-page');</script>
+{% endif %}
+{% endblock %}

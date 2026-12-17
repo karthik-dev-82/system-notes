@@ -1,5 +1,5 @@
-The CUDA Moat
-==================
+GPUs: The CUDA Moat
+===================
 
 Why one company's chips became the bottleneck for the entire AI
 buildout -- untangled into the two separate stories people usually
