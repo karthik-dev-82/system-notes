@@ -5,6 +5,15 @@ A curated collection of reference guides and revision notes -- Linux
 internals, networking, containers, C++, Python, and whatever else is
 worth writing down and coming back to.
 
+**New here?** Start with :doc:`start_here`: eight guided learning paths, each a short ordered list of pages.
+
+.. toctree::
+   :hidden:
+   :maxdepth: 2
+   :caption: Start Here
+
+   start_here
+
 .. toctree::
    :hidden:
    :maxdepth: 2
