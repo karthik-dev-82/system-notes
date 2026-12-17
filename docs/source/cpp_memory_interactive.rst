@@ -153,6 +153,13 @@ See :doc:`threads_processes_synchronization` for how the same "shared
 mutable state needs an explicit contract" theme shows up again once
 multiple threads are involved.
 
+Remember
+------------
+
+#. Stack memory dies when the function returns; a pointer into it is dangling.
+#. Heap memory lives until you delete it; lose the last pointer without deleting and it leaks.
+#. Using freed memory is undefined behavior: the compiler promises nothing.
+
 See Also
 -------------
 

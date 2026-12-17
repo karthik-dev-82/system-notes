@@ -123,6 +123,13 @@ distinction matters the moment a task changes its own working
 directory mid-run but still needs to know where the invocation
 started.
 
+Remember
+------------
+
+#. Poe gives project commands a name and a single place to live, usually pyproject.toml.
+#. Leaf tasks run something (cmd, shell, script, expr); composite tasks (sequence, parallel, switch) combine others.
+#. A task starting with an underscore is hidden from direct use but can run inside a sequence.
+
 See Also
 -------------
 

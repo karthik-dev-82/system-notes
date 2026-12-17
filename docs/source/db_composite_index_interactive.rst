@@ -53,3 +53,11 @@ Things to Try
 * Query currency alone against the same index: which columns can it use, and why not?
 * Query both columns and check whether the answer comes from the index alone.
 * Change the column order of the index and repeat; which queries are now served and which are not?
+
+Remember
+------------
+
+#. A composite index is sorted by its columns in order, so it helps only queries that use a leading prefix of them.
+#. A query that skips the first column cannot use the index well.
+#. If the index holds every column the query needs, the rows need not be fetched at all.
+

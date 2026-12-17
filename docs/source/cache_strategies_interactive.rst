@@ -125,3 +125,11 @@ See :doc:`cap_theorem_interactive` for the same "acknowledge now,
 risk it later" shape of tradeoff at the distributed-systems level --
 write-back's crash-loses-data risk here is a smaller-scale cousin of
 AP mode's willingness to serve (and lose) data during a partition.
+
+Remember
+------------
+
+#. Cache-aside, read-through, write-through and write-back differ in who talks to the database and when a write becomes durable.
+#. Write-back is fast but a cache crash can lose dirty writes that were never flushed.
+#. When the cache is full, the eviction rule (LRU, FIFO, TTL) decides what is lost; the same access sequence can give different results.
+

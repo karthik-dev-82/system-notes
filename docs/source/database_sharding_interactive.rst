@@ -125,6 +125,13 @@ pessimistic assumption about how hashing works.
      - Scatter-gather across every shard
      - Touches only the overlapping shard(s)
 
+Remember
+------------
+
+#. A shard key decides which database owns a row; hash sharding spreads keys evenly, range sharding keeps neighbours together.
+#. Range sharding makes range queries cheap but can create a hot shard; hash sharding avoids hot shards but a range query must touch many.
+#. Adding a shard moves keys, and how many move depends on the scheme.
+
 See Also
 -------------
 

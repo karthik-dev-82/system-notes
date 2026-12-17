@@ -117,6 +117,13 @@ search index -- that gets rebuilt or invalidated on write. That gets
 the fast reads without ever hand-editing N duplicated rows by hand,
 at the cost of needing an explicit invalidation strategy instead.
 
+Remember
+------------
+
+#. Normalized data stores each fact once, so updates are safe but reads need joins.
+#. Denormalized data copies facts to avoid joins, but an update can leave rows disagreeing.
+#. Choose by what your workload does more: reads or updates.
+
 See Also
 -------------
 

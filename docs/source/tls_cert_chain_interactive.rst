@@ -113,6 +113,13 @@ and still be one a real browser would reject, if its issuing CA had
 since revoked it -- revocation checking is a fifth, independent gate,
 not a variant of any of the four above.
 
+Remember
+------------
+
+#. A certificate chain runs leaf, intermediate, root, and the root must already be in your trust store.
+#. Four independent checks apply: signature, trusted root, validity dates and hostname.
+#. A failure in any one check is enough to reject the connection.
+
 See Also
 -------------
 

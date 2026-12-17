@@ -35,3 +35,11 @@ pool across every vendor chip -- not a separate counter per chip.
 See :doc:`linux_devices` for the full taxonomy this widget's device
 catalog is drawn from, including the block/character/network/terminal/
 pseudo device categories this widget doesn't cover.
+
+Remember
+------------
+
+#. A device with a standard USB class is claimed by a generic driver already in the kernel.
+#. A vendor-specific chip needs a driver matching its vendor and product ID; without one it shows in lsusb but gets no /dev node.
+#. ttyUSB numbers come from one shared pool across all vendor chips.
+

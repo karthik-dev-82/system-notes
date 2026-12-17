@@ -108,3 +108,11 @@ strong-count/weak-count/``lock()`` mechanism by itself, next to
 See :doc:`cpp_command_interactive`, :doc:`cpp_singleton_interactive`,
 :doc:`cpp_strategy_interactive`, and :doc:`cpp_decorator_interactive` for
 the other modern-C++ pattern widgets in this series.
+
+Remember
+------------
+
+#. A subject keeps a list of observers and calls them when something changes.
+#. Raw pointers in that list can dangle if an observer is destroyed without unsubscribing.
+#. weak_ptr lets the subject notice that an observer is gone.
+

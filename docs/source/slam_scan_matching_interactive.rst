@@ -60,3 +60,10 @@ Things to Try
 * Press **New random run** and repeat to see it is not one lucky path.
 * Press **Run 100 trials & compare** to see the aggregate result instead of one run.
 
+Remember
+------------
+
+#. SLAM builds a map while working out where the robot is in it.
+#. Odometry drifts because small errors add up.
+#. Scan matching corrects the guess by aligning a new scan with the map so far.
+

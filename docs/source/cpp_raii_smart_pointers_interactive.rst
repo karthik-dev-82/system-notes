@@ -121,6 +121,13 @@ See :doc:`cpp_smart_pointers_interactive` for all three ownership
 models -- including ``weak_ptr`` with its own dedicated demo instead
 of just the code block above -- side by side.
 
+Remember
+------------
+
+#. RAII ties cleanup to a destructor so it runs on every exit path, including early returns and exceptions.
+#. unique_ptr has one owner and cannot be copied; shared_ptr counts owners and frees at zero.
+#. Two shared_ptrs holding each other form a cycle and are never freed.
+
 See Also
 -------------
 

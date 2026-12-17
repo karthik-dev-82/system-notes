@@ -127,6 +127,13 @@ running when it's actually one process with several threads. ``top``
 doesn't have this problem. Worth knowing before you go looking for a
 process leak that isn't there.
 
+Remember
+------------
+
+#. CPU-bound work needs multiprocessing, because the GIL lets only one thread run Python bytecode at a time.
+#. I/O-bound work gains from threading or asyncio, since the waiting overlaps.
+#. asyncio switches only at await, so a coroutine that never awaits blocks the rest.
+
 See Also
 -------------
 

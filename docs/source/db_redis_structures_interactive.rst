@@ -120,6 +120,13 @@ button just makes that moment something you can trigger exactly when
 you want to see it, instead of waiting through real seconds to watch
 a number count down.
 
+Remember
+------------
+
+#. Redis offers different structures with different guarantees: hash, set, sorted set and more.
+#. A sorted set stays sorted on every write, so rank and top-N reads are cheap.
+#. A TTL expires a key after a countdown.
+
 See Also
 -------------
 

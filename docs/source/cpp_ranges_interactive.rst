@@ -153,3 +153,11 @@ Common Views at a Glance
 See :doc:`cpp_move_semantics_interactive` for the other half of "avoid
 the copy" in modern C++ -- transferring ownership of something you
 already own, rather than never materializing it in the first place.
+
+Remember
+------------
+
+#. A view is a lazy window; nothing runs until a value is pulled.
+#. The order of stages changes the answer, not only the speed.
+#. A view does not own its data, so it can outlive what it points at.
+

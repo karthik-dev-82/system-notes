@@ -176,6 +176,13 @@ not because the database re-checked the business rule, but because it
 noticed the two transactions' reads and writes formed exactly the
 dependency cycle that makes their combination unsafe.
 
+Remember
+------------
+
+#. Atomic means all of a transaction's changes happen or none do; a rollback undoes everything since BEGIN.
+#. Constraints such as foreign keys keep the data valid at commit.
+#. Isolation controls how much one transaction sees of another's unfinished work.
+
 See Also
 -------------
 

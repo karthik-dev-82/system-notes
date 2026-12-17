@@ -119,3 +119,11 @@ that same bridge can also hold a TAP device connecting a VM; and any
 of these physical or virtual links can carry multiple VLANs
 simultaneously via tagging. None of them are mutually exclusive --
 production networks routinely combine all three on the same box.
+
+Remember
+------------
+
+#. A bridge is a software switch that learns which MAC address is on which port, and floods when it does not know.
+#. TUN carries IP packets (Layer 3); TAP carries Ethernet frames (Layer 2).
+#. VLAN tags separate networks sharing one wire.
+

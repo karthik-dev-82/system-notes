@@ -84,6 +84,13 @@ the same reason ``async def`` generators exist at all: so the setup
 and teardown code on either side of that ``yield`` can itself
 ``await``.
 
+Remember
+------------
+
+#. An async generator can await between yields; consume it with async for.
+#. An async context manager's enter and exit are coroutines, so setup and cleanup can take time without blocking the loop.
+#. Other tasks on the same loop keep running while one waits.
+
 See Also
 -------------
 

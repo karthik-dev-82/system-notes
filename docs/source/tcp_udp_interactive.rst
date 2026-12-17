@@ -126,6 +126,13 @@ Quick Comparison
    UDP treats *late* as unacceptable and tolerates *missing*. Pick
    based on which failure your application can actually live with.
 
+Remember
+------------
+
+#. TCP adds a handshake, acknowledgments and retransmits to give ordered, reliable delivery, at the cost of waiting.
+#. UDP just sends; lost packets stay lost unless the application handles it.
+#. Pick TCP when every byte must arrive, UDP when speed matters more than completeness.
+
 See Also
 -------------
 

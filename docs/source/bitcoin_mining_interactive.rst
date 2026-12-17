@@ -88,6 +88,13 @@ becomes a race against the combined computing power of every other
 miner on the network still extending the real chain -- which is what
 the 51% in "51% attack" actually refers to.
 
+Remember
+------------
+
+#. Each block holds the previous block's hash, so changing old data breaks every block after it.
+#. Mining is a search for a nonce whose hash meets the difficulty; the only way to find it is to try many.
+#. Tampering is expensive because you must redo the work for the changed block and every later one.
+
 See Also
 -------------
 

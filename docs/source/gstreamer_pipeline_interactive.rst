@@ -178,3 +178,11 @@ Key Concepts
    * - **State**
      - NULL, READY, PAUSED or PLAYING, passed through in order
      - Off, warming up, frozen, running
+
+Remember
+------------
+
+#. A pipeline is elements linked source to filter to sink.
+#. Links only work when the caps match, and a mismatch gives a not-negotiated error.
+#. A dynamic pad, such as decodebin's output, appears later, so connect it when it shows up.
+

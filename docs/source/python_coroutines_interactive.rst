@@ -89,6 +89,13 @@ like under the hood, and it's why "await delegates, it doesn't block"
 is the accurate way to describe nesting -- not "each layer adds
 latency."
 
+Remember
+------------
+
+#. A coroutine can suspend and resume; an event loop runs whichever task is ready.
+#. Scheduling is cooperative: a task gives up control only at an await.
+#. Nothing blocks on await; the loop just runs other work while it waits.
+
 See Also
 -------------
 

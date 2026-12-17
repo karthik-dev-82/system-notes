@@ -126,6 +126,13 @@ In practice: WebSockets for anything genuinely real-time and frequent
 fallback (or the only option some environments allow) when updates are
 infrequent enough that the latency gap doesn't matter.
 
+Remember
+------------
+
+#. Long polling holds a normal HTTP request open until there is data.
+#. A WebSocket upgrades once and then stays open in both directions.
+#. Long polling pays a reconnect gap between events; WebSockets avoid it.
+
 See Also
 --------------
 

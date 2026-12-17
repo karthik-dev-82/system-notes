@@ -56,3 +56,10 @@ Things to Try
 * Switch to **Mobile** mode, move the scanner to a few spots and watch the point cloud fill in gaps.
 * Press **Clear point cloud** and compare one stationary scan with an accumulated one.
 
+Remember
+------------
+
+#. A LiDAR fires laser pulses and measures the round-trip time to get distance.
+#. A point cloud is the set of dots where each ray first hit a surface.
+#. A scanner that moves accumulates scans into one map.
+

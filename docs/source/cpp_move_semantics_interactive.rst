@@ -113,6 +113,13 @@ See :doc:`cpp_ranges_interactive` for the other half of "avoid the
 copy" in modern C++ -- a ``std::views`` pipeline that never
 materializes its data at all, rather than moving data you already own.
 
+Remember
+------------
+
+#. Copying allocates and copies every element; moving takes the source's resource and leaves it empty.
+#. std::move is only a cast saying "you may take from this"; the move constructor does the work.
+#. A moved-from object is valid but empty: assign to it or destroy it, do not rely on its contents.
+
 See Also
 -------------
 

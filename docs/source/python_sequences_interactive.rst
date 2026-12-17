@@ -211,3 +211,11 @@ hash tables under the hood. See :doc:`python_hashing_interactive` for
 the real collision-probing sequence CPython uses, why ``dict`` keeps
 insertion order and ``set`` does not, and where the two implementations
 genuinely diverge.
+
+Remember
+------------
+
+#. A list is a dynamic array: append is cheap on average, insert or pop at the front is O(n).
+#. A stack is a list used at one end; a queue should be a deque, not a list.
+#. deque gives O(1) at both ends but no slicing.
+

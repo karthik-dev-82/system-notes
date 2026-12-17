@@ -106,6 +106,13 @@ write actually happens means a process only ever pays for the pages
 it truly diverges on, no matter how much address space it started
 with.
 
+Remember
+------------
+
+#. fork() shares pages with the child instead of copying them, so it is cheap.
+#. A page is copied only when someone writes to it; the write fault decides whether to copy or just reuse the frame.
+#. If the reference count has dropped to one, the writer simply takes the page and nothing is copied.
+
 See Also
 -------------
 

@@ -98,6 +98,13 @@ See :doc:`cpp_scoped_lock_interactive` for the deadlock tab's other
 real fix -- ``std::scoped_lock``, which avoids deadlock algorithmically
 instead of by enforcing a consistent lock order.
 
+Remember
+------------
+
+#. A race condition is a bug where the result depends on which thread happens to run first.
+#. A mutex lets one thread in; a semaphore lets up to N; a condition variable lets a thread sleep until signalled.
+#. Deadlock is each thread holding a lock another needs.
+
 See Also
 -------------
 

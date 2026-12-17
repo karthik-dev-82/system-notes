@@ -69,3 +69,10 @@ Things to Try
 * Switch to **Unsafe** mode and randomize again until two threads both construct it.
 * Say why the unsafe version can construct twice, then check against the code below the widget.
 
+Remember
+------------
+
+#. A singleton has exactly one instance, reached through one function.
+#. A function-local static is constructed once, and since C++11 that construction is thread-safe.
+#. Hand-written check-then-create code can race when two threads arrive together.
+

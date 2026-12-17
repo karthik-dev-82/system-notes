@@ -105,6 +105,13 @@ follows the chain through on every lookup, cached or not, which is
 also the reason a warm ``CNAME`` lookup still shows the final IP
 address rather than the word "CNAME."
 
+Remember
+------------
+
+#. The resolver walks root, then TLD, then authoritative, and caches each answer.
+#. A TTL says how long an answer may be reused before asking again, so caching works in layers.
+#. A CNAME is followed, not stopped at: the resolver keeps going to the real name.
+
 See Also
 -------------
 

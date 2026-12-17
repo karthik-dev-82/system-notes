@@ -104,6 +104,13 @@ doesn't make this problem go away on its own -- it still just calls
 ``delete`` on the raw pointer it holds, so the base class still needs
 a virtual destructor for that ``delete`` to do the right thing.
 
+Remember
+------------
+
+#. A virtual call is resolved at run time through the object's hidden vptr and its class's vtable.
+#. Without virtual, the call is decided by the pointer's static type, so the base version runs.
+#. Give a base class a virtual destructor, or deleting through a base pointer skips the derived destructor and leaks.
+
 See Also
 -------------
 

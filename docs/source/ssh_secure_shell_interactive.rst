@@ -89,6 +89,13 @@ machine-in-the-middle could get past it, phase 2 wouldn't help you --
 your password or signature would go straight to the attacker's
 encrypted tunnel instead of the real server's.
 
+Remember
+------------
+
+#. Key exchange happens before login, so nothing sensitive crosses the wire in the clear.
+#. The client checks the host key; a changed key is a warning, not something to ignore.
+#. Public-key authentication proves identity by signing, so the private key never leaves your machine.
+
 See Also
 -------------
 

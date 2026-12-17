@@ -97,3 +97,11 @@ view instead of reading a disk or generating data on the fly.
 
 See :doc:`kernel_networking_docker_internals` for how this all comes
 together with namespaces and ``iptables`` to make a full container.
+
+Remember
+------------
+
+#. An inode is the real file; a directory is a list of name and inode pairs.
+#. A hard link is another name for the same inode, so the data survives while any name remains; a symlink holds a path and breaks if the target goes.
+#. A mount attaches a filesystem at a directory, and the VFS makes every filesystem look alike.
+

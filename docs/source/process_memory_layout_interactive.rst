@@ -115,6 +115,13 @@ addresses are different every time you click it; with it off, they're
 identical, run after run -- which is also exactly the pre-ASLR world
 those classic exploits depended on.
 
+Remember
+------------
+
+#. A process sees a private address space split into segments: code, data, BSS, heap, mmap area and stack.
+#. The heap grows upward and the stack grows downward.
+#. ASLR randomizes where regions start so attackers cannot rely on fixed addresses.
+
 See Also
 -------------
 

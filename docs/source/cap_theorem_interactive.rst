@@ -196,6 +196,13 @@ Where This Shows Up
   lets Cassandra *tune* how far toward C or A a given read or write
   leans, rather than picking one side of this page's toggle globally.
 
+Remember
+------------
+
+#. CAP only bites during a partition: you then choose consistency or availability, not both.
+#. CP refuses or delays some requests to stay correct; AP keeps answering and reconciles later.
+#. Without a partition, you can have both, so CAP is about failure behaviour, not everyday behaviour.
+
 See Also
 -------------
 

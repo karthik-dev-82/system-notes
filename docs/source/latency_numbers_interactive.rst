@@ -108,6 +108,13 @@ regressed -- for two decades. All of the visible progress in this
 list happened one or more layers away from the core, in memory
 controllers, storage interfaces, and network fabric.
 
+Remember
+------------
+
+#. Memory access is nanoseconds, SSD is microseconds, network and disk seeks are milliseconds.
+#. Each step down the ladder is roughly ten to a thousand times slower, so a log scale is the right ruler.
+#. Hardware got faster at some steps and barely changed at others, such as a round trip across the planet.
+
 See Also
 -------------
 

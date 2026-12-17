@@ -52,3 +52,10 @@ Things to Try
 * Raise the logger's level and see both sinks go quiet together.
 * Change just one sink's level and watch the two feeds disagree about the same call.
 
+Remember
+------------
+
+#. A message must pass two gates: the logger's level first, then each sink's own level.
+#. A sink is a destination such as the console or a file.
+#. So a sink can only show messages the logger already let through.
+

@@ -137,3 +137,11 @@ See :doc:`python_sequences_interactive` for the sequence-shaped half
 of this reference -- ``list``, stack, queue, and ``deque`` -- which
 covers the other common Python data structures using the same
 source-verified approach.
+
+Remember
+------------
+
+#. dict and set are both open-addressing hash tables that start with 8 slots and resize by powers of 2.
+#. A collision means probing another slot, not a chain.
+#. dict keeps insertion order through a dense entries array; set does not.
+

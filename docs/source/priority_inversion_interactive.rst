@@ -148,6 +148,13 @@ Related Terms From the Same Topic
        pacemakers). Soft real-time: missing a deadline just degrades
        quality (video streaming, games)
 
+Remember
+------------
+
+#. Priority inversion is a high-priority task waiting on a lock held by a low-priority one, while a medium-priority task keeps running.
+#. The wait can grow without limit if the medium workload grows.
+#. Priority inheritance fixes it by letting the lock holder borrow the blocked task's priority.
+
 See Also
 --------------
 

@@ -110,6 +110,13 @@ the mailbox/phone-extension analogies, and
 and chain reference, real ``iptables`` command examples, and OverlayFS
 internals.
 
+Remember
+------------
+
+#. Outbound container traffic is rewritten at MASQUERADE so replies come back to the host.
+#. Inbound -p port mappings use DNAT, which happens before the routing decision.
+#. The conntrack table remembers each connection, so replies are translated by the table rather than by a new rule.
+
 See Also
 -------------
 

@@ -118,6 +118,13 @@ that control safe by tying cleanup to something the language
 guarantees will happen (a scope ending) instead of something you have
 to remember to write on every path that scope might take.
 
+Remember
+------------
+
+#. When an exception is thrown, each frame between the throw and the catch is destroyed, and its destructors run.
+#. RAII objects clean up during unwinding; raw handles are skipped and leak.
+#. A destructor that itself throws during unwinding is dangerous, so keep destructors from throwing.
+
 See Also
 -------------
 

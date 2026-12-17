@@ -161,3 +161,11 @@ Where This Shows Up
   system-design map this "System Design" section has covered --
   Raft is the piece that lets a distributed system agree on
   anything at all in the first place, underneath all of them.
+
+Remember
+------------
+
+#. Raft elects one leader per term; a follower that hears nothing within its randomized timeout becomes a candidate.
+#. A leader or a commit needs a quorum, a majority of nodes, so losing a majority stops progress.
+#. The leader replicates its log to followers; the term in each entry is how conflicts are resolved.
+

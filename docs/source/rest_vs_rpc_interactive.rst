@@ -142,6 +142,13 @@ Things to Try
 * Press **Run Flaky Retry Storm** and watch how many times each action is applied.
 * Say which of the two operations would need an idempotency key to be retried safely.
 
+Remember
+------------
+
+#. A retry is only safe if the operation is idempotent.
+#. A lost reply leaves the client unsure whether the server acted, so retries can repeat side effects.
+#. An idempotency key lets the server recognise a repeat and apply it once.
+
 See Also
 --------------
 

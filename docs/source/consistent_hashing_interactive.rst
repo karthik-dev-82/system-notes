@@ -110,6 +110,13 @@ nodes are drawn from, plus what Cassandra does once the ring above has
 decided which N replicas own a key -- tunable consistency and the
 LSM-tree storage engine underneath each one.
 
+Remember
+------------
+
+#. Naive modulo hashing reshuffles almost every key when the server count changes; a ring moves only the keys in the affected slice.
+#. Each key belongs to the next server clockwise on the ring.
+#. Virtual nodes spread each server over many positions so the load evens out.
+
 See Also
 -------------
 

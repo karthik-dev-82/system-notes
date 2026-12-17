@@ -113,6 +113,13 @@ Which One Do You Actually Reach For?
 See :doc:`cpp_raii_smart_pointers_interactive` for the heap-leak and
 circular-reference bugs these types exist to close.
 
+Remember
+------------
+
+#. Use unique_ptr by default; it needs no bookkeeping because there is only one owner.
+#. shared_ptr and weak_ptr share one control block that holds the counts.
+#. A weak_ptr does not keep the object alive; call lock() to get a shared_ptr if it still exists.
+
 See Also
 -------------
 

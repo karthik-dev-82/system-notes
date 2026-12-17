@@ -104,3 +104,11 @@ specifically so that difference shows up for real, not just in theory.
 See :doc:`cpp_command_interactive`, :doc:`cpp_singleton_interactive`,
 :doc:`cpp_observer_interactive`, and :doc:`cpp_strategy_interactive`
 for the other modern-C++ pattern widgets in this series.
+
+Remember
+------------
+
+#. A decorator wraps an object with the same interface to add behaviour.
+#. Wrappers nest, and their order changes the result: compress then encrypt is not the same as encrypt then compress.
+#. Composition adds features without subclassing.
+

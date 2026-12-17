@@ -112,6 +112,13 @@ until the very first access means a process only ever pays for the
 memory it actually uses, page by page, no matter how much it
 reserved up front.
 
+Remember
+------------
+
+#. A VMA is a promise that a range of addresses is valid; a frame is claimed only on first touch.
+#. A page fault claims a frame and creates the page-table entry; touching an address with no VMA is a segmentation fault.
+#. The kernel is lazy so unused memory costs nothing.
+
 See Also
 -------------
 

@@ -126,6 +126,13 @@ The ordering guarantee is identical: ``results`` is built by reading
 each task's own ``.result()`` in the order you created them, not the
 order they completed.
 
+Remember
+------------
+
+#. gather() runs coroutines concurrently and returns results in argument order, not finish order.
+#. If one task fails, plain gather() lets the others keep running; TaskGroup cancels them.
+#. Use await, not yield, in modern coroutines.
+
 See Also
 -------------
 

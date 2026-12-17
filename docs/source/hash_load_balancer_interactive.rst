@@ -133,3 +133,11 @@ actually needed to move. That reshuffling problem, and the fix, is
 covered in full in :doc:`consistent_hashing_interactive` -- this page
 is deliberately the simpler prerequisite that gets the "what's a flow,
 what does hashing it actually guarantee" foundation in place first.
+
+Remember
+------------
+
+#. A flow is identified by source IP, destination IP, source port, destination port and protocol.
+#. The same flow always lands on the same server, but a new connection may not.
+#. That is stickiness per connection, not per user.
+

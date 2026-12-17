@@ -269,6 +269,13 @@ Every box in those two diagrams is a page (or widget) that already
 exists on this site -- this page's only real job was choosing which
 of them a URL shortener actually needs, in what order, and why.
 
+Remember
+------------
+
+#. Estimate the read:write ratio first: redirects far outnumber new links, so reads dominate the design.
+#. Codes can come from a counter or from hashing the URL, and hashing needs collision handling.
+#. Cache the hot codes and shard the storage by code.
+
 See Also
 --------------
 

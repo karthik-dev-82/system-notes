@@ -89,6 +89,13 @@ surprises you: swallowing an exception requires catching it and
 else by accident (a bare ``logging.exception()`` call inside an
 ``except`` block is a common way to do this unintentionally).
 
+Remember
+------------
+
+#. with calls __enter__, runs the block, and always calls __exit__.
+#. If __exit__ returns true the exception is swallowed; otherwise it propagates.
+#. @contextmanager splits a generator at its single yield: before is enter, after is exit.
+
 See Also
 -------------
 

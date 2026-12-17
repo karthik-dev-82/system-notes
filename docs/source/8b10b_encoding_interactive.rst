@@ -170,6 +170,13 @@ technique, gets the same clock-recovery guarantee for a fraction of
 the overhead -- the trade-off this page's widget makes concrete at
 8b/10b's coarser, easier-to-see-by-hand granularity.
 
+Remember
+------------
+
+#. A receiver needs frequent transitions on the wire to stay in sync, so line coding forbids long runs of identical bits.
+#. 8b/10b maps each byte to a 10-bit pattern and tracks running disparity to keep 1s and 0s balanced.
+#. The price is overhead: a 5 Gbps link carries less than 5 Gbps of real data.
+
 See Also
 -------------
 

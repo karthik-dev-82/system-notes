@@ -102,6 +102,13 @@ or not your code is written to cooperate with it -- concurrency
 primitives don't make the disk faster, they just make sure the CPU
 has something else to do while it catches up.
 
+Remember
+------------
+
+#. Reading a file the first time pays disk latency; later reads hit the page cache in RAM.
+#. All processes share one cache, and mmap() lets a process use it without an extra copy.
+#. A write sits in a dirty page until it is flushed; crash before fsync() and it can be lost.
+
 See Also
 -------------
 

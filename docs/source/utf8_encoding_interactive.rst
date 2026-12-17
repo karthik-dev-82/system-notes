@@ -61,6 +61,13 @@ or in the middle of one. If it's mid-character, it just skips forward
 until the pattern says otherwise -- no ambiguity, no external framing
 needed.
 
+Remember
+------------
+
+#. A code point is a number for a character; UTF-8 turns it into 1 to 4 bytes.
+#. The leading bits of the first byte say how many bytes the character takes.
+#. Continuation bytes start with 10, so a decoder can always find a character boundary.
+
 See Also
 -------------
 

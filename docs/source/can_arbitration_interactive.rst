@@ -99,6 +99,13 @@ arbitration hasn't wasted any bandwidth at all. Every bit it sent
 before losing was a real, correctly-received bit -- it just happened to
 lose a priority contest it was allowed to enter every time, for free.
 
+Remember
+------------
+
+#. On a CAN bus the dominant bit (0) overrides the recessive bit (1), so the lowest message ID wins.
+#. Arbitration happens bit by bit while sending: a node that sends recessive but reads dominant drops out.
+#. The winner's message is never corrupted, so no bandwidth is wasted on collisions.
+
 See Also
 -------------
 

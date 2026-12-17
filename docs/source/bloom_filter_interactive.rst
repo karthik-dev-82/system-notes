@@ -111,3 +111,11 @@ Where This Shows Up
   per-SSTable filters actually sit on top of -- memtables, SSTables,
   and compaction, with a live read-amplification counter that shows
   exactly what a Bloom filter is saving you from checking.
+
+Remember
+------------
+
+#. A Bloom filter can say "probably in the set" wrongly, but never "not in the set" wrongly.
+#. The false-positive rate depends on the bit array size (m), the number of hash functions (k) and how many items you add.
+#. It trades a little certainty for a lot of memory, which suits a quick "definitely not here" check in front of something slow.
+

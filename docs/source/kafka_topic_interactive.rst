@@ -260,6 +260,13 @@ group this process belongs to -- everything about partition
 assignment and offset tracking that the widget makes visible happens
 automatically, based on that one string.
 
+Remember
+------------
+
+#. Kafka is a durable, ordered log that producers append to and consumers read at their own pace.
+#. Replication keeps copies of the log; when the leader dies, a replica is elected in its place.
+#. Check whether you need a replayable log before choosing Kafka over a simple queue.
+
 See Also
 -------------
 

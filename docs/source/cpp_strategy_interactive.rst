@@ -102,6 +102,13 @@ See :doc:`cpp_command_interactive`, :doc:`cpp_singleton_interactive`,
 :doc:`cpp_observer_interactive`, and :doc:`cpp_decorator_interactive` for
 the other modern-C++ pattern widgets in this series.
 
+Remember
+------------
+
+#. A strategy is an interchangeable algorithm behind one interface.
+#. The context delegates to whichever strategy it holds instead of branching on type.
+#. Adding a new strategy means adding a class, not editing the code that uses it.
+
 See Also
 -------------
 

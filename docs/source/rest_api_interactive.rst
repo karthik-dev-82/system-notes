@@ -196,6 +196,13 @@ can change without breaking every existing client at once. None of
 that changes the mechanics above -- it sits on top of the same
 resource/method/status-code vocabulary this widget models for real.
 
+Remember
+------------
+
+#. REST models things as resources with addresses, acted on by a small set of HTTP methods.
+#. GET, PUT and DELETE are idempotent; POST is not, so repeating it can create duplicates.
+#. Stateless means each request carries everything the server needs.
+
 See Also
 -------------
 

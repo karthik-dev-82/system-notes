@@ -90,6 +90,13 @@ implementation detail (a character device with major/minor ``0/0``),
 and why write-heavy workloads inside a container should use a volume
 instead of writing straight into it.
 
+Remember
+------------
+
+#. The lower layers are read-only; each container gets one writable upper layer.
+#. The first write to a lower file copies the whole file up; later writes use the copy.
+#. Deleting a lower file adds a whiteout in the upper layer; the original stays.
+
 See Also
 -------------
 

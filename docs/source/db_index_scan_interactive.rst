@@ -105,6 +105,13 @@ just reading the table straight through. The index in this widget
 doesn't pretend otherwise -- push the population threshold down toward
 zero and watch its own cost number climb past the scan's.
 
+Remember
+------------
+
+#. A full scan checks every row; an index narrows the search first.
+#. Indexes pay off when the query is selective, matching few rows.
+#. Proving that something is absent is where an index helps most.
+
 See Also
 -------------
 

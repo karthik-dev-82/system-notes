@@ -76,3 +76,11 @@ Things to Try
 See :doc:`cpp_singleton_interactive`, :doc:`cpp_observer_interactive`,
 :doc:`cpp_strategy_interactive`, and :doc:`cpp_decorator_interactive` for
 the other modern-C++ pattern widgets in this series.
+
+Remember
+------------
+
+#. A command packages an action together with how to undo it.
+#. Undo and redo are a history stack plus a pointer to the current position.
+#. A new action after an undo discards the redo history.
+

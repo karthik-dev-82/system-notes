@@ -92,6 +92,13 @@ never holds more than one value in memory at a time; the list-
 comprehension equivalent holds all ten million before ``sum()`` even
 starts adding them up.
 
+Remember
+------------
+
+#. Calling a generator function runs nothing; it returns a paused generator.
+#. next() resumes to the next yield; send() also passes a value in; throw() and close() interrupt it.
+#. Generators are lazy, so large sequences cost little memory.
+
 See Also
 -------------
 

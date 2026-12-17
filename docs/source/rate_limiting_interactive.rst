@@ -124,6 +124,13 @@ Where This Shows Up
   obviously-invalid keys cheaply, rate limiter to cap how many
   requests get through at all).
 
+Remember
+------------
+
+#. Token bucket allows bursts up to the bucket size; leaky bucket smooths output to a steady rate.
+#. Fixed windows are simple but can let a burst through at a window boundary; sliding windows fix that at more cost.
+#. The sliding window counter is an O(1) approximation of the sliding window log.
+
 See Also
 -------------
 

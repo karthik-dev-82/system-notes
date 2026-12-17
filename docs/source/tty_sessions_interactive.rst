@@ -29,3 +29,11 @@ See :doc:`linux_devices` for the full terminal-device write-up this
 widget is built from, and :doc:`usb_binding_interactive` for the same
 "shared pool, lowest free index, no retroactive renumbering" pattern
 applied to USB serial adapters instead of terminal sessions.
+
+Remember
+------------
+
+#. Pseudo-terminals (/dev/pts/N) come from one shared pool and take the lowest free index.
+#. A freed index is reused only by a new session; open sessions are never renumbered.
+#. Only one virtual console is active at a time, and serial ports hold one occupant.
+
