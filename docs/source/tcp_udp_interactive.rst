@@ -125,3 +125,8 @@ Quick Comparison
    modes. TCP treats *late* as acceptable and *wrong/missing* as not.
    UDP treats *late* as unacceptable and tolerates *missing*. Pick
    based on which failure your application can actually live with.
+
+See Also
+-------------
+
+* :doc:`docker_packet_journey_interactive`: where packets go inside a host

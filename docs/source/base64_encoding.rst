@@ -127,3 +127,9 @@ like having translators that make sure:
 **Final analogy:** think of encoding like different ways to pack for
 a trip -- you might fold clothes differently for a backpack vs. a
 suitcase, but it's still the same clothes!
+
+See Also
+-------------
+
+* :doc:`utf8_encoding_interactive`: text to bytes, the other direction
+* :doc:`image_formats`: how images are encoded

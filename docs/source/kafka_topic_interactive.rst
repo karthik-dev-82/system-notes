@@ -285,3 +285,7 @@ See :doc:`architectural_patterns` for where this fits in the bigger
 picture -- Kafka is this site's deepest worked example of the
 event-driven shape, where producers and consumers are decoupled in
 time rather than blocking on each other's response.
+
+Also related:
+
+* :doc:`message_broker_interactive`: brokers beyond Kafka

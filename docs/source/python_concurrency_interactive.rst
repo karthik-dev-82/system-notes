@@ -99,3 +99,9 @@ several separate PIDs, making it look like several processes are
 running when it's actually one process with several threads. ``top``
 doesn't have this problem. Worth knowing before you go looking for a
 process leak that isn't there.
+
+See Also
+-------------
+
+* :doc:`python_asyncio_gather_interactive`: asyncio in detail
+* :doc:`threads_sync_interactive`: what goes wrong with shared state

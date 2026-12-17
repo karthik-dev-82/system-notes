@@ -301,3 +301,8 @@ A: Yes! Each terminal in VS Code connects to the same container.
 
 **Q: What if I break something?**
 A: Just rebuild the container -- it resets to the ``Dockerfile``!
+
+See Also
+-------------
+
+* :doc:`overlayfs_interactive`: how image layers work

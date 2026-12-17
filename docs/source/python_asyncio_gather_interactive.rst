@@ -106,3 +106,7 @@ See :doc:`python_concurrency_interactive` for how this same
 cooperative scheduling compares to threading and multiprocessing at
 the abstract scheduling level -- this page shows the real source code
 and console output that scheduling model was built to represent.
+
+Also related:
+
+* :doc:`python_coroutines_interactive`: what a coroutine is

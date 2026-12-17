@@ -119,3 +119,7 @@ See :doc:`process_memory_layout_interactive` for the address-space
 picture this widget's VMAs correspond to, and
 :doc:`cpp_memory_interactive` for what happens when C++ code
 mismanages the heap this page is allocating for.
+
+Also related:
+
+* :doc:`cow_fork_interactive`: fork() sharing pages

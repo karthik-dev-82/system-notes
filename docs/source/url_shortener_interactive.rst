@@ -283,3 +283,7 @@ See Also
   destination" idea as sharding, one layer up the stack, applied to
   routing client connections to backend servers instead of rows to
   shards.
+
+Also related:
+
+* :doc:`system_design`: the method

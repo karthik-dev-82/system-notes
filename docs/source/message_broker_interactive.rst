@@ -271,3 +271,7 @@ See Also
 idempotency. :doc:`resilience_patterns_interactive` for retries and
 timeouts. :doc:`ros1_vs_ros2_interactive` for a central discovery
 service versus a peer-to-peer one.
+
+Also related:
+
+* :doc:`kafka_topic_interactive`: a log-based broker in depth

@@ -140,3 +140,8 @@ Remember
    discarded *deferred* future may simply never run at all.
 #. This is "easy async"; threads (:doc:`threads_processes_synchronization`)
    are the manual-control version.
+
+See Also
+-------------
+
+* :doc:`cpp_coroutines_interactive`: suspendable functions

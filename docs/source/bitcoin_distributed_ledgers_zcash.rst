@@ -125,3 +125,8 @@ market behavior:
 
 Think of it like regular mail (Bitcoin) vs. sealed envelope mail
 (Zcash) -- both deliver letters, but one shows what you're sending.
+
+See Also
+-------------
+
+* :doc:`bitcoin_mining_interactive`: mine blocks in the browser

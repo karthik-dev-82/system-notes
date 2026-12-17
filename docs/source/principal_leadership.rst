@@ -166,3 +166,7 @@ See Also
 * :doc:`system_design`
 * :doc:`url_shortener_interactive`
 * :doc:`resilience_patterns_interactive`
+
+Also related:
+
+* :doc:`architectural_patterns`: the technical side of decisions

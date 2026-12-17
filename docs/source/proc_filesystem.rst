@@ -665,3 +665,9 @@ system tuning -- be careful with those!
 **Final tip:** when debugging Linux problems, ``/proc`` is your best
 friend. It shows you exactly what's happening inside your system,
 right now, in real-time!
+
+See Also
+-------------
+
+* :doc:`process_memory_layout_interactive`: what the memory maps files describe
+* :doc:`system_monitoring_commands`: tools that read /proc for you

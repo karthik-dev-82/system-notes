@@ -296,3 +296,8 @@ Key Takeaway
 * **Unicode** -- universal codebook for all languages and emojis
 * **UTF-8** -- smart, variable-length storage that's backward-compatible
   and globally usable
+
+See Also
+-------------
+
+* :doc:`utf8_encoding_interactive`: type text and see the bytes

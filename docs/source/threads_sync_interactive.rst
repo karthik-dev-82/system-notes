@@ -97,3 +97,8 @@ map onto the kitchen/restaurant analogies used throughout that page.
 See :doc:`cpp_scoped_lock_interactive` for the deadlock tab's other
 real fix -- ``std::scoped_lock``, which avoids deadlock algorithmically
 instead of by enforcing a consistent lock order.
+
+See Also
+-------------
+
+* :doc:`python_concurrency_interactive`: how Python picks a concurrency model

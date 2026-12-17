@@ -152,3 +152,7 @@ here retry-safety) has to be designed in rather than assumed. See
 :doc:`long_poll_vs_ws_interactive` for another transport-mechanics
 comparison, this time about delivery latency and connection overhead
 rather than retry safety.
+
+Also related:
+
+* :doc:`delivery_semantics_interactive`: delivery guarantees in messaging

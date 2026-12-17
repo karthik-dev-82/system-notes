@@ -129,3 +129,8 @@ Memory Trick
 * **SVG** = Scalable -> size doesn't matter
 * **PNG** = Perfect quality -> no compression blur
 * **JPEG** = Jammed smaller -> compressed for photos
+
+See Also
+-------------
+
+* :doc:`base64_encoding`: embedding binary in text

@@ -327,3 +327,8 @@ Golden rules:
 * Use RAII (``lock_guard``, ``unique_lock``)
 * Lock in consistent order
 * Keep critical sections small
+
+See Also
+-------------
+
+* :doc:`threads_sync_interactive`: watch races and locks happen live

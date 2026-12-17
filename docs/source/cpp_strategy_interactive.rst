@@ -101,3 +101,8 @@ strategies exist in the first place.
 See :doc:`cpp_command_interactive`, :doc:`cpp_singleton_interactive`,
 :doc:`cpp_observer_interactive`, and :doc:`cpp_decorator_interactive` for
 the other modern-C++ pattern widgets in this series.
+
+See Also
+-------------
+
+* :doc:`cpp_vtable_interactive`: how virtual dispatch works underneath

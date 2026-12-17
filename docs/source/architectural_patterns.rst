@@ -226,3 +226,8 @@ and :doc:`bitcoin_distributed_ledgers_zcash` for the deepest existing
 worked examples of the event-driven and peer-to-peer shapes on this
 site. :doc:`rest_vs_rpc_interactive` and :doc:`rate_limiting_interactive`
 for the inter-service mechanics microservices architectures depend on.
+
+Also related:
+
+* :doc:`system_design`: applying patterns in a design
+* :doc:`principal_leadership`: the decision-making side of the role

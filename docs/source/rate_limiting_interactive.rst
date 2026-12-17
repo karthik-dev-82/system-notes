@@ -123,3 +123,9 @@ Where This Shows Up
   rate limiting in the same request path (bloom filter to skip
   obviously-invalid keys cheaply, rate limiter to cap how many
   requests get through at all).
+
+See Also
+-------------
+
+* :doc:`resilience_patterns_interactive`: protecting yourself from your dependencies
+* :doc:`system_design_rate_limiter`: the same idea as a full design case

@@ -78,3 +78,7 @@ piece. :doc:`py_itertools_interactive` covers the standard library's
 pre-built generator combinators -- the same suspend/produce idea,
 packaged as ready-made functions instead of hand-written ``yield``
 statements.
+
+Also related:
+
+* :doc:`python_coroutines_interactive`: generators that receive values

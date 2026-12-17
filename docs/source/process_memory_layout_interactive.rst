@@ -123,3 +123,7 @@ doesn't show what's actually backing that space with real memory --
 :doc:`vma_paging_interactive` picks up exactly there, and
 :doc:`cpp_memory_interactive` covers the language-level bugs (dangling
 pointers, leaks, use-after-free) that happen *within* these segments.
+
+Also related:
+
+* :doc:`proc_filesystem`: where /proc shows this layout

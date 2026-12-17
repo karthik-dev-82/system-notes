@@ -89,3 +89,8 @@ reference -- the exact ``mount`` output Docker produces, the whiteout
 implementation detail (a character device with major/minor ``0/0``),
 and why write-heavy workloads inside a container should use a volume
 instead of writing straight into it.
+
+See Also
+-------------
+
+* :doc:`docker_dev_environment`: a concrete container setup that uses layers

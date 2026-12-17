@@ -103,3 +103,8 @@ even if its body is empty. It's also why ``std::unique_ptr<Base>``
 doesn't make this problem go away on its own -- it still just calls
 ``delete`` on the raw pointer it holds, so the base class still needs
 a virtual destructor for that ``delete`` to do the right thing.
+
+See Also
+-------------
+
+* :doc:`cpp_strategy_interactive`: a pattern built on virtual calls

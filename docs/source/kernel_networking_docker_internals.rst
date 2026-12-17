@@ -616,3 +616,10 @@ remembers connections so replies auto-NAT back.
 ``netstat``/``ss`` -- phone directory (who's connected, listening, by
 which process). ``tcpdump`` -- wiretap (actual packets flowing on the
 wire).
+
+See Also
+-------------
+
+* :doc:`docker_packet_journey_interactive`: follow one packet through the stack
+* :doc:`overlayfs_interactive`: copy-up and whiteouts, hands-on
+* :doc:`network_interfaces_interactive`: the interface types Docker builds on

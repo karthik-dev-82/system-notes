@@ -195,3 +195,8 @@ Where This Shows Up
   page's last-write-wins default, plus the N/W/R quorum mechanism that
   lets Cassandra *tune* how far toward C or A a given read or write
   leans, rather than picking one side of this page's toggle globally.
+
+See Also
+-------------
+
+* :doc:`raft_consensus_interactive`: how replicas agree

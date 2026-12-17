@@ -112,3 +112,8 @@ Which One Do You Actually Reach For?
 
 See :doc:`cpp_raii_smart_pointers_interactive` for the heap-leak and
 circular-reference bugs these types exist to close.
+
+See Also
+-------------
+
+* :doc:`cpp_move_semantics_interactive`: how ownership moves between owners

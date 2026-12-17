@@ -109,3 +109,9 @@ See :doc:`cassandra_interactive` for the real system these virtual
 nodes are drawn from, plus what Cassandra does once the ring above has
 decided which N replicas own a key -- tunable consistency and the
 LSM-tree storage engine underneath each one.
+
+See Also
+-------------
+
+* :doc:`hash_load_balancer_interactive`: the simpler balancer this builds on
+* :doc:`database_sharding_interactive`: why sharding needs a stable key mapping

@@ -112,3 +112,8 @@ than the minimum the language requires.
 See :doc:`cpp_ranges_interactive` for the other half of "avoid the
 copy" in modern C++ -- a ``std::views`` pipeline that never
 materializes its data at all, rather than moving data you already own.
+
+See Also
+-------------
+
+* :doc:`cpp_smart_pointers_interactive`: the ownership models that moves transfer

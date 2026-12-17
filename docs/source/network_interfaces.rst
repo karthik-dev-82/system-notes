@@ -770,3 +770,9 @@ All at the same time!
 **Final thought:** Linux networking is super flexible! The same piece of
 hardware can be sliced and diced a hundred different ways using software.
 That's the power of virtualization! 🚀
+
+See Also
+-------------
+
+* :doc:`network_interfaces_interactive`: bridge, TUN/TAP and VLAN demos you can poke at
+* :doc:`docker_packet_journey_interactive`: a live walk of a container packet

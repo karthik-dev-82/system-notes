@@ -111,3 +111,7 @@ mechanism there and the cache-population step here are the same
 underlying machinery, and :doc:`process_memory_layout_interactive`
 for where the memory-mapping segment that ``mmap()`` uses sits in a
 process's address space.
+
+Also related:
+
+* :doc:`cache_strategies_interactive`: application-level caching strategies

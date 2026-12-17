@@ -152,3 +152,7 @@ See Also
 * :doc:`database_sharding_interactive`
 * :doc:`latency_numbers_interactive`
 * :doc:`resilience_patterns_interactive`
+
+Also related:
+
+* :doc:`architectural_patterns`: the shapes systems take

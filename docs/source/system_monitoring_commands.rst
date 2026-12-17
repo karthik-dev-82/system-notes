@@ -181,3 +181,9 @@ Capture system activity metrics for post-incident analysis:
 
    # Log extended disk I/O metrics to file
    iostat -tdx 1 > io_stats.log &
+
+See Also
+-------------
+
+* :doc:`proc_filesystem`: the raw files behind these tools
+* :doc:`latency_numbers_interactive`: a sense of which numbers are slow

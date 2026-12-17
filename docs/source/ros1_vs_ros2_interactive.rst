@@ -141,3 +141,7 @@ kind of work robot nodes actually do. :doc:`tcp_udp_interactive` for
 the TCP and UDP transports underneath. :doc:`rest_vs_rpc_interactive`
 for the remote-procedure-call idea that ROS 1's XML-RPC control calls
 belong to.
+
+Also related:
+
+* :doc:`ros_babel_fish_interactive`: message handling at run time

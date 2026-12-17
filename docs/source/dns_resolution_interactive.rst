@@ -112,3 +112,7 @@ See Also
 after this page resolves a name: the browser connects to that IP and
 verifies *who's actually there* before trusting anything it sends
 back.
+
+Also related:
+
+* :doc:`cdn_interactive`: how a CDN steers you to a nearby copy

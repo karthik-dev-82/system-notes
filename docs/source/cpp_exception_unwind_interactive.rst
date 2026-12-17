@@ -117,3 +117,8 @@ control over resource lifetimes, and RAII is the pattern that makes
 that control safe by tying cleanup to something the language
 guarantees will happen (a scope ending) instead of something you have
 to remember to write on every path that scope might take.
+
+See Also
+-------------
+
+* :doc:`cpp_raii_smart_pointers_interactive`: why destructors keep this safe

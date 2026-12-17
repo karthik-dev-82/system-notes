@@ -128,3 +128,9 @@ remote-controlling a robot from far away!
 **Pro tip:** the SSH key method is like having a super-complicated
 password that's impossible to guess -- and unlike a password, you never
 type it anywhere the server (or anyone watching) could see it.
+
+See Also
+-------------
+
+* :doc:`ssh_secure_shell_interactive`: step through the handshake yourself
+* :doc:`openssl_guide`: the crypto tooling underneath

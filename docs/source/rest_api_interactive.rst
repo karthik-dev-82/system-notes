@@ -195,3 +195,8 @@ and often a version in the URI or a header (``/v2/books``) so the API
 can change without breaking every existing client at once. None of
 that changes the mechanics above -- it sits on top of the same
 resource/method/status-code vocabulary this widget models for real.
+
+See Also
+-------------
+
+* :doc:`rest_vs_rpc_interactive`: retries, idempotency and RPC

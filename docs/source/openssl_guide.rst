@@ -602,3 +602,8 @@ Think of OpenSSL as a complete security toolbox:
 
 Just like you wouldn't send valuable items in a transparent bag,
 don't send sensitive data without OpenSSL protection!
+
+See Also
+-------------
+
+* :doc:`tls_cert_chain_interactive`: the chain of trust being checked

@@ -117,3 +117,8 @@ hide. :doc:`docker_packet_journey_interactive` and
 :doc:`tcp_congestion_control_interactive` dig into what happens during
 that "round trip within same datacenter" / cross-region row once a
 packet actually leaves the machine.
+
+Also related:
+
+* :doc:`system_monitoring_commands`: commands that measure these costs
+* :doc:`system_design`: using it in a design

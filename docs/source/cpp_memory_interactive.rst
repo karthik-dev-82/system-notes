@@ -152,3 +152,8 @@ shared ownership safe via reference counting instead of by convention.
 See :doc:`threads_processes_synchronization` for how the same "shared
 mutable state needs an explicit contract" theme shows up again once
 multiple threads are involved.
+
+See Also
+-------------
+
+* :doc:`cpp_raii_smart_pointers_interactive`: tie cleanup to scope

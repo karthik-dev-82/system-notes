@@ -129,3 +129,7 @@ See Also
 edge node is built from. :doc:`cache_strategies_interactive` for the
 general caching strategies (cache-aside, TTL, eviction policies) that
 apply equally to a single cache or a CDN's many independent ones.
+
+Also related:
+
+* :doc:`dns_resolution_interactive`: how a name becomes an address

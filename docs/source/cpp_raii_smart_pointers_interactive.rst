@@ -120,3 +120,8 @@ whichever ownership model actually matches what your code is doing.
 See :doc:`cpp_smart_pointers_interactive` for all three ownership
 models -- including ``weak_ptr`` with its own dedicated demo instead
 of just the code block above -- side by side.
+
+See Also
+-------------
+
+* :doc:`cpp_exception_unwind_interactive`: what happens when an exception leaves a scope

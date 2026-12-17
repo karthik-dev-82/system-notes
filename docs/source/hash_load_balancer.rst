@@ -434,3 +434,8 @@ Real-world wins:
 * Game players stay in the same room
 * Cache hits improve
 * Users stay logged in
+
+See Also
+-------------
+
+* :doc:`hash_load_balancer_interactive`: try the hash balancer hands-on
