@@ -3,7 +3,7 @@
    page, so the shared page styling in custom.css applies to them. The class
    is set before the page content is painted, so there is no flash. #}
 {% block extrabody %}
-{% if pagename not in ['index', 'linux_devices'] %}
+{% if pagename not in ['index'] %}
 <script>document.body.classList.add('sn-page');</script>
 {% endif %}
 {% endblock %}
