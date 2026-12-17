@@ -10,6 +10,36 @@ This page builds the smallest possible version of that loop for
 real, not as an animation: an actual model, an actual loss, and
 actual calculus, fitting an actual line to actual data.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Tensor**
+     - A grid of numbers: 0-D single value, 1-D list, 2-D table, and up
+     - A spreadsheet, or a stack of them
+   * - **Parameter**
+     - A number the model learns (w and b here)
+     - A dial the trainer turns
+   * - **Forward pass**
+     - Run the model to get a prediction
+     - Making a guess
+   * - **Loss**
+     - One number measuring how wrong the guess was
+     - A score where lower is better
+   * - **Autograd**
+     - Computes the gradient of the loss for every parameter
+     - A guide telling each dial which way to turn
+   * - **Gradient descent**
+     - Nudge each parameter against its gradient, repeat
+     - Walking downhill in fog by feeling the slope
+   * - **gradcheck**
+     - Compare analytic and numerical gradients to verify them
+     - Checking your sum with a second method
+
 Tensors: Everything Becomes a Grid of Numbers
 --------------------------------------------------------
 

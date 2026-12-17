@@ -20,6 +20,33 @@ stating the usual textbook generalities about hash tables.
   check, and exactly how they probe** -- and one of them remembers
   insertion order while the other flatly does not.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Hash**
+     - A number computed from a key to pick a slot
+     - A locker number worked out from your name
+   * - **Open addressing**
+     - On a collision, probe another slot; no chains
+     - Taking the next free seat
+   * - **Collision**
+     - Two keys land on the same slot
+     - Two people assigned the same seat
+   * - **Resize**
+     - Rehash everything into a bigger power-of-2 table when too full
+     - Moving everyone to a bigger hall
+   * - **Compact dict**
+     - dict stores entries in a dense array in insertion order
+     - A guest book plus a seating chart
+   * - **Set**
+     - Hash table of keys only; iteration order is not insertion order
+     - A guest list with no signing order
+
 Play With It
 ------------------
 

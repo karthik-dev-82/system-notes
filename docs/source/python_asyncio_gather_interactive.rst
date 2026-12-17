@@ -7,6 +7,33 @@ once you've watched them happen once -- and there's exactly one
 detail that trips up almost everyone the first time they read about
 it, rather than watch it.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Coroutine**
+     - An async def function that can pause at await
+     - A recipe you can set down mid-step
+   * - **await**
+     - Pause here until the result is ready, letting others run
+     - Stepping aside so the next person in line can go
+   * - **gather()**
+     - Runs several coroutines concurrently and collects all results
+     - Sending three runners and waiting for all to return
+   * - **Result order**
+     - Results follow argument order, not finish order
+     - Tickets handed back in the order you gave your errands
+   * - **TaskGroup**
+     - Newer alternative (3.11) that cancels siblings if one fails
+     - A team where one failure stops the whole outing
+   * - **return_exceptions**
+     - Option to receive errors as values instead of raising
+     - Collecting the failed errands in the bag rather than stopping
+
 Play With It
 ------------------
 

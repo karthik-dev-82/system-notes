@@ -11,6 +11,33 @@ just a generator-shaped suspend/resume protocol (see
 :doc:`python_generators_interactive` for that protocol on its own)
 and a loop dumb enough to be worth showing in full.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Coroutine**
+     - A function that can suspend and later resume
+     - A bookmark in a book
+   * - **Event loop**
+     - A scheduler that resumes whichever task is ready
+     - A teacher calling on whoever has their hand up
+   * - **await**
+     - Suspend this coroutine until the awaited thing finishes
+     - Putting your name down and sitting out
+   * - **Task**
+     - A coroutine wrapped so the loop can run it
+     - A job card on the loop's board
+   * - **Cooperative scheduling**
+     - A task gives up control only at an await
+     - Nobody speaks until the person before hands over
+   * - **Await chain**
+     - outer awaits middle awaits inner; all idle while inner sleeps
+     - A relay: everyone waits for the last runner
+
 A Toy Event Loop, Ticking
 ------------------------------
 

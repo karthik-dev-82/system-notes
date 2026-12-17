@@ -12,6 +12,33 @@ Two demos below, each with its own introduction directly above it:
 one steps through the actual suspend/resume protocol line by line,
 the other makes the laziness measurable rather than asserted.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Generator**
+     - A function with yield; calling it returns a paused frame
+     - A bookmark in a recipe
+   * - **yield**
+     - Hand back a value and pause, keeping all local state
+     - Serving one dish, then waiting
+   * - **next()**
+     - Resume until the next yield
+     - Press play for one more step
+   * - **send()**
+     - Resume and pass a value into the paused yield
+     - Handing a note to the cook mid-recipe
+   * - **throw() / close()**
+     - Inject an exception, or shut the generator down
+     - Telling the cook there is a problem, or to stop
+   * - **Laziness**
+     - Values are made only on demand, so memory stays small
+     - Printing pages only as they are read
+
 Step Through a Generator
 ------------------------------
 

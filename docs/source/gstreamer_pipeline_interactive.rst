@@ -143,22 +143,38 @@ Common Issues and Solutions
 Key Concepts
 ------------------
 
-* **Buffers** -- small chunks of data flowing through the pipeline
-  (like drops of water), each carrying a timestamp and duration
-  alongside the actual audio/video data.
-* **Pads** -- connection points on an element. A **source pad** is
-  output (``element.get_static_pad("src")``); a **sink pad** is input
-  (``element.get_static_pad("sink")``). Most pads are static and exist
-  the moment the element is created; ``decodebin``'s output pad is
-  **dynamic** -- created later, once the element knows what it's
-  looking at.
-* **Bins** -- a group of elements packaged as one reusable unit. A
-  ``playbin`` is a bin that already contains a source, a decoder, and
-  a sink internally -- ``player.set_property("uri", "file:///video.mp4")``
-  is often all that's needed for simple playback.
-* **Bus** -- the messaging channel elements use to report errors,
-  end-of-stream, and state changes back to the application.
-* **States** -- ``NULL`` (off), ``READY`` (on, not running),
-  ``PAUSED`` (ready, frozen), ``PLAYING`` (running). A pipeline moving
-  from ``NULL`` to ``PLAYING`` passes through every state in between,
-  in order.
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Element**
+     - One processing step: source, filter or sink
+     - A station on the assembly line
+   * - **Pipeline**
+     - Linked elements that a stream flows through
+     - The whole pipe from tank to faucet
+   * - **Buffer**
+     - A chunk of audio or video with a timestamp and duration
+     - A drop of water
+   * - **Pad**
+     - An element's connection point: src pad outputs, sink pad inputs
+     - A pipe fitting
+   * - **Caps**
+     - The kind of data a pad accepts or produces; links must match
+     - A plug type that must fit the socket
+   * - **Dynamic pad**
+     - A pad that appears later, such as decodebin's output
+     - A tap that appears once the water type is known
+   * - **Bin**
+     - Elements packaged as one unit, such as playbin
+     - A pre-built plumbing kit
+   * - **Bus**
+     - Channel carrying errors, end-of-stream and state changes to the app
+     - A message box by the factory floor
+   * - **State**
+     - NULL, READY, PAUSED or PLAYING, passed through in order
+     - Off, warming up, frozen, running

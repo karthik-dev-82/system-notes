@@ -9,6 +9,33 @@ with genuinely surprising, easy-to-get-wrong behavior, verified against
 real CPython output before anything below was built -- not recalled
 from memory.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Iterator**
+     - An object you pull values from one at a time with next()
+     - A ticket dispenser: one ticket per pull
+   * - **Lazy**
+     - Produces each value only when asked, never all up front
+     - Cooking each dish when ordered, not a buffet in advance
+   * - **groupby**
+     - Merges only consecutive equal items, so sort first
+     - Sorting laundry only by what is next to each other on the pile
+   * - **tee**
+     - Splits one iterator into several that share one buffer
+     - Photocopying pages as readers fall behind the first
+   * - **count / cycle**
+     - Infinite iterators: count up forever, or loop a sequence forever
+     - A counter that never stops; a carousel
+   * - **enumerate**
+     - Pairs each item with its index, lazily
+     - Numbering the seats as people walk in
+
 ``itertools.groupby``: Only Groups What's Already Adjacent
 ------------------------------------------------------------------------
 

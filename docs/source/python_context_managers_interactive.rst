@@ -10,6 +10,33 @@ mysterious about ``with`` -- files that close themselves, locks that
 release on error, transactions that roll back -- stops being magic
 and becomes one small, readable rule.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Context manager**
+     - An object usable in a with statement
+     - A hotel that sets up the room and cleans it afterwards
+   * - **__enter__**
+     - Runs on the way into the block; its result is the as-value
+     - Handing you the room key
+   * - **__exit__**
+     - Runs on the way out, even after an exception
+     - Cleaning the room whatever happened
+   * - **Suppress vs propagate**
+     - __exit__ returning true swallows the exception; false re-raises it
+     - Hiding the spill vs reporting it
+   * - **@contextmanager**
+     - Builds one from a generator: code before yield is enter, after is exit
+     - A recipe split at the pause point
+   * - **throw()**
+     - How an exception is handed into the generator inside the block
+     - Passing the problem back to the cook
+
 Play With It
 ------------------
 

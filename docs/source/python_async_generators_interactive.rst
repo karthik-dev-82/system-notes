@@ -10,6 +10,33 @@ manager both assume everything they do is instant. These two widgets
 show what changes once that assumption breaks -- and why nothing else
 about the underlying protocol has to.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Async generator**
+     - An async def with yield, consumed with async for
+     - A vending machine that may take a moment before each item drops
+   * - **async for**
+     - A loop that awaits each next value
+     - Waiting at the conveyor for the next parcel
+   * - **Async context manager**
+     - A with-block whose enter and exit can await
+     - Booking and releasing a room by phone: both calls take time
+   * - **__aenter__ / __aexit__**
+     - The two coroutine methods of that protocol
+     - Check-in desk and check-out desk
+   * - **Event loop**
+     - The scheduler that runs whoever is ready
+     - A receptionist handling whichever caller is ready
+   * - **Sibling task**
+     - Another task on the same loop, unaffected by one task's waiting
+     - A colleague who keeps working while you wait on hold
+
 Async Generator: yield Meets await
 ------------------------------------------
 

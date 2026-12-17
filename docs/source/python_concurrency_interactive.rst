@@ -12,6 +12,33 @@ can fail to help at all, silently.
   something else -- a network response, a disk read, a database query.
   The CPU is free the entire time; it just has nothing to do.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **CPU-bound**
+     - Limited by how fast the processor can compute
+     - A cook chopping non-stop
+   * - **I/O-bound**
+     - Limited by waiting on network, disk or database
+     - A cook waiting for the oven
+   * - **GIL**
+     - Only one thread runs Python bytecode at a time
+     - One microphone for a whole room
+   * - **multiprocessing**
+     - Separate processes, each with its own interpreter and GIL
+     - Separate kitchens
+   * - **threading**
+     - Several threads in one process; helps with waiting, not with computing
+     - Several cooks sharing one stove
+   * - **asyncio**
+     - One thread switching between tasks at each await
+     - One cook juggling pots
+
 Play With It
 ------------------
 

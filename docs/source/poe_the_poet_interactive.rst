@@ -10,6 +10,39 @@ thing, run the same way, for everyone on the project -- and shows up
 right next to your Python project's own config instead of a separate
 Makefile.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **Task**
+     - A named command in the project's task file
+     - A speed-dial button
+   * - **pyproject.toml**
+     - Where the [tool.poe.tasks] table normally lives
+     - The project's own notice board
+   * - **cmd / shell**
+     - cmd runs directly with no shell; shell supports pipes and &&
+     - Calling directly vs going through a switchboard
+   * - **script / expr**
+     - Call a Python function, or print a Python expression
+     - Asking a colleague to do it vs a quick calculation
+   * - **sequence**
+     - Run tasks in order; one failure stops the rest
+     - A checklist that halts at the first problem
+   * - **parallel / switch**
+     - Run tasks together, or pick one based on a control task
+     - Two helpers at once; a signpost at a fork
+   * - **_hidden task**
+     - A leading underscore: not listed or runnable directly
+     - A back-room step staff use
+   * - **POE_ROOT / POE_PWD**
+     - The task file's directory vs where you ran poe
+     - The office address vs where you are standing
+
 Where It Lives
 --------------------
 

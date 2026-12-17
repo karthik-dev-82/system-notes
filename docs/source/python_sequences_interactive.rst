@@ -33,6 +33,33 @@ not approximations -- they're taken directly from CPython's own source
 (``Objects/listobject.c``, ``Modules/_collectionsmodule.c``), verified
 against the upstream repository rather than recalled from memory.
 
+.. list-table:: Key terms
+   :header-rows: 1
+   :class: longtable
+   :widths: 18 47 35
+
+   * - Term
+     - What it is
+     - Everyday picture
+   * - **list**
+     - Dynamic array, over-allocated at the end
+     - A bookshelf with spare room on the right
+   * - **Amortized O(1) append**
+     - Occasionally copies everything, but averages out cheap
+     - Moving house once in a while, not every day
+   * - **Stack (LIFO)**
+     - Last in, first out; a list used at the end
+     - A stack of plates
+   * - **Queue (FIFO)**
+     - First in, first out
+     - A supermarket line
+   * - **deque**
+     - Both ends O(1); no slicing
+     - A line you can join or leave at either end
+   * - **pop(0)**
+     - Removing from a list's front is O(n): everything shifts
+     - Everyone in the line stepping forward one place
+
 List: A Dynamic, Over-Allocated Array
 --------------------------------------------
 
