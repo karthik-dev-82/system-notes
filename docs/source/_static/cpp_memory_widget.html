@@ -1,15 +1,15 @@
 <div class="cm-root" id="cmWidget">
   <style>
     #cmWidget {
-      --cm-bg: #0f172a;
-      --cm-panel: #16213e;
-      --cm-border: #2a3655;
-      --cm-text: #e2e8f0;
-      --cm-muted: #94a3b8;
-      --cm-a: #4ade80;
-      --cm-b: #38bdf8;
-      --cm-bad: #f87171;
-      --cm-warn: #fbbf24;
+      --cm-bg: #e9eee8;
+      --cm-panel: #ffffff;
+      --cm-border: #cdd6cc;
+      --cm-text: #1c231d;
+      --cm-muted: #5c675d;
+      --cm-a: #3d5c3d;
+      --cm-b: #2f5d8a;
+      --cm-bad: #b0432a;
+      --cm-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cm-bg);
       color: var(--cm-text);
@@ -20,8 +20,8 @@
       overflow-x: auto;
     }
     #cmWidget * { box-sizing: border-box; }
-    #cmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
-    #cmWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #fff; }
+    #cmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
+    #cmWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #1c231d; }
     #cmWidget .cm-sub { color: var(--cm-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .cm-topbar {
@@ -50,7 +50,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .cm-tab.active { background: var(--cm-b); color: #041322; border-color: var(--cm-b); }
+    .cm-tab.active { background: var(--cm-b); color: #ffffff; border-color: var(--cm-b); }
 
     .cm-panel { display: none; }
     .cm-panel.active { display: block; }
@@ -69,8 +69,8 @@
     }
     .cm-toggle { display: inline-flex; border: 1px solid var(--cm-border); border-radius: 8px; overflow: hidden; }
     .cm-toggle button { background: transparent; color: var(--cm-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .cm-toggle button.active { background: var(--cm-warn); color: #2a1c00; }
-    .cm-btn { background: var(--cm-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .cm-toggle button.active { background: var(--cm-warn); color: #ffffff; }
+    .cm-btn { background: var(--cm-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .cm-btn.secondary { background: transparent; color: var(--cm-text); border: 1px solid var(--cm-border); }
     .cm-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -84,7 +84,7 @@
     }
 
     .cm-code {
-      background: #0a1128;
+      background: #f2f0ea;
       border: 1px solid var(--cm-border);
       border-radius: 8px;
       padding: 10px 0;
@@ -94,8 +94,8 @@
       line-height: 1.6;
     }
     .cm-code-line { padding: 1px 14px; color: var(--cm-muted); white-space: pre; }
-    .cm-code-line.hl { background: rgba(56,189,248,0.16); color: #fff; border-left: 3px solid var(--cm-b); padding-left: 11px; }
-    .cm-code-line.hl.bad-hl { background: rgba(248,113,113,0.16); border-left-color: var(--cm-bad); }
+    .cm-code-line.hl { background: rgba(47,93,138,0.12); color: #1c231d; border-left: 3px solid var(--cm-b); padding-left: 11px; }
+    .cm-code-line.hl.bad-hl { background: rgba(176,67,42,0.12); border-left-color: var(--cm-bad); }
 
     .cm-vis-row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 4px; }
     .cm-vis-col { flex: 1; min-width: 260px; }
@@ -106,7 +106,7 @@
       border-radius: 8px;
       padding: 8px 12px;
       margin-bottom: 8px;
-      background: #10182e;
+      background: #f7f6f2;
     }
     .cm-frame.popped { opacity: 0.3; border-style: dashed; }
     .cm-frame-title { font-weight: 800; font-size: 0.85rem; color: var(--cm-a); margin-bottom: 6px; }
@@ -114,8 +114,8 @@
     .cm-var-name { color: var(--cm-text); }
     .cm-var-val { color: var(--cm-muted); }
     .cm-badge { display: inline-block; font-size: 0.66rem; font-weight: 800; padding: 1px 7px; border-radius: 9px; }
-    .cm-badge.ptr-valid { background: rgba(56,189,248,0.18); color: var(--cm-b); }
-    .cm-badge.dangling { background: rgba(248,113,113,0.2); color: var(--cm-bad); }
+    .cm-badge.ptr-valid { background: rgba(47,93,138,0.135); color: var(--cm-b); }
+    .cm-badge.dangling { background: rgba(176,67,42,0.15); color: var(--cm-bad); }
     .cm-empty-note { color: var(--cm-muted); font-size: 0.78rem; font-style: italic; }
 
     .cm-heap-block {
@@ -123,22 +123,22 @@
       border-radius: 8px;
       padding: 8px 12px;
       margin-bottom: 8px;
-      background: #10182e;
+      background: #f7f6f2;
       font-family: ui-monospace, monospace;
       font-size: 0.8rem;
     }
     .cm-heap-block.freed { border-color: var(--cm-muted); opacity: 0.55; }
     .cm-heap-block.leaked { border-color: var(--cm-warn); }
-    .cm-heap-block .cm-badge.freed-badge { background: rgba(148,163,184,0.2); color: var(--cm-muted); }
-    .cm-heap-block .cm-badge.leaked-badge { background: rgba(251,191,36,0.2); color: var(--cm-warn); }
+    .cm-heap-block .cm-badge.freed-badge { background: rgba(92,103,93,0.15); color: var(--cm-muted); }
+    .cm-heap-block .cm-badge.leaked-badge { background: rgba(166,124,31,0.15); color: var(--cm-warn); }
 
     .cm-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .cm-banner.bad { background: rgba(248,113,113,0.18); color: var(--cm-bad); }
-    .cm-banner.ok { background: rgba(74,222,128,0.12); color: var(--cm-a); }
-    .cm-banner.warn { background: rgba(251,191,36,0.15); color: var(--cm-warn); }
+    .cm-banner.bad { background: rgba(176,67,42,0.135); color: var(--cm-bad); }
+    .cm-banner.ok { background: rgba(61,92,61,0.09); color: var(--cm-a); }
+    .cm-banner.warn { background: rgba(166,124,31,0.112); color: var(--cm-warn); }
 
     .cm-counter { text-align: center; font-size: 1rem; margin-bottom: 10px; color: var(--cm-muted); }
-    .cm-counter b { color: #fff; font-size: 1.3rem; font-family: ui-monospace, monospace; }
+    .cm-counter b { color: #1c231d; font-size: 1.3rem; font-family: ui-monospace, monospace; }
 
     .cm-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 760px; }
     .cm-explain-panel, .cm-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -162,9 +162,9 @@
       font-size: 0.85rem;
       line-height: 1.6;
     }
-    details.cm-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cm-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cm-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cm-muted); }
-    details.cm-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cm-b); }
+    details.cm-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cm-b); }
   </style>
 
   <h3>Stack, Heap &amp; Pointers: Play With It</h3>

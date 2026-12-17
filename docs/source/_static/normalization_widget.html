@@ -1,15 +1,15 @@
 <div class="ndn-root" id="ndnWidget">
   <style>
     #ndnWidget {
-      --ndn-bg: #0f172a;
-      --ndn-panel: #16213e;
-      --ndn-border: #2a3655;
-      --ndn-text: #e2e8f0;
-      --ndn-muted: #94a3b8;
-      --ndn-good: #4ade80;
-      --ndn-bad: #f87171;
-      --ndn-warn: #fbbf24;
-      --ndn-accent: #38bdf8;
+      --ndn-bg: #e9eee8;
+      --ndn-panel: #ffffff;
+      --ndn-border: #cdd6cc;
+      --ndn-text: #1c231d;
+      --ndn-muted: #5c675d;
+      --ndn-good: #3d5c3d;
+      --ndn-bad: #b0432a;
+      --ndn-warn: #a67c1f;
+      --ndn-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ndn-bg);
       color: var(--ndn-text);
@@ -20,36 +20,36 @@
       overflow-x: auto;
     }
     #ndnWidget * { box-sizing: border-box; }
-    #ndnWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #ndnWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #ndnWidget .ndn-sub { color: var(--ndn-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .ndn-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--ndn-panel); border: 1px solid var(--ndn-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
     .ndn-controls label { font-size: 0.8rem; color: var(--ndn-muted); display: flex; align-items: center; gap: 6px; }
-    .ndn-controls select, .ndn-controls input[type="text"] { background: #0a1128; color: var(--ndn-text); border: 1px solid var(--ndn-border); border-radius: 7px; padding: 6px 9px; font-size: 0.8rem; }
-    .ndn-btn { background: var(--ndn-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .ndn-controls select, .ndn-controls input[type="text"] { background: #f2f0ea; color: var(--ndn-text); border: 1px solid var(--ndn-border); border-radius: 7px; padding: 6px 9px; font-size: 0.8rem; }
+    .ndn-btn { background: var(--ndn-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
     .ndn-btn.secondary { background: transparent; color: var(--ndn-text); border: 1px solid var(--ndn-border); }
-    .ndn-btn.warn { background: var(--ndn-warn); color: #2a1c00; }
+    .ndn-btn.warn { background: var(--ndn-warn); color: #ffffff; }
     .ndn-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .ndn-row { display: flex; gap: 14px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .ndn-schema { flex: 1; min-width: 440px; background: var(--ndn-panel); border: 1px solid var(--ndn-border); border-radius: 10px; padding: 12px 14px; }
-    .ndn-schema-title { font-weight: 700; color: #fff; font-size: 0.9rem; margin-bottom: 8px; }
+    .ndn-schema-title { font-weight: 700; color: #1c231d; font-size: 0.9rem; margin-bottom: 8px; }
     .ndn-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ndn-muted); margin-bottom: 6px; margin-top: 10px; }
     table.ndn-table { width: 100%; border-collapse: collapse; font-size: 0.72rem; font-family: ui-monospace, monospace; margin-bottom: 6px; }
     table.ndn-table th { text-align: left; color: var(--ndn-muted); font-size: 0.64rem; text-transform: uppercase; padding: 3px 5px; }
     table.ndn-table td { padding: 3px 5px; border-top: 1px solid var(--ndn-border); }
-    table.ndn-table tr.inconsistent td { background: rgba(248,113,113,0.15); color: var(--ndn-bad); }
+    table.ndn-table tr.inconsistent td { background: rgba(176,67,42,0.112); color: var(--ndn-bad); }
     table.ndn-table tr.stale td.symcol { color: var(--ndn-warn); font-weight: 700; }
 
     .ndn-cost-line { font-size: 0.78rem; font-family: ui-monospace, monospace; color: var(--ndn-text); margin-top: 6px; }
     .ndn-cost-line b { color: var(--ndn-accent); }
 
     .ndn-checklist { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-    .ndn-checklist label { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; background: #0a1128; border-radius: 6px; padding: 3px 7px; }
+    .ndn-checklist label { display: flex; align-items: center; gap: 4px; font-size: 0.72rem; background: #f2f0ea; border-radius: 6px; padding: 3px 7px; }
 
     .ndn-verdict { font-size: 0.85rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; margin: 8px 0; }
-    .ndn-verdict.bad { background: rgba(248,113,113,0.15); color: var(--ndn-bad); }
-    .ndn-verdict.good { background: rgba(74,222,128,0.15); color: var(--ndn-good); }
+    .ndn-verdict.bad { background: rgba(176,67,42,0.112); color: var(--ndn-bad); }
+    .ndn-verdict.good { background: rgba(61,92,61,0.112); color: var(--ndn-good); }
 
     .ndn-log-box { background: var(--ndn-panel); border: 1px solid var(--ndn-border); border-radius: 10px; padding: 12px 14px; min-width: 950px; margin-bottom: 12px; }
     .ndn-log { height: 150px; overflow-y: auto; font-size: 0.75rem; line-height: 1.55; font-family: ui-monospace, monospace; }
@@ -58,9 +58,9 @@
     .ndn-log div.bad { color: var(--ndn-bad); }
 
     details.ndn-notes { margin-top: 4px; background: var(--ndn-panel); border: 1px solid var(--ndn-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.ndn-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ndn-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ndn-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ndn-muted); }
-    details.ndn-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ndn-accent); }
+    details.ndn-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ndn-accent); }
   </style>
 
   <h3>Normalization vs. Denormalization: Play With It</h3>

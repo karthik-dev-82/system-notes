@@ -1,14 +1,14 @@
 <div class="can-root" id="canWidget">
   <style>
     #canWidget {
-      --can-bg: #0f172a;
-      --can-panel: #16213e;
-      --can-border: #2a3655;
-      --can-text: #e2e8f0;
-      --can-muted: #94a3b8;
-      --can-accent: #38bdf8;
-      --can-good: #4ade80;
-      --can-bad: #f87171;
+      --can-bg: #e9eee8;
+      --can-panel: #ffffff;
+      --can-border: #cdd6cc;
+      --can-text: #1c231d;
+      --can-muted: #5c675d;
+      --can-accent: #2f5d8a;
+      --can-good: #3d5c3d;
+      --can-bad: #b0432a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--can-bg);
       color: var(--can-text);
@@ -19,13 +19,13 @@
       overflow-x: auto;
     }
     #canWidget * { box-sizing: border-box; }
-    #canWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #canWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #canWidget .can-sub { color: var(--can-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .can-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--can-panel); border: 1px solid var(--can-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
-    .can-node-toggle { display: inline-flex; align-items: center; gap: 5px; background: #0a1128; border: 1px solid var(--can-border); border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 0.76rem; font-family: ui-monospace, monospace; }
+    .can-node-toggle { display: inline-flex; align-items: center; gap: 5px; background: #f2f0ea; border: 1px solid var(--can-border); border-radius: 7px; padding: 5px 10px; cursor: pointer; font-size: 0.76rem; font-family: ui-monospace, monospace; }
     .can-node-toggle input { cursor: pointer; }
-    .can-btn { background: var(--can-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .can-btn { background: var(--can-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .can-btn.secondary { background: transparent; color: var(--can-text); border: 1px solid var(--can-border); }
     .can-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -36,20 +36,20 @@
     table.can-table th { text-align: center; color: var(--can-muted); font-weight: 600; font-size: 0.68rem; padding: 3px 5px; }
     table.can-table th.can-node-col { text-align: left; }
     table.can-table td { padding: 3px 5px; text-align: center; border-top: 1px solid var(--can-border); }
-    td.can-node-col { text-align: left; font-weight: 700; color: #fff; }
+    td.can-node-col { text-align: left; font-weight: 700; color: #1c231d; }
     .can-bit-cell { width: 26px; display: inline-block; border-radius: 4px; padding: 2px 0; }
-    .can-bit-cell.dominant { background: rgba(74,222,128,0.22); color: var(--can-good); }
-    .can-bit-cell.recessive { background: rgba(148,163,184,0.15); color: var(--can-muted); }
-    .can-bit-cell.dropped { background: rgba(248,113,113,0.28); color: var(--can-bad); text-decoration: line-through; }
+    .can-bit-cell.dominant { background: rgba(61,92,61,0.165); color: var(--can-good); }
+    .can-bit-cell.recessive { background: rgba(92,103,93,0.112); color: var(--can-muted); }
+    .can-bit-cell.dropped { background: rgba(176,67,42,0.21); color: var(--can-bad); text-decoration: line-through; }
     .can-bit-cell.ghost { opacity: 0.25; }
-    tr.can-row-winner td { background: rgba(74,222,128,0.08); }
+    tr.can-row-winner td { background: rgba(61,92,61,0.06); }
     tr.can-row-dropped { opacity: 0.55; }
-    .can-bus-row td { font-weight: 800; color: #fff; }
-    .can-bus-row .can-bit-cell.dominant { background: var(--can-good); color: #052e12; }
+    .can-bus-row td { font-weight: 800; color: #1c231d; }
+    .can-bus-row .can-bit-cell.dominant { background: var(--can-good); color: #ffffff; }
     .can-bus-row .can-bit-cell.recessive { background: var(--can-border); color: var(--can-text); }
 
     .can-outcome { font-family: ui-monospace, monospace; font-size: 0.85rem; font-weight: 700; padding: 7px 12px; border-radius: 6px; display: inline-block; margin-top: 10px; }
-    .can-outcome.win { background: rgba(74,222,128,0.18); color: var(--can-good); }
+    .can-outcome.win { background: rgba(61,92,61,0.135); color: var(--can-good); }
 
     .can-panels { display: flex; gap: 14px; flex-wrap: wrap; }
     .can-explain-panel, .can-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -60,9 +60,9 @@
     .can-log div.bad { color: var(--can-bad); }
 
     details.can-notes { margin-top: 4px; background: var(--can-panel); border: 1px solid var(--can-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.can-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.can-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.can-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--can-muted); }
-    details.can-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--can-accent); }
+    details.can-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--can-accent); }
   </style>
 
   <h3>CAN Bus Arbitration: Play With It</h3>

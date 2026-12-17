@@ -1,16 +1,16 @@
 <div class="cow-root" id="cowWidget">
   <style>
     #cowWidget {
-      --cow-bg: #0f172a;
-      --cow-panel: #16213e;
-      --cow-border: #2a3655;
-      --cow-text: #e2e8f0;
-      --cow-muted: #94a3b8;
-      --cow-accent: #38bdf8;
-      --cow-good: #4ade80;
-      --cow-bad: #f87171;
-      --cow-warn: #fbbf24;
-      --cow-ro-fixed: #f472b6;
+      --cow-bg: #e9eee8;
+      --cow-panel: #ffffff;
+      --cow-border: #cdd6cc;
+      --cow-text: #1c231d;
+      --cow-muted: #5c675d;
+      --cow-accent: #2f5d8a;
+      --cow-good: #3d5c3d;
+      --cow-bad: #b0432a;
+      --cow-warn: #a67c1f;
+      --cow-ro-fixed: #a8416b;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cow-bg);
       color: var(--cow-text);
@@ -21,12 +21,12 @@
       overflow-x: auto;
     }
     #cowWidget * { box-sizing: border-box; }
-    #cowWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #cowWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #cowWidget .cow-sub { color: var(--cow-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .cow-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--cow-panel); border: 1px solid var(--cow-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
-    .cow-controls select { background: #0a1128; color: var(--cow-text); border: 1px solid var(--cow-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
-    .cow-btn { background: var(--cow-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .cow-controls select { background: #f2f0ea; color: var(--cow-text); border: 1px solid var(--cow-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
+    .cow-btn { background: var(--cow-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .cow-btn.secondary { background: transparent; color: var(--cow-text); border: 1px solid var(--cow-border); }
     .cow-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
@@ -36,30 +36,30 @@
     table.cow-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
     table.cow-table th { text-align: left; color: var(--cow-muted); font-weight: 600; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 4px 8px 8px; }
     table.cow-table td { padding: 4px; vertical-align: top; }
-    .cow-proc-label { font-family: ui-monospace, monospace; font-weight: 700; color: #fff; padding: 6px 8px !important; white-space: nowrap; }
+    .cow-proc-label { font-family: ui-monospace, monospace; font-weight: 700; color: #1c231d; padding: 6px 8px !important; white-space: nowrap; }
     .cow-proc-parent { display: block; color: var(--cow-muted); font-weight: 400; font-size: 0.68rem; }
 
     .cow-cell { border-radius: 7px; border: 2px solid var(--cow-border); padding: 6px 8px; cursor: pointer; min-width: 108px; transition: transform 0.1s; font-family: ui-monospace, monospace; }
     .cow-cell:hover { transform: scale(1.04); }
-    .cow-cell .cow-frame-id { font-weight: 700; color: #fff; }
+    .cow-cell .cow-frame-id { font-weight: 700; color: #1c231d; }
     .cow-cell .cow-flag { display: inline-block; margin-left: 6px; font-size: 0.65rem; padding: 1px 5px; border-radius: 4px; }
     .cow-cell .cow-data { display: block; color: var(--cow-muted); font-size: 0.68rem; margin-top: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cow-cell.rw { border-color: var(--cow-good); }
-    .cow-cell.rw .cow-flag { background: rgba(74,222,128,0.22); color: var(--cow-good); }
+    .cow-cell.rw .cow-flag { background: rgba(61,92,61,0.165); color: var(--cow-good); }
     .cow-cell.cow { border-color: var(--cow-warn); border-style: dashed; }
-    .cow-cell.cow .cow-flag { background: rgba(251,191,36,0.22); color: var(--cow-warn); }
+    .cow-cell.cow .cow-flag { background: rgba(166,124,31,0.165); color: var(--cow-warn); }
     .cow-cell.ro { border-color: var(--cow-ro-fixed); }
-    .cow-cell.ro .cow-flag { background: rgba(244,114,182,0.22); color: var(--cow-ro-fixed); }
+    .cow-cell.ro .cow-flag { background: rgba(168,65,107,0.165); color: var(--cow-ro-fixed); }
     .cow-cell.flash-good { background: var(--cow-good) !important; }
-    .cow-cell.flash-good, .cow-cell.flash-good * { color: #052e12 !important; }
+    .cow-cell.flash-good, .cow-cell.flash-good * { color: #ffffff !important; }
     .cow-cell.flash-bad { background: var(--cow-bad) !important; }
-    .cow-cell.flash-bad, .cow-cell.flash-bad * { color: #2a0505 !important; }
+    .cow-cell.flash-bad, .cow-cell.flash-bad * { color: #ffffff !important; }
     .cow-cell.flash-neutral { background: var(--cow-accent) !important; }
-    .cow-cell.flash-neutral, .cow-cell.flash-neutral * { color: #041322 !important; }
+    .cow-cell.flash-neutral, .cow-cell.flash-neutral * { color: #ffffff !important; }
 
     .cow-frame-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .cow-frame { width: 52px; height: 52px; border-radius: 6px; background: #0a1128; border: 2px dashed var(--cow-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.6rem; color: var(--cow-muted); text-align: center; }
-    .cow-frame.used { border-style: solid; border-color: var(--cow-accent); background: rgba(56,189,248,0.14); color: #fff; }
+    .cow-frame { width: 52px; height: 52px; border-radius: 6px; background: #f2f0ea; border: 2px dashed var(--cow-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.6rem; color: var(--cow-muted); text-align: center; }
+    .cow-frame.used { border-style: solid; border-color: var(--cow-accent); background: rgba(47,93,138,0.105); color: #1c231d; }
 
     .cow-panels { display: flex; gap: 14px; flex-wrap: wrap; }
     .cow-explain-panel, .cow-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -70,9 +70,9 @@
     .cow-log div.bad { color: var(--cow-bad); }
 
     details.cow-notes { margin-top: 4px; background: var(--cow-panel); border: 1px solid var(--cow-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.cow-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cow-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cow-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cow-muted); }
-    details.cow-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cow-accent); }
+    details.cow-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cow-accent); }
   </style>
 
   <h3>Copy-on-Write After fork(): Play With It</h3>

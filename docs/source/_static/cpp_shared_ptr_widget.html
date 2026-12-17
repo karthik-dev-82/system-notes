@@ -1,16 +1,16 @@
 <div class="sp-root" id="spWidget">
   <style>
     #spWidget {
-      --sp-bg: #0f172a;
-      --sp-panel: #16213e;
-      --sp-border: #2a3655;
-      --sp-text: #e2e8f0;
-      --sp-muted: #94a3b8;
-      --sp-a: #4ade80;
-      --sp-b: #38bdf8;
-      --sp-bad: #f87171;
-      --sp-warn: #fbbf24;
-      --sp-purple: #c084fc;
+      --sp-bg: #e9eee8;
+      --sp-panel: #ffffff;
+      --sp-border: #cdd6cc;
+      --sp-text: #1c231d;
+      --sp-muted: #5c675d;
+      --sp-a: #3d5c3d;
+      --sp-b: #2f5d8a;
+      --sp-bad: #b0432a;
+      --sp-warn: #a67c1f;
+      --sp-purple: #7c4a9e;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--sp-bg);
       color: var(--sp-text);
@@ -21,7 +21,7 @@
       overflow-x: auto;
     }
     #spWidget * { box-sizing: border-box; }
-    #spWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #spWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #spWidget .sp-sub { color: var(--sp-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .sp-topbar { display: flex; align-items: center; gap: 10px; background: var(--sp-panel); border: 1px solid var(--sp-border); border-radius: 8px; padding: 8px 14px; margin-bottom: 14px; min-width: 780px; font-size: 0.8rem; color: var(--sp-muted); }
@@ -29,45 +29,45 @@
 
     .sp-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; min-width: 780px; }
     .sp-tab { background: var(--sp-panel); color: var(--sp-muted); border: 1px solid var(--sp-border); border-radius: 8px; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .sp-tab.active { background: var(--sp-b); color: #041322; border-color: var(--sp-b); }
+    .sp-tab.active { background: var(--sp-b); color: #ffffff; border-color: var(--sp-b); }
     .sp-panel { display: none; }
     .sp-panel.active { display: block; }
 
     .sp-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--sp-panel); border: 1px solid var(--sp-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 780px; }
     .sp-toggle { display: inline-flex; border: 1px solid var(--sp-border); border-radius: 8px; overflow: hidden; }
     .sp-toggle button { background: transparent; color: var(--sp-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .sp-toggle button.active { background: var(--sp-warn); color: #2a1c00; }
-    .sp-btn { background: var(--sp-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .sp-toggle button.active { background: var(--sp-warn); color: #ffffff; }
+    .sp-btn { background: var(--sp-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .sp-btn.secondary { background: transparent; color: var(--sp-text); border: 1px solid var(--sp-border); }
     .sp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .sp-stage { background: var(--sp-panel); border: 1px solid var(--sp-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 780px; }
 
-    .sp-code { background: #0a1128; border: 1px solid var(--sp-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.82rem; line-height: 1.6; }
+    .sp-code { background: #f2f0ea; border: 1px solid var(--sp-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.82rem; line-height: 1.6; }
     .sp-code-line { padding: 1px 14px; color: var(--sp-muted); white-space: pre; }
-    .sp-code-line.hl { background: rgba(56,189,248,0.16); color: #fff; border-left: 3px solid var(--sp-b); padding-left: 11px; }
-    .sp-code-line.hl.bad-hl { background: rgba(248,113,113,0.16); border-left-color: var(--sp-bad); }
-    .sp-code-line.hl.ok-hl { background: rgba(74,222,128,0.16); border-left-color: var(--sp-a); }
+    .sp-code-line.hl { background: rgba(47,93,138,0.12); color: #1c231d; border-left: 3px solid var(--sp-b); padding-left: 11px; }
+    .sp-code-line.hl.bad-hl { background: rgba(176,67,42,0.12); border-left-color: var(--sp-bad); }
+    .sp-code-line.hl.ok-hl { background: rgba(61,92,61,0.12); border-left-color: var(--sp-a); }
 
     .sp-block-row { text-align: center; margin-bottom: 14px; }
-    .sp-block { display: inline-block; border: 2px solid var(--sp-b); background: #10182e; border-radius: 10px; padding: 12px 20px; font-family: ui-monospace, monospace; }
+    .sp-block { display: inline-block; border: 2px solid var(--sp-b); background: #f7f6f2; border-radius: 10px; padding: 12px 20px; font-family: ui-monospace, monospace; }
     .sp-block.freed { border-color: var(--sp-muted); opacity: 0.5; }
-    .sp-block .refcount { font-size: 1.6rem; font-weight: 800; color: #fff; }
+    .sp-block .refcount { font-size: 1.6rem; font-weight: 800; color: #1c231d; }
     .sp-block .label { font-size: 0.72rem; color: var(--sp-muted); }
 
     .sp-handles-row { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 8px; }
-    .sp-handle { border: 2px solid var(--sp-a); background: rgba(74,222,128,0.12); border-radius: 8px; padding: 6px 12px; font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--sp-a); }
+    .sp-handle { border: 2px solid var(--sp-a); background: rgba(61,92,61,0.09); border-radius: 8px; padding: 6px 12px; font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--sp-a); }
 
     .sp-cycle-row { display: flex; gap: 30px; justify-content: center; align-items: center; margin-bottom: 14px; flex-wrap: wrap; }
-    .sp-cycle-block { border: 2px solid var(--sp-purple); background: #10182e; border-radius: 10px; padding: 12px 20px; text-align: center; font-family: ui-monospace, monospace; min-width: 140px; }
+    .sp-cycle-block { border: 2px solid var(--sp-purple); background: #f7f6f2; border-radius: 10px; padding: 12px 20px; text-align: center; font-family: ui-monospace, monospace; min-width: 140px; }
     .sp-cycle-block.freed { border-color: var(--sp-muted); opacity: 0.45; }
     .sp-cycle-block .name { font-weight: 800; color: var(--sp-purple); margin-bottom: 4px; }
-    .sp-cycle-block .rc { font-size: 1.3rem; font-weight: 800; color: #fff; }
+    .sp-cycle-block .rc { font-size: 1.3rem; font-weight: 800; color: #1c231d; }
     .sp-cycle-arrow { font-size: 1.3rem; color: var(--sp-muted); text-align: center; }
 
     .sp-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .sp-banner.bad { background: rgba(248,113,113,0.18); color: var(--sp-bad); }
-    .sp-banner.ok { background: rgba(74,222,128,0.12); color: var(--sp-a); }
+    .sp-banner.bad { background: rgba(176,67,42,0.135); color: var(--sp-bad); }
+    .sp-banner.ok { background: rgba(61,92,61,0.09); color: var(--sp-a); }
 
     .sp-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 780px; }
     .sp-explain-panel, .sp-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -81,9 +81,9 @@
     .sp-log div.warn { color: var(--sp-warn); }
 
     details.sp-notes { margin-top: 14px; background: var(--sp-panel); border: 1px solid var(--sp-border); border-radius: 10px; padding: 12px 16px; min-width: 780px; font-size: 0.85rem; line-height: 1.6; }
-    details.sp-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.sp-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.sp-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--sp-muted); }
-    details.sp-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--sp-b); }
+    details.sp-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--sp-b); }
   </style>
 
   <h3>shared_ptr: Play With It</h3>

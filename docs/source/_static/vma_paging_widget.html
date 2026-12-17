@@ -1,18 +1,18 @@
 <div class="vm-root" id="vmWidget">
   <style>
     #vmWidget {
-      --vm-bg: #0f172a;
-      --vm-panel: #16213e;
-      --vm-border: #2a3655;
-      --vm-text: #e2e8f0;
-      --vm-muted: #94a3b8;
-      --vm-accent: #38bdf8;
-      --vm-good: #4ade80;
-      --vm-bad: #f87171;
-      --vm-warn: #fbbf24;
-      --vm-text-seg: #f472b6;
-      --vm-heap-seg: #4ade80;
-      --vm-stack-seg: #a78bfa;
+      --vm-bg: #e9eee8;
+      --vm-panel: #ffffff;
+      --vm-border: #cdd6cc;
+      --vm-text: #1c231d;
+      --vm-muted: #5c675d;
+      --vm-accent: #2f5d8a;
+      --vm-good: #3d5c3d;
+      --vm-bad: #b0432a;
+      --vm-warn: #a67c1f;
+      --vm-text-seg: #a8416b;
+      --vm-heap-seg: #3d5c3d;
+      --vm-stack-seg: #6b5aa6;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--vm-bg);
       color: var(--vm-text);
@@ -23,14 +23,14 @@
       overflow-x: auto;
     }
     #vmWidget * { box-sizing: border-box; }
-    #vmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #vmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #vmWidget .vm-sub { color: var(--vm-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .vm-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--vm-panel); border: 1px solid var(--vm-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 920px; }
     .vm-toggle { display: inline-flex; border: 1px solid var(--vm-border); border-radius: 8px; overflow: hidden; }
     .vm-toggle button { background: transparent; color: var(--vm-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .vm-toggle button.active { background: var(--vm-warn); color: #2a1c00; }
-    .vm-btn { background: var(--vm-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .vm-toggle button.active { background: var(--vm-warn); color: #ffffff; }
+    .vm-btn { background: var(--vm-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .vm-btn.secondary { background: transparent; color: var(--vm-text); border: 1px solid var(--vm-border); }
 
     .vm-box { background: var(--vm-panel); border: 1px solid var(--vm-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; min-width: 920px; }
@@ -41,26 +41,26 @@
     .vm-vma-card.text { border-color: var(--vm-text-seg); }
     .vm-vma-card.heap { border-color: var(--vm-heap-seg); }
     .vm-vma-card.stack { border-color: var(--vm-stack-seg); }
-    .vm-vma-name { font-weight: 800; color: #fff; }
+    .vm-vma-name { font-weight: 800; color: #1c231d; }
     .vm-vma-detail { color: var(--vm-muted); font-family: ui-monospace, monospace; font-size: 0.72rem; margin-top: 2px; }
 
     .vm-grid-label { font-size: 0.7rem; color: var(--vm-muted); margin-bottom: 6px; }
     .vm-page-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; }
-    .vm-page { position: relative; aspect-ratio: 1; border-radius: 6px; background: #0a1128; border: 2px solid var(--vm-border); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--vm-muted); cursor: pointer; transition: transform 0.1s; }
+    .vm-page { position: relative; aspect-ratio: 1; border-radius: 6px; background: #f2f0ea; border: 2px solid var(--vm-border); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--vm-muted); cursor: pointer; transition: transform 0.1s; }
     .vm-page:hover { transform: scale(1.06); }
     .vm-page.vma-text { border-color: var(--vm-text-seg); }
     .vm-page.vma-heap { border-color: var(--vm-heap-seg); }
     .vm-page.vma-stack { border-color: var(--vm-stack-seg); }
-    .vm-page.present.vma-text { background: rgba(244,114,182,0.28); color: #fff; }
-    .vm-page.present.vma-heap { background: rgba(74,222,128,0.28); color: #fff; }
-    .vm-page.present.vma-stack { background: rgba(167,139,250,0.28); color: #fff; }
-    .vm-page.flash-good { background: var(--vm-good) !important; color: #052e12 !important; }
-    .vm-page.flash-bad { background: var(--vm-bad) !important; color: #2a0505 !important; }
-    .vm-page.flash-neutral { background: var(--vm-accent) !important; color: #041322 !important; }
+    .vm-page.present.vma-text { background: rgba(168,65,107,0.21); color: #1c231d; }
+    .vm-page.present.vma-heap { background: rgba(61,92,61,0.21); color: #1c231d; }
+    .vm-page.present.vma-stack { background: rgba(107,90,166,0.21); color: #1c231d; }
+    .vm-page.flash-good { background: var(--vm-good) !important; color: #ffffff !important; }
+    .vm-page.flash-bad { background: var(--vm-bad) !important; color: #ffffff !important; }
+    .vm-page.flash-neutral { background: var(--vm-accent) !important; color: #ffffff !important; }
 
     .vm-frame-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .vm-frame { width: 48px; height: 48px; border-radius: 6px; background: #0a1128; border: 2px dashed var(--vm-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.62rem; color: var(--vm-muted); }
-    .vm-frame.used { border-style: solid; border-color: var(--vm-accent); background: rgba(56,189,248,0.14); color: #fff; }
+    .vm-frame { width: 48px; height: 48px; border-radius: 6px; background: #f2f0ea; border: 2px dashed var(--vm-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.62rem; color: var(--vm-muted); }
+    .vm-frame.used { border-style: solid; border-color: var(--vm-accent); background: rgba(47,93,138,0.105); color: #1c231d; }
 
     .vm-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 920px; }
     .vm-explain-panel, .vm-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -71,9 +71,9 @@
     .vm-log div.bad { color: var(--vm-bad); }
 
     details.vm-notes { margin-top: 4px; background: var(--vm-panel); border: 1px solid var(--vm-border); border-radius: 10px; padding: 12px 16px; min-width: 920px; font-size: 0.85rem; line-height: 1.6; }
-    details.vm-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.vm-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.vm-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--vm-muted); }
-    details.vm-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--vm-accent); }
+    details.vm-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--vm-accent); }
   </style>
 
   <h3>VMAs, Page Tables &amp; the Lazy Kernel: Play With It</h3>

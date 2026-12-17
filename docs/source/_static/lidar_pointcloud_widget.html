@@ -1,17 +1,17 @@
 <div class="lid-root" id="lidWidget">
   <style>
     #lidWidget {
-      --lid-bg: #0f172a;
-      --lid-panel: #16213e;
-      --lid-border: #2a3655;
-      --lid-text: #e2e8f0;
-      --lid-muted: #94a3b8;
-      --lid-accent: #38bdf8;
-      --lid-good: #4ade80;
-      --lid-bad: #f87171;
-      --lid-warn: #fbbf24;
-      --lid-rock: #2b2118;
-      --lid-open: #1c2b3a;
+      --lid-bg: #e9eee8;
+      --lid-panel: #ffffff;
+      --lid-border: #cdd6cc;
+      --lid-text: #1c231d;
+      --lid-muted: #5c675d;
+      --lid-accent: #2f5d8a;
+      --lid-good: #3d5c3d;
+      --lid-bad: #b0432a;
+      --lid-warn: #a67c1f;
+      --lid-rock: #f3e8c9;
+      --lid-open: #ecebe4;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--lid-bg);
       color: var(--lid-text);
@@ -22,7 +22,7 @@
       overflow-x: auto;
     }
     #lidWidget * { box-sizing: border-box; }
-    #lidWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #lidWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #lidWidget .lid-sub { color: var(--lid-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .lid-box { background: var(--lid-panel); border: 1px solid var(--lid-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
@@ -31,8 +31,8 @@
     .lid-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .lid-control-group { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; }
     .lid-control-group input[type="range"] { width: 140px; }
-    .lid-control-group select { background: #0a1128; color: var(--lid-text); border: 1px solid var(--lid-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
-    .lid-btn { background: var(--lid-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .lid-control-group select { background: #f2f0ea; color: var(--lid-text); border: 1px solid var(--lid-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
+    .lid-btn { background: var(--lid-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .lid-btn.secondary { background: transparent; color: var(--lid-text); border: 1px solid var(--lid-border); }
 
     .lid-main { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -51,9 +51,9 @@
     .lid-log div.bad { color: var(--lid-bad); }
 
     details.lid-notes { margin-top: 4px; background: var(--lid-panel); border: 1px solid var(--lid-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.lid-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.lid-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.lid-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--lid-muted); }
-    details.lid-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--lid-accent); }
+    details.lid-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--lid-accent); }
   </style>
 
   <h3>LIDAR Ray-Casting &amp; Point Clouds: Play With It</h3>
@@ -236,7 +236,7 @@
     function render() {
       svg.innerHTML = '';
       const polyPoints = POLYGON.map(function (p) { return p.x + ',' + p.y; }).join(' ');
-      svg.appendChild(svgEl('polygon', { points: polyPoints, fill: 'var(--lid-open)', stroke: '#4a5a75', 'stroke-width': '0.6' }));
+      svg.appendChild(svgEl('polygon', { points: polyPoints, fill: 'var(--lid-open)', stroke: '#9aa39b', 'stroke-width': '0.6' }));
 
       // Rays (behind the point cloud and scanner)
       state.currentScan.forEach(function (r, i) {
@@ -244,7 +244,7 @@
         const isSelected = i === parseInt(rayIndexEl.value, 10);
         svg.appendChild(svgEl('line', {
           x1: state.scanner.x, y1: state.scanner.y, x2: r.point.x, y2: r.point.y,
-          stroke: isSelected ? '#fbbf24' : 'rgba(56,189,248,0.35)',
+          stroke: isSelected ? '#a67c1f' : 'rgba(47,93,138,0.262)',
           'stroke-width': isSelected ? '0.5' : '0.15',
         }));
       });
@@ -256,11 +256,11 @@
         ? state.accumulated
         : state.currentScan.filter(function (r) { return r.hit; }).map(function (r) { return { x: r.point.x, y: r.point.y }; });
       cloudPoints.forEach(function (p) {
-        svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: '0.5', fill: '#4ade80' }));
+        svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: '0.5', fill: '#3d5c3d' }));
       });
 
       // Scanner
-      svg.appendChild(svgEl('circle', { cx: state.scanner.x, cy: state.scanner.y, r: '1.4', fill: '#38bdf8', stroke: '#fff', 'stroke-width': '0.3' }));
+      svg.appendChild(svgEl('circle', { cx: state.scanner.x, cy: state.scanner.y, r: '1.4', fill: '#2f5d8a', stroke: '#ffffff', 'stroke-width': '0.3' }));
 
       renderFormula();
     }

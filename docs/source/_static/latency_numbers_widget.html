@@ -1,16 +1,16 @@
 <div class="ln-root" id="lnWidget">
   <style>
     #lnWidget {
-      --ln-bg: #0f172a;
-      --ln-panel: #16213e;
-      --ln-border: #2a3655;
-      --ln-text: #e2e8f0;
-      --ln-muted: #94a3b8;
-      --ln-accent: #38bdf8;
-      --ln-good: #4ade80;
-      --ln-bad: #f87171;
-      --ln-warn: #fbbf24;
-      --ln-flat: #94a3b8;
+      --ln-bg: #e9eee8;
+      --ln-panel: #ffffff;
+      --ln-border: #cdd6cc;
+      --ln-text: #1c231d;
+      --ln-muted: #5c675d;
+      --ln-accent: #2f5d8a;
+      --ln-good: #3d5c3d;
+      --ln-bad: #b0432a;
+      --ln-warn: #a67c1f;
+      --ln-flat: #5c675d;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ln-bg);
       color: var(--ln-text);
@@ -21,14 +21,14 @@
       overflow-x: auto;
     }
     #lnWidget * { box-sizing: border-box; }
-    #lnWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #lnWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #lnWidget .ln-sub { color: var(--ln-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .ln-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--ln-panel); border: 1px solid var(--ln-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 960px; }
     .ln-controls label { font-size: 0.8rem; color: var(--ln-muted); display: flex; align-items: center; gap: 8px; }
     .ln-era-row { display: flex; gap: 6px; }
     .ln-era-btn { background: transparent; color: var(--ln-muted); border: 1px solid var(--ln-border); border-radius: 6px; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; font-family: inherit; cursor: pointer; }
-    .ln-era-btn.active { background: var(--ln-accent); color: #041322; border-color: var(--ln-accent); }
+    .ln-era-btn.active { background: var(--ln-accent); color: #ffffff; border-color: var(--ln-accent); }
     .ln-select { background: var(--ln-bg); color: var(--ln-text); border: 1px solid var(--ln-border); border-radius: 6px; padding: 6px 10px; font-size: 0.8rem; font-family: inherit; }
     .ln-legend { display: flex; gap: 16px; margin-left: auto; font-size: 0.74rem; color: var(--ln-muted); }
     .ln-legend span { display: inline-flex; align-items: center; gap: 5px; }
@@ -40,25 +40,25 @@
     .ln-tick { position: absolute; top: 12px; width: 1px; height: 18px; background: var(--ln-border); }
     .ln-tick-label { position: absolute; top: 32px; transform: translateX(-50%); font-size: 0.62rem; color: var(--ln-muted); font-family: ui-monospace, monospace; white-space: nowrap; }
     .ln-mark { position: absolute; top: 13px; width: 12px; height: 12px; border-radius: 50%; transform: translateX(-50%); cursor: pointer; border: 2px solid var(--ln-bg); transition: left 0.6s ease; z-index: 2; }
-    .ln-mark:hover, .ln-mark.anchor { box-shadow: 0 0 0 4px rgba(56, 189, 248, 0.35); }
+    .ln-mark:hover, .ln-mark.anchor { box-shadow: 0 0 0 4px rgba(47,93,138,0.262); }
 
     .ln-table-wrap { background: var(--ln-panel); border: 1px solid var(--ln-border); border-radius: 10px; padding: 14px 16px; margin-bottom: 16px; min-width: 960px; overflow-x: auto; }
     table.ln-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
     table.ln-table th { text-align: left; color: var(--ln-muted); font-weight: 600; padding: 6px 10px; border-bottom: 1px solid var(--ln-border); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.03em; }
-    table.ln-table td { padding: 6px 10px; border-bottom: 1px solid rgba(42, 54, 85, 0.5); font-family: ui-monospace, monospace; }
+    table.ln-table td { padding: 6px 10px; border-bottom: 1px solid rgba(205,214,204,0.8); font-family: ui-monospace, monospace; }
     table.ln-table tr.ln-row { cursor: pointer; }
-    table.ln-table tr.ln-row:hover { background: rgba(56, 189, 248, 0.08); }
-    table.ln-table tr.ln-row.anchor { background: rgba(56, 189, 248, 0.16); }
+    table.ln-table tr.ln-row:hover { background: rgba(47,93,138,0.06); }
+    table.ln-table tr.ln-row.anchor { background: rgba(47,93,138,0.12); }
     table.ln-table td.ln-op { font-family: inherit; }
     .ln-cat-tag { font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 5px; }
-    .ln-cat-faster { color: #04150a; background: var(--ln-good); }
-    .ln-cat-slower { color: #2a0505; background: var(--ln-bad); }
-    .ln-cat-flat { color: #0b1220; background: var(--ln-flat); }
+    .ln-cat-faster { color: #ffffff; background: var(--ln-good); }
+    .ln-cat-slower { color: #ffffff; background: var(--ln-bad); }
+    .ln-cat-flat { color: #f2f0ea; background: var(--ln-flat); }
 
     .ln-human { background: var(--ln-panel); border: 1px solid var(--ln-border); border-radius: 10px; padding: 14px 16px; min-width: 960px; }
-    .ln-human h4 { margin: 0 0 8px; font-size: 0.9rem; color: #fff; }
+    .ln-human h4 { margin: 0 0 8px; font-size: 0.9rem; color: #1c231d; }
     .ln-human-note { font-size: 0.78rem; color: var(--ln-muted); line-height: 1.5; }
-    .ln-human-note b { color: #fff; }
+    .ln-human-note b { color: #1c231d; }
   </style>
 
   <h3>Latency Numbers Every Programmer Should Know</h3>

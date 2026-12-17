@@ -1,15 +1,15 @@
 <div class="dec-root" id="decWidget">
   <style>
     #decWidget {
-      --dec-bg: #0f172a;
-      --dec-panel: #16213e;
-      --dec-border: #2a3655;
-      --dec-text: #e2e8f0;
-      --dec-muted: #94a3b8;
-      --dec-accent: #38bdf8;
-      --dec-good: #4ade80;
-      --dec-bad: #f87171;
-      --dec-warn: #fbbf24;
+      --dec-bg: #e9eee8;
+      --dec-panel: #ffffff;
+      --dec-border: #cdd6cc;
+      --dec-text: #1c231d;
+      --dec-muted: #5c675d;
+      --dec-accent: #2f5d8a;
+      --dec-good: #3d5c3d;
+      --dec-bad: #b0432a;
+      --dec-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--dec-bg);
       color: var(--dec-text);
@@ -20,20 +20,20 @@
       overflow-x: auto;
     }
     #decWidget * { box-sizing: border-box; }
-    #decWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #decWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #decWidget h4 { margin: 0 0 10px; font-size: 0.85rem; color: var(--dec-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     #decWidget .dec-sub { color: var(--dec-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #decWidget .dec-stage { background: var(--dec-panel); border: 1px solid var(--dec-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 820px; }
 
     #decWidget .dec-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    #decWidget select { background: #0a1128; color: var(--dec-text); border: 1px solid var(--dec-border); border-radius: 7px; padding: 7px 10px; font-size: 0.82rem; }
-    #decWidget .dec-btn { background: var(--dec-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #decWidget select { background: #f2f0ea; color: var(--dec-text); border: 1px solid var(--dec-border); border-radius: 7px; padding: 7px 10px; font-size: 0.82rem; }
+    #decWidget .dec-btn { background: var(--dec-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     #decWidget .dec-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     #decWidget .dec-pipelines { display: flex; gap: 14px; flex-wrap: wrap; }
-    #decWidget .dec-pipeline { flex: 1; min-width: 340px; background: #0f1830; border: 2px solid var(--dec-border); border-radius: 10px; padding: 14px; }
+    #decWidget .dec-pipeline { flex: 1; min-width: 340px; background: #f7f6f2; border: 2px solid var(--dec-border); border-radius: 10px; padding: 14px; }
     #decWidget .dec-pipeline.winner { border-color: var(--dec-good); }
-    #decWidget .dec-pipeline-title { font-weight: 800; color: #fff; font-size: 0.85rem; margin-bottom: 10px; }
+    #decWidget .dec-pipeline-title { font-weight: 800; color: #1c231d; font-size: 0.85rem; margin-bottom: 10px; }
 
     #decWidget .dec-nest { font-family: ui-monospace, monospace; font-size: 0.78rem; text-align: center; padding: 14px; margin-bottom: 12px; }
     #decWidget .dec-nest-box { border: 2px solid var(--dec-border); border-radius: 8px; padding: 10px; display: inline-block; }
@@ -42,11 +42,11 @@
     #decWidget .dec-steps { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
     #decWidget .dec-step-row { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
     #decWidget .dec-step-name { min-width: 150px; color: var(--dec-muted); }
-    #decWidget .dec-step-bar-bg { flex: 1; height: 14px; background: #0a1128; border-radius: 4px; overflow: hidden; }
+    #decWidget .dec-step-bar-bg { flex: 1; height: 14px; background: #f2f0ea; border-radius: 4px; overflow: hidden; }
     #decWidget .dec-step-bar-fill { height: 100%; background: var(--dec-accent); }
     #decWidget .dec-step-size { min-width: 90px; text-align: right; color: var(--dec-text); }
 
-    #decWidget .dec-final { font-size: 0.9rem; font-weight: 800; text-align: center; padding: 8px; border-radius: 7px; background: rgba(255,255,255,0.04); }
+    #decWidget .dec-final { font-size: 0.9rem; font-weight: 800; text-align: center; padding: 8px; border-radius: 7px; background: rgba(28,35,29,0.028); }
     #decWidget .dec-final.good { color: var(--dec-good); }
     #decWidget .dec-final.bad { color: var(--dec-bad); }
 
@@ -56,7 +56,7 @@
     #decWidget summary { cursor: pointer; color: var(--dec-accent); font-weight: 700; }
     #decWidget details ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--dec-text); line-height: 1.6; }
     #decWidget details li { margin-bottom: 8px; }
-    #decWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #decWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>Decorator Pattern: Play With It</h3>

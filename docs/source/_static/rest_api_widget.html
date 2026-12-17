@@ -1,15 +1,15 @@
 <div class="rap-root" id="restApiWidget">
   <style>
     #restApiWidget {
-      --rap-bg: #0f172a;
-      --rap-panel: #16213e;
-      --rap-border: #2a3655;
-      --rap-text: #e2e8f0;
-      --rap-muted: #94a3b8;
-      --rap-accent: #38bdf8;
-      --rap-good: #4ade80;
-      --rap-bad: #f87171;
-      --rap-warn: #fbbf24;
+      --rap-bg: #e9eee8;
+      --rap-panel: #ffffff;
+      --rap-border: #cdd6cc;
+      --rap-text: #1c231d;
+      --rap-muted: #5c675d;
+      --rap-accent: #2f5d8a;
+      --rap-good: #3d5c3d;
+      --rap-bad: #b0432a;
+      --rap-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--rap-bg);
       color: var(--rap-text);
@@ -20,25 +20,25 @@
       overflow-x: auto;
     }
     #restApiWidget * { box-sizing: border-box; }
-    #restApiWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #restApiWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #restApiWidget h4 { margin: 0 0 10px; font-size: 0.85rem; color: var(--rap-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     #restApiWidget .rap-sub { color: var(--rap-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #restApiWidget .rap-stage { background: var(--rap-panel); border: 1px solid var(--rap-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 840px; }
 
     #restApiWidget .rap-request-row { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; }
-    #restApiWidget select, #restApiWidget input[type="text"] { background: #0a1128; color: var(--rap-text); border: 1px solid var(--rap-border); border-radius: 7px; padding: 7px 10px; font-size: 0.85rem; font-family: ui-monospace, monospace; }
+    #restApiWidget select, #restApiWidget input[type="text"] { background: #f2f0ea; color: var(--rap-text); border: 1px solid var(--rap-border); border-radius: 7px; padding: 7px 10px; font-size: 0.85rem; font-family: ui-monospace, monospace; }
     #restApiWidget select#rapMethod { font-weight: 800; min-width: 100px; }
     #restApiWidget input#rapPath { flex: 1; min-width: 200px; }
     #restApiWidget .rap-badge { font-size: 0.68rem; padding: 3px 8px; border-radius: 20px; font-weight: 700; white-space: nowrap; }
-    #restApiWidget .rap-badge.safe { background: rgba(74,222,128,0.16); color: var(--rap-good); }
-    #restApiWidget .rap-badge.unsafe { background: rgba(148,163,184,0.16); color: var(--rap-muted); }
-    #restApiWidget .rap-badge.idem { background: rgba(56,189,248,0.16); color: var(--rap-accent); }
-    #restApiWidget .rap-badge.notidem { background: rgba(248,113,113,0.16); color: var(--rap-bad); }
+    #restApiWidget .rap-badge.safe { background: rgba(61,92,61,0.12); color: var(--rap-good); }
+    #restApiWidget .rap-badge.unsafe { background: rgba(92,103,93,0.12); color: var(--rap-muted); }
+    #restApiWidget .rap-badge.idem { background: rgba(47,93,138,0.12); color: var(--rap-accent); }
+    #restApiWidget .rap-badge.notidem { background: rgba(176,67,42,0.12); color: var(--rap-bad); }
 
-    #restApiWidget textarea#rapBody { width: 100%; background: #0a1128; color: var(--rap-text); border: 1px solid var(--rap-border); border-radius: 7px; padding: 8px 10px; font-size: 0.8rem; font-family: ui-monospace, monospace; min-height: 60px; margin-bottom: 10px; }
+    #restApiWidget textarea#rapBody { width: 100%; background: #f2f0ea; color: var(--rap-text); border: 1px solid var(--rap-border); border-radius: 7px; padding: 8px 10px; font-size: 0.8rem; font-family: ui-monospace, monospace; min-height: 60px; margin-bottom: 10px; }
     #restApiWidget textarea#rapBody:disabled { opacity: 0.4; }
 
-    #restApiWidget .rap-btn { background: var(--rap-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #restApiWidget .rap-btn { background: var(--rap-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     #restApiWidget .rap-btn.secondary { background: transparent; color: var(--rap-text); border: 1px solid var(--rap-border); }
     #restApiWidget .rap-btn.tiny { padding: 5px 10px; font-size: 0.74rem; }
 
@@ -47,17 +47,17 @@
     #restApiWidget .rap-cols { display: flex; gap: 14px; flex-wrap: wrap; }
     #restApiWidget .rap-col { flex: 1; min-width: 320px; }
 
-    #restApiWidget .rap-response { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #0a1128; border: 1px solid var(--rap-border); border-radius: 8px; padding: 12px; white-space: pre-wrap; word-break: break-word; min-height: 90px; }
+    #restApiWidget .rap-response { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f2f0ea; border: 1px solid var(--rap-border); border-radius: 8px; padding: 12px; white-space: pre-wrap; word-break: break-word; min-height: 90px; }
     #restApiWidget .rap-status-line { font-weight: 800; margin-bottom: 6px; }
     #restApiWidget .rap-status-line.s2 { color: var(--rap-good); }
     #restApiWidget .rap-status-line.s4 { color: var(--rap-bad); }
     #restApiWidget .rap-status-line.s0 { color: var(--rap-muted); }
 
-    #restApiWidget .rap-state-list { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #0a1128; border: 1px solid var(--rap-border); border-radius: 8px; padding: 12px; min-height: 90px; }
-    #restApiWidget .rap-state-item { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+    #restApiWidget .rap-state-list { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f2f0ea; border: 1px solid var(--rap-border); border-radius: 8px; padding: 12px; min-height: 90px; }
+    #restApiWidget .rap-state-item { padding: 3px 0; border-bottom: 1px solid rgba(28,35,29,0.035); }
     #restApiWidget .rap-empty-note { color: var(--rap-muted); font-style: italic; }
 
-    #restApiWidget .rap-log { height: 150px; overflow-y: auto; font-size: 0.76rem; font-family: ui-monospace, monospace; background: #0a1128; border: 1px solid var(--rap-border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
+    #restApiWidget .rap-log { height: 150px; overflow-y: auto; font-size: 0.76rem; font-family: ui-monospace, monospace; background: #f2f0ea; border: 1px solid var(--rap-border); border-radius: 8px; padding: 10px 12px; margin-top: 10px; }
     #restApiWidget .rap-log div { padding: 2px 0; color: var(--rap-muted); }
     #restApiWidget .rap-log div .rap-log-status { font-weight: 700; }
     #restApiWidget .rap-log div .rap-log-status.g { color: var(--rap-good); }
@@ -67,7 +67,7 @@
     #restApiWidget summary { cursor: pointer; color: var(--rap-accent); font-weight: 700; }
     #restApiWidget details ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--rap-text); line-height: 1.6; }
     #restApiWidget details li { margin-bottom: 8px; }
-    #restApiWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #restApiWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>REST API: Play With It</h3>

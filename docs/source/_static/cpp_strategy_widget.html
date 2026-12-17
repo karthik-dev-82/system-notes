@@ -1,15 +1,15 @@
 <div class="str-root" id="strWidget">
   <style>
     #strWidget {
-      --str-bg: #0f172a;
-      --str-panel: #16213e;
-      --str-border: #2a3655;
-      --str-text: #e2e8f0;
-      --str-muted: #94a3b8;
-      --str-accent: #38bdf8;
-      --str-good: #4ade80;
-      --str-bad: #f87171;
-      --str-warn: #fbbf24;
+      --str-bg: #e9eee8;
+      --str-panel: #ffffff;
+      --str-border: #cdd6cc;
+      --str-text: #1c231d;
+      --str-muted: #5c675d;
+      --str-accent: #2f5d8a;
+      --str-good: #3d5c3d;
+      --str-bad: #b0432a;
+      --str-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--str-bg);
       color: var(--str-text);
@@ -20,22 +20,22 @@
       overflow-x: auto;
     }
     #strWidget * { box-sizing: border-box; }
-    #strWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #strWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #strWidget h4 { margin: 0 0 10px; font-size: 0.85rem; color: var(--str-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     #strWidget .str-sub { color: var(--str-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #strWidget .str-stage { background: var(--str-panel); border: 1px solid var(--str-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 820px; }
 
     #strWidget table.str-cart { width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 0.84rem; }
     #strWidget table.str-cart th { text-align: left; color: var(--str-muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; padding: 4px 8px; border-bottom: 1px solid var(--str-border); }
-    #strWidget table.str-cart td { padding: 6px 8px; border-bottom: 1px solid rgba(255,255,255,0.04); }
-    #strWidget table.str-cart input[type="number"] { width: 56px; background: #0a1128; color: var(--str-text); border: 1px solid var(--str-border); border-radius: 6px; padding: 4px 6px; font-size: 0.82rem; }
+    #strWidget table.str-cart td { padding: 6px 8px; border-bottom: 1px solid rgba(28,35,29,0.028); }
+    #strWidget table.str-cart input[type="number"] { width: 56px; background: #f2f0ea; color: var(--str-text); border: 1px solid var(--str-border); border-radius: 6px; padding: 4px 6px; font-size: 0.82rem; }
 
     #strWidget .str-toggle { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
-    #strWidget .str-strategy-btn { background: #0f1830; color: var(--str-text); border: 2px solid var(--str-border); border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
+    #strWidget .str-strategy-btn { background: #f7f6f2; color: var(--str-text); border: 2px solid var(--str-border); border-radius: 8px; padding: 8px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; text-align: left; }
     #strWidget .str-strategy-btn .str-strategy-code { display: block; font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--str-muted); margin-top: 2px; }
-    #strWidget .str-strategy-btn.active { border-color: var(--str-accent); background: rgba(56,189,248,0.1); }
+    #strWidget .str-strategy-btn.active { border-color: var(--str-accent); background: rgba(47,93,138,0.075); }
 
-    #strWidget .str-total-row { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; background: #0f1830; border: 1px solid var(--str-border); border-radius: 8px; }
+    #strWidget .str-total-row { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; background: #f7f6f2; border: 1px solid var(--str-border); border-radius: 8px; }
     #strWidget .str-total-label { color: var(--str-muted); font-size: 0.8rem; }
     #strWidget .str-total-value { font-family: ui-monospace, monospace; font-size: 1.4rem; font-weight: 800; color: var(--str-good); }
     #strWidget .str-total-saved { color: var(--str-warn); font-size: 0.8rem; }
@@ -46,14 +46,14 @@
 
     #strWidget .str-panels { display: flex; gap: 14px; flex-wrap: wrap; }
     #strWidget .str-code-panel { flex: 1; min-width: 340px; }
-    #strWidget .str-code { background: #0a1128; border: 1px solid var(--str-border); border-radius: 8px; padding: 10px 0; font-family: ui-monospace, monospace; font-size: 0.76rem; line-height: 1.6; }
+    #strWidget .str-code { background: #f2f0ea; border: 1px solid var(--str-border); border-radius: 8px; padding: 10px 0; font-family: ui-monospace, monospace; font-size: 0.76rem; line-height: 1.6; }
     #strWidget .str-code-line { padding: 1px 14px; color: var(--str-muted); white-space: pre; }
-    #strWidget .str-code-line.new { background: rgba(74,222,128,0.16); color: #fff; border-left: 3px solid var(--str-good); padding-left: 11px; }
+    #strWidget .str-code-line.new { background: rgba(61,92,61,0.12); color: #1c231d; border-left: 3px solid var(--str-good); padding-left: 11px; }
     #strWidget .str-code-verdict { margin-top: 8px; font-size: 0.78rem; font-weight: 700; }
     #strWidget .str-code-verdict.bad { color: var(--str-bad); }
     #strWidget .str-code-verdict.good { color: var(--str-good); }
 
-    #strWidget .str-btn { background: var(--str-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #strWidget .str-btn { background: var(--str-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     #strWidget .str-btn.secondary { background: transparent; color: var(--str-text); border: 1px solid var(--str-border); }
     #strWidget .str-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -61,7 +61,7 @@
     #strWidget summary { cursor: pointer; color: var(--str-accent); font-weight: 700; }
     #strWidget details ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--str-text); line-height: 1.6; }
     #strWidget details li { margin-bottom: 8px; }
-    #strWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #strWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>Strategy Pattern: Play With It</h3>

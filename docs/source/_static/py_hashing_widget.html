@@ -1,16 +1,16 @@
 <div class="ph-root" id="phWidget">
   <style>
     #phWidget {
-      --ph-bg: #0f172a;
-      --ph-panel: #16213e;
-      --ph-border: #2a3655;
-      --ph-text: #e2e8f0;
-      --ph-muted: #94a3b8;
-      --ph-a: #4ade80;
-      --ph-b: #38bdf8;
-      --ph-bad: #f87171;
-      --ph-warn: #fbbf24;
-      --ph-purple: #c084fc;
+      --ph-bg: #e9eee8;
+      --ph-panel: #ffffff;
+      --ph-border: #cdd6cc;
+      --ph-text: #1c231d;
+      --ph-muted: #5c675d;
+      --ph-a: #3d5c3d;
+      --ph-b: #2f5d8a;
+      --ph-bad: #b0432a;
+      --ph-warn: #a67c1f;
+      --ph-purple: #7c4a9e;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ph-bg);
       color: var(--ph-text);
@@ -21,8 +21,8 @@
       overflow-x: auto;
     }
     #phWidget * { box-sizing: border-box; }
-    #phWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
-    #phWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #fff; }
+    #phWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
+    #phWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #1c231d; }
     #phWidget .ph-sub { color: var(--ph-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .ph-topbar {
@@ -51,7 +51,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .ph-tab.active { background: var(--ph-b); color: #041322; border-color: var(--ph-b); }
+    .ph-tab.active { background: var(--ph-b); color: #ffffff; border-color: var(--ph-b); }
 
     .ph-panel { display: none; }
     .ph-panel.active { display: block; }
@@ -68,7 +68,7 @@
       margin-bottom: 16px;
       min-width: 780px;
     }
-    .ph-btn { background: var(--ph-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .ph-btn { background: var(--ph-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .ph-btn.secondary { background: transparent; color: var(--ph-text); border: 1px solid var(--ph-border); }
     .ph-btn.purple { background: var(--ph-purple); }
     .ph-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -83,7 +83,7 @@
     }
 
     .ph-code {
-      background: #0a1128;
+      background: #f2f0ea;
       border: 1px solid var(--ph-border);
       border-radius: 8px;
       padding: 10px 0;
@@ -93,37 +93,37 @@
       line-height: 1.6;
     }
     .ph-code-line { padding: 1px 14px; color: var(--ph-muted); white-space: pre; }
-    .ph-code-line.hl { background: rgba(56,189,248,0.16); color: #fff; border-left: 3px solid var(--ph-b); padding-left: 11px; }
-    .ph-code-line.hl.warn-hl { background: rgba(251,191,36,0.16); border-left-color: var(--ph-warn); }
+    .ph-code-line.hl { background: rgba(47,93,138,0.12); color: #1c231d; border-left: 3px solid var(--ph-b); padding-left: 11px; }
+    .ph-code-line.hl.warn-hl { background: rgba(166,124,31,0.12); border-left-color: var(--ph-warn); }
 
     .ph-counter-row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 12px; font-size: 0.85rem; color: var(--ph-muted); }
-    .ph-counter-row b { color: #fff; font-size: 1.1rem; font-family: ui-monospace, monospace; }
+    .ph-counter-row b { color: #1c231d; font-size: 1.1rem; font-family: ui-monospace, monospace; }
 
     .ph-slot-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 14px; }
     .ph-slot {
       width: 58px; height: 44px; border-radius: 6px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
       font-family: ui-monospace, monospace; font-size: 0.68rem; font-weight: 700;
-      border: 2px solid var(--ph-b); background: #10182e; color: var(--ph-text);
+      border: 2px solid var(--ph-b); background: #f7f6f2; color: var(--ph-text);
       position: relative; flex-shrink: 0;
     }
     .ph-slot.empty { border: 2px dashed var(--ph-border); color: var(--ph-border); background: transparent; }
-    .ph-slot.probed { border-color: var(--ph-warn); background: rgba(251,191,36,0.18); }
-    .ph-slot.landed { border-color: var(--ph-a); background: rgba(74,222,128,0.2); }
+    .ph-slot.probed { border-color: var(--ph-warn); background: rgba(166,124,31,0.135); }
+    .ph-slot.landed { border-color: var(--ph-a); background: rgba(61,92,61,0.15); }
     .ph-slot-idx { position: absolute; top: -18px; font-size: 0.6rem; color: var(--ph-muted); }
 
     .ph-order-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
     .ph-chip {
       padding: 5px 10px; border-radius: 14px; font-family: ui-monospace, monospace; font-size: 0.78rem;
-      border: 2px solid var(--ph-border); background: #10182e; color: var(--ph-text);
+      border: 2px solid var(--ph-border); background: #f7f6f2; color: var(--ph-text);
     }
-    .ph-chip.hi { border-color: var(--ph-purple); background: rgba(192,132,252,0.18); color: var(--ph-purple); }
+    .ph-chip.hi { border-color: var(--ph-purple); background: rgba(124,74,158,0.135); color: var(--ph-purple); }
     .ph-order-label { font-size: 0.75rem; color: var(--ph-muted); min-width: 190px; }
 
     .ph-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .ph-banner.bad { background: rgba(248,113,113,0.18); color: var(--ph-bad); }
-    .ph-banner.ok { background: rgba(74,222,128,0.12); color: var(--ph-a); }
-    .ph-banner.warn { background: rgba(251,191,36,0.15); color: var(--ph-warn); }
+    .ph-banner.bad { background: rgba(176,67,42,0.135); color: var(--ph-bad); }
+    .ph-banner.ok { background: rgba(61,92,61,0.09); color: var(--ph-a); }
+    .ph-banner.warn { background: rgba(166,124,31,0.112); color: var(--ph-warn); }
 
     .ph-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 780px; }
     .ph-explain-panel, .ph-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -151,9 +151,9 @@
       font-size: 0.85rem;
       line-height: 1.6;
     }
-    details.ph-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ph-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ph-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ph-muted); }
-    details.ph-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ph-b); }
+    details.ph-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ph-b); }
   </style>
 
   <h3>Python Hashing: Play With It</h3>

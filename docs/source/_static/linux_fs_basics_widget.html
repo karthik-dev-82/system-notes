@@ -1,15 +1,15 @@
 <div class="lfviz-root" id="lfWidget">
   <style>
     #lfWidget {
-      --lf-bg: #0f172a;
-      --lf-panel: #16213e;
-      --lf-border: #2a3655;
-      --lf-text: #e2e8f0;
-      --lf-muted: #94a3b8;
-      --lf-good: #4ade80;
-      --lf-bad: #f87171;
-      --lf-warn: #fbbf24;
-      --lf-accent: #38bdf8;
+      --lf-bg: #e9eee8;
+      --lf-panel: #ffffff;
+      --lf-border: #cdd6cc;
+      --lf-text: #1c231d;
+      --lf-muted: #5c675d;
+      --lf-good: #3d5c3d;
+      --lf-bad: #b0432a;
+      --lf-warn: #a67c1f;
+      --lf-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--lf-bg);
       color: var(--lf-text);
@@ -20,20 +20,20 @@
       overflow-x: auto;
     }
     #lfWidget * { box-sizing: border-box; }
-    #lfWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
-    #lfWidget h4 { margin: 0 0 10px; font-size: 0.9rem; color: #fff; }
+    #lfWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
+    #lfWidget h4 { margin: 0 0 10px; font-size: 0.9rem; color: #1c231d; }
     #lfWidget .lf-sub { color: var(--lf-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .lf-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; min-width: 820px; }
     .lf-tab { background: var(--lf-panel); color: var(--lf-muted); border: 1px solid var(--lf-border); border-radius: 8px; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .lf-tab.active { background: var(--lf-accent); color: #041322; border-color: var(--lf-accent); }
+    .lf-tab.active { background: var(--lf-accent); color: #ffffff; border-color: var(--lf-accent); }
     .lf-panel { display: none; }
     .lf-panel.active { display: block; }
 
     .lf-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--lf-panel); border: 1px solid var(--lf-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 820px; }
-    .lf-btn { background: var(--lf-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .lf-btn { background: var(--lf-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .lf-btn.secondary { background: transparent; color: var(--lf-text); border: 1px solid var(--lf-border); }
-    .lf-btn.danger { background: var(--lf-bad); color: #2a0a0a; }
+    .lf-btn.danger { background: var(--lf-bad); color: #ffffff; }
     .lf-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .lf-main { display: flex; gap: 16px; flex-wrap: wrap; min-width: 820px; }
@@ -56,19 +56,19 @@
     .lf-inode-title { font-weight: 800; font-family: ui-monospace, monospace; margin-bottom: 4px; }
     .lf-inode-title .file { color: var(--lf-accent); }
     .lf-inode-row { color: var(--lf-muted); }
-    .lf-inode-row b { color: #fff; }
+    .lf-inode-row b { color: #1c231d; }
 
     /* --- Tab B: mounting --- */
     .lf-tree-node { border-left: 2px dashed var(--lf-border); margin-left: 12px; padding-left: 14px; }
     .lf-tree-root { margin-left: 0; padding-left: 0; border-left: none; }
     .lf-tree-item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border-radius: 6px; font-size: 0.82rem; font-family: ui-monospace, monospace; margin: 2px 0; cursor: pointer; }
-    .lf-tree-item:hover { background: #1c2b4d; }
+    .lf-tree-item:hover { background: #ecebe4; }
     .lf-tree-item.selected { outline: 1px solid var(--lf-accent); }
     .lf-fstype-badge { font-size: 0.62rem; font-weight: 800; padding: 1px 6px; border-radius: 8px; text-transform: uppercase; }
-    .lf-fstype-badge.ext4 { background: #1e3a2f; color: var(--lf-good); }
-    .lf-fstype-badge.proc { background: #3a2c08; color: var(--lf-warn); }
-    .lf-fstype-badge.tmpfs { background: #1e2a4a; color: var(--lf-accent); }
-    .lf-fstype-badge.vfat { background: #3a1e2f; color: #f472b6; }
+    .lf-fstype-badge.ext4 { background: #dfeedd; color: var(--lf-good); }
+    .lf-fstype-badge.proc { background: #f3e8c9; color: var(--lf-warn); }
+    .lf-fstype-badge.tmpfs { background: #e5e2d8; color: var(--lf-accent); }
+    .lf-fstype-badge.vfat { background: #ece6f2; color: #a8416b; }
 
     .lf-vfs-trace { font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.7; }
     .lf-vfs-trace .step { display: block; padding: 3px 0; }
@@ -87,9 +87,9 @@
       margin-top: 14px; background: var(--lf-panel); border: 1px solid var(--lf-border); border-radius: 10px;
       padding: 12px 16px; min-width: 820px; font-size: 0.85rem; line-height: 1.6;
     }
-    details.lf-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.lf-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.lf-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--lf-muted); }
-    details.lf-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--lf-accent); }
+    details.lf-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--lf-accent); }
   </style>
 
   <h3>How Linux Filesystems Work</h3>

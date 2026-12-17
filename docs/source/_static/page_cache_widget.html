@@ -1,17 +1,17 @@
 <div class="pc-root" id="pcWidget">
   <style>
     #pcWidget {
-      --pc-bg: #0f172a;
-      --pc-panel: #16213e;
-      --pc-border: #2a3655;
-      --pc-text: #e2e8f0;
-      --pc-muted: #94a3b8;
-      --pc-accent: #38bdf8;
-      --pc-good: #4ade80;
-      --pc-bad: #f87171;
-      --pc-warn: #fbbf24;
-      --pc-p1: #38bdf8;
-      --pc-p2: #a78bfa;
+      --pc-bg: #e9eee8;
+      --pc-panel: #ffffff;
+      --pc-border: #cdd6cc;
+      --pc-text: #1c231d;
+      --pc-muted: #5c675d;
+      --pc-accent: #2f5d8a;
+      --pc-good: #3d5c3d;
+      --pc-bad: #b0432a;
+      --pc-warn: #a67c1f;
+      --pc-p1: #2f5d8a;
+      --pc-p2: #6b5aa6;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--pc-bg);
       color: var(--pc-text);
@@ -22,49 +22,49 @@
       overflow-x: auto;
     }
     #pcWidget * { box-sizing: border-box; }
-    #pcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #pcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #pcWidget .pc-sub { color: var(--pc-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .pc-legend { background: var(--pc-panel); border: 1px solid var(--pc-border); border-radius: 10px; padding: 10px 16px; margin-bottom: 16px; min-width: 940px; font-size: 0.74rem; color: var(--pc-muted); font-family: ui-monospace, monospace; display: flex; flex-wrap: wrap; gap: 18px; }
-    .pc-legend b { color: #fff; }
+    .pc-legend b { color: #1c231d; }
 
     .pc-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--pc-panel); border: 1px solid var(--pc-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 940px; }
     .pc-controls label { font-size: 0.8rem; color: var(--pc-muted); display: flex; align-items: center; gap: 8px; }
     .pc-chunk-row { display: flex; gap: 6px; }
     .pc-chunk-btn { background: transparent; color: var(--pc-muted); border: 1px solid var(--pc-border); border-radius: 6px; padding: 6px 10px; font-size: 0.76rem; font-family: ui-monospace, monospace; cursor: pointer; }
-    .pc-chunk-btn.active { background: var(--pc-warn); color: #2a1c00; border-color: var(--pc-warn); }
-    .pc-btn { background: var(--pc-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .pc-chunk-btn.active { background: var(--pc-warn); color: #ffffff; border-color: var(--pc-warn); }
+    .pc-btn { background: var(--pc-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .pc-btn.secondary { background: transparent; color: var(--pc-text); border: 1px solid var(--pc-border); }
-    .pc-btn.danger { background: var(--pc-bad); color: #2a0505; }
+    .pc-btn.danger { background: var(--pc-bad); color: #ffffff; }
     .pc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .pc-processes { display: flex; gap: 14px; min-width: 940px; margin-bottom: 14px; flex-wrap: wrap; }
     .pc-process { flex: 1; min-width: 300px; border-radius: 10px; padding: 12px 14px; border: 2px solid; }
     .pc-process.p1 { border-color: var(--pc-p1); }
     .pc-process.p2 { border-color: var(--pc-p2); }
-    .pc-process-title { font-weight: 800; color: #fff; font-size: 0.85rem; margin-bottom: 8px; }
+    .pc-process-title { font-weight: 800; color: #1c231d; font-size: 0.85rem; margin-bottom: 8px; }
     .pc-process .pc-toggle { display: inline-flex; border: 1px solid var(--pc-border); border-radius: 8px; overflow: hidden; margin-bottom: 8px; }
     .pc-process .pc-toggle button { background: transparent; color: var(--pc-muted); border: none; padding: 6px 12px; font-size: 0.74rem; font-weight: 600; cursor: pointer; }
-    .pc-process .pc-toggle button.active { background: var(--pc-warn); color: #2a1c00; }
+    .pc-process .pc-toggle button.active { background: var(--pc-warn); color: #ffffff; }
     .pc-process-actions { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
     .pc-view-row { display: flex; gap: 5px; }
-    .pc-view-slot { width: 34px; height: 34px; border-radius: 5px; background: #0a1128; border: 1px dashed var(--pc-border); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; color: var(--pc-muted); font-family: ui-monospace, monospace; }
-    .pc-view-slot.mapped.p1 { border-style: solid; border-color: var(--pc-p1); background: rgba(56,189,248,0.18); color: #fff; }
-    .pc-view-slot.mapped.p2 { border-style: solid; border-color: var(--pc-p2); background: rgba(167,139,250,0.18); color: #fff; }
+    .pc-view-slot { width: 34px; height: 34px; border-radius: 5px; background: #f2f0ea; border: 1px dashed var(--pc-border); display: flex; align-items: center; justify-content: center; font-size: 0.68rem; color: var(--pc-muted); font-family: ui-monospace, monospace; }
+    .pc-view-slot.mapped.p1 { border-style: solid; border-color: var(--pc-p1); background: rgba(47,93,138,0.135); color: #1c231d; }
+    .pc-view-slot.mapped.p2 { border-style: solid; border-color: var(--pc-p2); background: rgba(107,90,166,0.135); color: #1c231d; }
     .pc-view-label { font-size: 0.66rem; color: var(--pc-muted); margin-bottom: 4px; }
 
     .pc-central { display: flex; flex-direction: column; gap: 10px; min-width: 940px; margin-bottom: 16px; }
     .pc-box { background: var(--pc-panel); border: 1px solid var(--pc-border); border-radius: 10px; padding: 12px 14px; }
     .pc-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pc-muted); margin-bottom: 8px; }
     .pc-slot-row { display: flex; gap: 8px; }
-    .pc-slot { flex: 1; height: 46px; border-radius: 6px; background: #0a1128; border: 2px solid var(--pc-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--pc-muted); transition: background 0.2s, border-color 0.2s; }
-    .pc-slot.clean { border-color: var(--pc-accent); background: rgba(56,189,248,0.14); color: #fff; }
-    .pc-slot.dirty { border-color: var(--pc-warn); background: rgba(251,191,36,0.18); color: #fff; }
-    .pc-slot.flash-io { border-color: var(--pc-bad); box-shadow: 0 0 0 2px rgba(248,113,113,0.5); }
-    .pc-slot.flash-copy { border-color: #fff; box-shadow: 0 0 0 2px rgba(255,255,255,0.5); }
-    .pc-slot.lost { border-color: var(--pc-bad); background: rgba(248,113,113,0.25); }
-    .pc-disk-slot { flex: 1; height: 38px; border-radius: 6px; background: #0a1128; border: 2px solid var(--pc-border); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--pc-muted); }
-    .pc-disk-slot.writing { border-color: var(--pc-bad); box-shadow: 0 0 0 2px rgba(248,113,113,0.5); }
+    .pc-slot { flex: 1; height: 46px; border-radius: 6px; background: #f2f0ea; border: 2px solid var(--pc-border); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--pc-muted); transition: background 0.2s, border-color 0.2s; }
+    .pc-slot.clean { border-color: var(--pc-accent); background: rgba(47,93,138,0.105); color: #1c231d; }
+    .pc-slot.dirty { border-color: var(--pc-warn); background: rgba(166,124,31,0.135); color: #1c231d; }
+    .pc-slot.flash-io { border-color: var(--pc-bad); box-shadow: 0 0 0 2px rgba(176,67,42,0.375); }
+    .pc-slot.flash-copy { border-color: #ffffff; box-shadow: 0 0 0 2px rgba(28,35,29,0.35); }
+    .pc-slot.lost { border-color: var(--pc-bad); background: rgba(176,67,42,0.188); }
+    .pc-disk-slot { flex: 1; height: 38px; border-radius: 6px; background: #f2f0ea; border: 2px solid var(--pc-border); display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.7rem; color: var(--pc-muted); }
+    .pc-disk-slot.writing { border-color: var(--pc-bad); box-shadow: 0 0 0 2px rgba(176,67,42,0.375); }
 
     .pc-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 940px; }
     .pc-explain-panel, .pc-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -76,9 +76,9 @@
     .pc-log div.warn { color: var(--pc-warn); }
 
     details.pc-notes { margin-top: 4px; background: var(--pc-panel); border: 1px solid var(--pc-border); border-radius: 10px; padding: 12px 16px; min-width: 940px; font-size: 0.85rem; line-height: 1.6; }
-    details.pc-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.pc-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.pc-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--pc-muted); }
-    details.pc-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--pc-accent); }
+    details.pc-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--pc-accent); }
   </style>
 
   <h3>Page Cache: Play With It</h3>

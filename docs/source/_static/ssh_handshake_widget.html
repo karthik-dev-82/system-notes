@@ -1,15 +1,15 @@
 <div class="sh-root" id="sshWidget">
   <style>
     #sshWidget {
-      --sh-bg: #0f172a;
-      --sh-panel: #16213e;
-      --sh-border: #2a3655;
-      --sh-text: #e2e8f0;
-      --sh-muted: #94a3b8;
-      --sh-accent: #38bdf8;
-      --sh-good: #4ade80;
-      --sh-bad: #f87171;
-      --sh-warn: #fbbf24;
+      --sh-bg: #e9eee8;
+      --sh-panel: #ffffff;
+      --sh-border: #cdd6cc;
+      --sh-text: #1c231d;
+      --sh-muted: #5c675d;
+      --sh-accent: #2f5d8a;
+      --sh-good: #3d5c3d;
+      --sh-bad: #b0432a;
+      --sh-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--sh-bg);
       color: var(--sh-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #sshWidget * { box-sizing: border-box; }
-    #sshWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #sshWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #sshWidget .sh-sub { color: var(--sh-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .sh-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--sh-panel); border: 1px solid var(--sh-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 840px; }
@@ -28,39 +28,39 @@
     .sh-controls input[type="range"] { width: 110px; accent-color: var(--sh-accent); }
     .sh-toggle { display: inline-flex; border: 1px solid var(--sh-border); border-radius: 8px; overflow: hidden; }
     .sh-toggle button { background: transparent; color: var(--sh-muted); border: none; padding: 7px 12px; font-size: 0.76rem; font-weight: 600; cursor: pointer; }
-    .sh-toggle button.active { background: var(--sh-warn); color: #2a1c00; }
-    .sh-toggle button.active.bad { background: var(--sh-bad); color: #2a0505; }
-    .sh-btn { background: var(--sh-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .sh-toggle button.active { background: var(--sh-warn); color: #ffffff; }
+    .sh-toggle button.active.bad { background: var(--sh-bad); color: #ffffff; }
+    .sh-btn { background: var(--sh-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .sh-btn.secondary { background: transparent; color: var(--sh-text); border: 1px solid var(--sh-border); }
     .sh-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .sh-stage { position: relative; background: var(--sh-panel); border: 1px solid var(--sh-border); border-radius: 10px; height: 130px; margin-bottom: 4px; min-width: 840px; overflow: visible; }
     .sh-node { position: absolute; top: 50%; transform: translateY(-50%); width: 92px; text-align: center; font-size: 0.75rem; color: var(--sh-muted); z-index: 2; }
-    .sh-node .sh-node-box { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 10px; background: #1e2a4a; border: 2px solid var(--sh-border); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
+    .sh-node .sh-node-box { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 10px; background: #e5e2d8; border: 2px solid var(--sh-border); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; }
     .sh-client { left: 8px; }
     .sh-server { right: 8px; }
 
     .sh-lane { position: absolute; left: 112px; right: 112px; top: 50%; height: 2px; background: linear-gradient(90deg, var(--sh-border) 0%, var(--sh-border) 100%); background-size: 12px 2px; background-repeat: repeat-x; opacity: 0.6; }
-    .sh-lock { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; background: rgba(148,163,184,0.15); color: var(--sh-muted); z-index: 3; white-space: nowrap; }
-    .sh-lock.encrypted { background: rgba(74,222,128,0.16); color: var(--sh-good); }
+    .sh-lock { position: absolute; left: 50%; top: 14px; transform: translateX(-50%); font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 20px; background: rgba(92,103,93,0.112); color: var(--sh-muted); z-index: 3; white-space: nowrap; }
+    .sh-lock.encrypted { background: rgba(61,92,61,0.12); color: var(--sh-good); }
 
-    .sh-packet { position: absolute; top: 50%; transform: translateY(-50%); max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 5px 10px; border-radius: 14px; background: var(--sh-accent); color: #041322; font-size: 0.68rem; font-weight: 700; font-family: ui-monospace, monospace; transition: left linear; z-index: 4; }
-    .sh-packet.warn { background: var(--sh-warn); color: #2a1c00; }
-    .sh-packet.good { background: var(--sh-good); color: #052e12; }
-    .sh-packet.enc { background: #64748b; color: #0a0f1c; }
+    .sh-packet { position: absolute; top: 50%; transform: translateY(-50%); max-width: 210px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 5px 10px; border-radius: 14px; background: var(--sh-accent); color: #ffffff; font-size: 0.68rem; font-weight: 700; font-family: ui-monospace, monospace; transition: left linear; z-index: 4; }
+    .sh-packet.warn { background: var(--sh-warn); color: #ffffff; }
+    .sh-packet.good { background: var(--sh-good); color: #ffffff; }
+    .sh-packet.enc { background: #7a857b; color: #f2f0ea; }
 
     .sh-private-row { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; min-width: 840px; }
     .sh-private-box { background: var(--sh-panel); border: 1px solid var(--sh-border); border-radius: 10px; padding: 10px 14px; flex: 1; min-width: 300px; font-family: ui-monospace, monospace; font-size: 0.76rem; line-height: 1.7; color: var(--sh-muted); }
-    .sh-private-box .sh-private-title { font-family: -apple-system, sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #fff; font-weight: 700; margin-bottom: 6px; }
+    .sh-private-box .sh-private-title { font-family: -apple-system, sans-serif; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: #1c231d; font-weight: 700; margin-bottom: 6px; }
     .sh-private-box b { color: var(--sh-good); }
     .sh-private-box .stale { color: var(--sh-muted); }
 
     .sh-status-row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; font-size: 0.85rem; color: var(--sh-muted); min-width: 840px; }
-    .sh-status-row b { color: #fff; }
+    .sh-status-row b { color: #1c231d; }
 
     .sh-banner { text-align: center; padding: 12px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 14px; font-size: 0.85rem; line-height: 1.6; min-width: 840px; }
-    .sh-banner.ok { background: rgba(74,222,128,0.12); color: var(--sh-good); }
-    .sh-banner.bad { background: rgba(248,113,113,0.13); color: var(--sh-bad); text-align: left; white-space: pre-line; font-family: ui-monospace, monospace; }
+    .sh-banner.ok { background: rgba(61,92,61,0.09); color: var(--sh-good); }
+    .sh-banner.bad { background: rgba(176,67,42,0.098); color: var(--sh-bad); text-align: left; white-space: pre-line; font-family: ui-monospace, monospace; }
 
     .sh-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 840px; }
     .sh-explain-panel, .sh-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -70,14 +70,14 @@
     .sh-log { height: 190px; overflow-y: auto; font-size: 0.74rem; line-height: 1.5; font-family: ui-monospace, monospace; }
     .sh-log div { color: var(--sh-muted); }
     .sh-log div.plain { color: var(--sh-warn); }
-    .sh-log div.cipher { color: #64748b; font-style: italic; }
+    .sh-log div.cipher { color: #7a857b; font-style: italic; }
     .sh-log div.bad { color: var(--sh-bad); font-weight: 700; }
     .sh-log div.local { color: var(--sh-muted); font-style: italic; opacity: 0.75; }
 
     details.sh-notes { margin-top: 14px; background: var(--sh-panel); border: 1px solid var(--sh-border); border-radius: 10px; padding: 12px 16px; min-width: 840px; font-size: 0.85rem; line-height: 1.6; }
-    details.sh-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.sh-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.sh-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--sh-muted); }
-    details.sh-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--sh-accent); }
+    details.sh-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--sh-accent); }
   </style>
 
   <h3>SSH Handshake: Play With It</h3>

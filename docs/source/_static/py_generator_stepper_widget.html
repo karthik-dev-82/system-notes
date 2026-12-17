@@ -1,15 +1,15 @@
 <div class="gs-root" id="gsWidget">
   <style>
     #gsWidget {
-      --gs-bg: #0f172a;
-      --gs-panel: #16213e;
-      --gs-border: #2a3655;
-      --gs-text: #e2e8f0;
-      --gs-muted: #94a3b8;
-      --gs-accent: #38bdf8;
-      --gs-good: #4ade80;
-      --gs-bad: #f87171;
-      --gs-warn: #fbbf24;
+      --gs-bg: #e9eee8;
+      --gs-panel: #ffffff;
+      --gs-border: #cdd6cc;
+      --gs-text: #1c231d;
+      --gs-muted: #5c675d;
+      --gs-accent: #2f5d8a;
+      --gs-good: #3d5c3d;
+      --gs-bad: #b0432a;
+      --gs-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--gs-bg);
       color: var(--gs-text);
@@ -20,12 +20,12 @@
       overflow-x: auto;
     }
     #gsWidget * { box-sizing: border-box; }
-    #gsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #gsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #gsWidget .gs-sub { color: var(--gs-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .gs-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; min-width: 960px; }
     .gs-tab { background: var(--gs-panel); color: var(--gs-muted); border: 1px solid var(--gs-border); border-radius: 8px; padding: 8px 14px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; }
-    .gs-tab.active { background: var(--gs-accent); color: #041322; border-color: var(--gs-accent); }
+    .gs-tab.active { background: var(--gs-accent); color: #ffffff; border-color: var(--gs-accent); }
 
     .gs-body { display: flex; gap: 16px; min-width: 960px; }
     .gs-code-col { flex: 1 1 auto; min-width: 0; }
@@ -36,30 +36,30 @@
 
     .gs-code { font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.7; white-space: pre; }
     .gs-code-line { padding: 1px 8px; border-radius: 4px; color: var(--gs-muted); }
-    .gs-code-line.hl { background: rgba(56,189,248,0.18); color: #fff; font-weight: 600; }
+    .gs-code-line.hl { background: rgba(47,93,138,0.135); color: #1c231d; font-weight: 600; }
 
     .gs-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
-    .gs-btn { background: var(--gs-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .gs-btn { background: var(--gs-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .gs-btn.secondary { background: transparent; color: var(--gs-text); border: 1px solid var(--gs-border); font-weight: 600; }
-    .gs-btn.danger { background: var(--gs-bad); color: #2a0505; }
+    .gs-btn.danger { background: var(--gs-bad); color: #ffffff; }
     .gs-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .gs-num-input { width: 64px; background: var(--gs-bg); color: var(--gs-text); border: 1px solid var(--gs-border); border-radius: 6px; padding: 6px 8px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
 
     .gs-state-badge { display: inline-block; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.03em; padding: 3px 9px; border-radius: 12px; }
-    .gs-state-badge.created { background: rgba(148,163,184,0.18); color: var(--gs-muted); }
-    .gs-state-badge.suspended { background: rgba(56,189,248,0.18); color: var(--gs-accent); }
-    .gs-state-badge.exhausted { background: rgba(74,222,128,0.18); color: var(--gs-good); }
+    .gs-state-badge.created { background: rgba(92,103,93,0.135); color: var(--gs-muted); }
+    .gs-state-badge.suspended { background: rgba(47,93,138,0.135); color: var(--gs-accent); }
+    .gs-state-badge.exhausted { background: rgba(61,92,61,0.135); color: var(--gs-good); }
 
     .gs-locals { font-family: ui-monospace, monospace; font-size: 0.76rem; color: var(--gs-muted); }
     .gs-locals b { color: var(--gs-text); }
     .gs-empty { color: var(--gs-muted); font-size: 0.76rem; font-style: italic; }
 
     .gs-log { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--gs-muted); max-height: 160px; overflow-y: auto; }
-    .gs-log-line { padding: 2px 0; border-bottom: 1px solid rgba(42,54,85,0.4); }
+    .gs-log-line { padding: 2px 0; border-bottom: 1px solid rgba(205,214,204,0.64); }
     .gs-log-line b { color: var(--gs-text); }
     .gs-log-line.ret { color: var(--gs-good); }
 
-    .gs-error-banner { background: rgba(248,113,113,0.14); border: 1px solid rgba(248,113,113,0.4); color: var(--gs-bad); border-radius: 8px; padding: 8px 12px; font-size: 0.76rem; font-family: ui-monospace, monospace; margin-top: 8px; }
+    .gs-error-banner { background: rgba(176,67,42,0.105); border: 1px solid rgba(176,67,42,0.3); color: var(--gs-bad); border-radius: 8px; padding: 8px 12px; font-size: 0.76rem; font-family: ui-monospace, monospace; margin-top: 8px; }
   </style>
 
   <h3>Step Through a Generator</h3>

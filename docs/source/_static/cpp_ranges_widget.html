@@ -1,15 +1,15 @@
 <div class="rg-root" id="rgWidget">
   <style>
     #rgWidget {
-      --rg-bg: #0f172a;
-      --rg-panel: #16213e;
-      --rg-border: #2a3655;
-      --rg-text: #e2e8f0;
-      --rg-muted: #94a3b8;
-      --rg-accent: #38bdf8;
-      --rg-good: #4ade80;
-      --rg-bad: #f87171;
-      --rg-warn: #fbbf24;
+      --rg-bg: #e9eee8;
+      --rg-panel: #ffffff;
+      --rg-border: #cdd6cc;
+      --rg-text: #1c231d;
+      --rg-muted: #5c675d;
+      --rg-accent: #2f5d8a;
+      --rg-good: #3d5c3d;
+      --rg-bad: #b0432a;
+      --rg-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--rg-bg);
       color: var(--rg-text);
@@ -20,50 +20,50 @@
       overflow-x: auto;
     }
     #rgWidget * { box-sizing: border-box; }
-    #rgWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #rgWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #rgWidget .rg-sub { color: var(--rg-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #rgWidget .rg-stage { background: var(--rg-panel); border: 1px solid var(--rg-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 820px; }
     #rgWidget .rg-stage h4 { margin: 0 0 10px; font-size: 0.85rem; color: var(--rg-muted); text-transform: uppercase; letter-spacing: 0.04em; }
 
     #rgWidget .rg-pipeline-row { display: flex; gap: 10px; flex-wrap: nowrap; align-items: flex-start; }
-    #rgWidget .rg-slot { flex: 1; background: #0f1830; border: 1px solid var(--rg-border); border-radius: 8px; padding: 10px; min-width: 170px; }
+    #rgWidget .rg-slot { flex: 1; background: #f7f6f2; border: 1px solid var(--rg-border); border-radius: 8px; padding: 10px; min-width: 170px; }
     #rgWidget .rg-slot-label { font-size: 0.7rem; color: var(--rg-muted); margin-bottom: 6px; }
     #rgWidget select, #rgWidget input[type="number"] {
-      width: 100%; background: #0a1128; color: var(--rg-text); border: 1px solid var(--rg-border);
+      width: 100%; background: #f2f0ea; color: var(--rg-text); border: 1px solid var(--rg-border);
       border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; margin-bottom: 6px;
     }
     #rgWidget .rg-arrow { align-self: center; color: var(--rg-muted); font-size: 1.2rem; padding-top: 24px; }
 
-    #rgWidget .rg-code { background: #0a1128; border: 1px solid var(--rg-border); border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.6; white-space: pre; color: var(--rg-accent); overflow-x: auto; }
+    #rgWidget .rg-code { background: #f2f0ea; border: 1px solid var(--rg-border); border-radius: 8px; padding: 10px 14px; margin-top: 12px; font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.6; white-space: pre; color: var(--rg-accent); overflow-x: auto; }
 
     #rgWidget .rg-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 700; margin-bottom: 14px; font-size: 0.85rem; }
-    #rgWidget .rg-banner.declared { background: rgba(148,163,184,0.14); color: var(--rg-muted); }
-    #rgWidget .rg-banner.running { background: rgba(56,189,248,0.14); color: var(--rg-accent); }
-    #rgWidget .rg-banner.done { background: rgba(74,222,128,0.14); color: var(--rg-good); }
+    #rgWidget .rg-banner.declared { background: rgba(92,103,93,0.105); color: var(--rg-muted); }
+    #rgWidget .rg-banner.running { background: rgba(47,93,138,0.105); color: var(--rg-accent); }
+    #rgWidget .rg-banner.done { background: rgba(61,92,61,0.105); color: var(--rg-good); }
 
     #rgWidget .rg-counter-row { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; font-size: 0.8rem; color: var(--rg-muted); }
-    #rgWidget .rg-counter-row b { color: #fff; font-size: 1.05rem; font-family: ui-monospace, monospace; }
+    #rgWidget .rg-counter-row b { color: #1c231d; font-size: 1.05rem; font-family: ui-monospace, monospace; }
 
     #rgWidget .rg-controls { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
-    #rgWidget .rg-btn { background: var(--rg-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #rgWidget .rg-btn { background: var(--rg-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     #rgWidget .rg-btn.secondary { background: transparent; color: var(--rg-text); border: 1px solid var(--rg-border); }
-    #rgWidget .rg-btn.warn { background: var(--rg-bad); color: #2a0808; }
+    #rgWidget .rg-btn.warn { background: var(--rg-bad); color: #ffffff; }
     #rgWidget .rg-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     #rgWidget .rg-row-label { font-size: 0.72rem; color: var(--rg-muted); margin-bottom: 6px; }
     #rgWidget .rg-array-row { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 14px; min-height: 40px; }
-    #rgWidget .rg-slotbox { width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700; border: 2px solid var(--rg-border); background: #10182e; color: var(--rg-muted); transition: all 0.15s; }
+    #rgWidget .rg-slotbox { width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700; border: 2px solid var(--rg-border); background: #f7f6f2; color: var(--rg-muted); transition: all 0.15s; }
     #rgWidget .rg-slotbox.visited { border-color: var(--rg-accent); color: var(--rg-text); }
-    #rgWidget .rg-slotbox.rejected { border-color: var(--rg-bad); background: rgba(248,113,113,0.14); color: var(--rg-bad); }
-    #rgWidget .rg-slotbox.dropped { border-color: var(--rg-warn); background: rgba(251,191,36,0.12); color: var(--rg-warn); opacity: 0.7; }
-    #rgWidget .rg-slotbox.output { border-color: var(--rg-good); background: rgba(74,222,128,0.16); color: var(--rg-good); }
+    #rgWidget .rg-slotbox.rejected { border-color: var(--rg-bad); background: rgba(176,67,42,0.105); color: var(--rg-bad); }
+    #rgWidget .rg-slotbox.dropped { border-color: var(--rg-warn); background: rgba(166,124,31,0.09); color: var(--rg-warn); opacity: 0.7; }
+    #rgWidget .rg-slotbox.output { border-color: var(--rg-good); background: rgba(61,92,61,0.12); color: var(--rg-good); }
 
     #rgWidget .rg-output-row { display: flex; gap: 5px; flex-wrap: wrap; min-height: 40px; align-items: center; }
-    #rgWidget .rg-outbox { min-width: 38px; height: 38px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700; border: 2px solid var(--rg-good); background: rgba(74,222,128,0.16); color: var(--rg-good); }
+    #rgWidget .rg-outbox { min-width: 38px; height: 38px; padding: 0 8px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.8rem; font-weight: 700; border: 2px solid var(--rg-good); background: rgba(61,92,61,0.12); color: var(--rg-good); }
     #rgWidget .rg-empty-note { color: var(--rg-muted); font-style: italic; font-size: 0.8rem; }
 
     #rgWidget .rg-log { max-height: 220px; overflow-y: auto; font-family: ui-monospace, monospace; font-size: 0.75rem; line-height: 1.6; }
-    #rgWidget .rg-log-line { padding: 2px 0; border-bottom: 1px solid rgba(255,255,255,0.04); color: var(--rg-muted); }
+    #rgWidget .rg-log-line { padding: 2px 0; border-bottom: 1px solid rgba(28,35,29,0.028); color: var(--rg-muted); }
     #rgWidget .rg-log-line.rg-log-latest { color: var(--rg-text); }
     #rgWidget .rg-log-line b { color: var(--rg-accent); }
 
@@ -71,13 +71,13 @@
     #rgWidget .rg-dangle-log { font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.7; }
     #rgWidget .rg-dangle-line { padding: 3px 8px; border-radius: 5px; margin-bottom: 3px; }
     #rgWidget .rg-dangle-line.ok { color: var(--rg-good); }
-    #rgWidget .rg-dangle-line.bad { color: var(--rg-bad); background: rgba(248,113,113,0.12); font-weight: 700; }
+    #rgWidget .rg-dangle-line.bad { color: var(--rg-bad); background: rgba(176,67,42,0.09); font-weight: 700; }
 
     #rgWidget details { margin-top: 6px; }
     #rgWidget summary { cursor: pointer; color: var(--rg-accent); font-size: 0.85rem; margin-bottom: 8px; }
     #rgWidget details ul { margin: 8px 0 0; padding-left: 20px; font-size: 0.82rem; color: var(--rg-text); line-height: 1.6; }
     #rgWidget details li { margin-bottom: 8px; }
-    #rgWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #rgWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>C++20 Ranges: Play With It</h3>

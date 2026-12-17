@@ -1,17 +1,17 @@
 <div class="kfk-root" id="kafkaWidget">
   <style>
     #kafkaWidget {
-      --kfk-bg: #0f172a;
-      --kfk-panel: #16213e;
-      --kfk-border: #2a3655;
-      --kfk-text: #e2e8f0;
-      --kfk-muted: #94a3b8;
-      --kfk-accent: #38bdf8;
-      --kfk-good: #4ade80;
-      --kfk-warn: #fbbf24;
-      --kfk-p0: #38bdf8;
-      --kfk-p1: #a78bfa;
-      --kfk-p2: #fb923c;
+      --kfk-bg: #e9eee8;
+      --kfk-panel: #ffffff;
+      --kfk-border: #cdd6cc;
+      --kfk-text: #1c231d;
+      --kfk-muted: #5c675d;
+      --kfk-accent: #2f5d8a;
+      --kfk-good: #3d5c3d;
+      --kfk-warn: #a67c1f;
+      --kfk-p0: #2f5d8a;
+      --kfk-p1: #6b5aa6;
+      --kfk-p2: #b4601f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--kfk-bg);
       color: var(--kfk-text);
@@ -22,12 +22,12 @@
       overflow-x: auto;
     }
     #kafkaWidget * { box-sizing: border-box; }
-    #kafkaWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #kafkaWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #kafkaWidget .kfk-sub { color: var(--kfk-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .kfk-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--kfk-panel); border: 1px solid var(--kfk-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
-    .kfk-controls select { background: #0a1128; color: var(--kfk-text); border: 1px solid var(--kfk-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
-    .kfk-btn { background: var(--kfk-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .kfk-controls select { background: #f2f0ea; color: var(--kfk-text); border: 1px solid var(--kfk-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
+    .kfk-btn { background: var(--kfk-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .kfk-btn.secondary { background: transparent; color: var(--kfk-text); border: 1px solid var(--kfk-border); }
     .kfk-btn.small { padding: 4px 9px; font-size: 0.7rem; }
     .kfk-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -45,17 +45,17 @@
     .kfk-partition.p1 .kfk-partition-title { color: var(--kfk-p1); }
     .kfk-partition.p2 .kfk-partition-title { color: var(--kfk-p2); }
     .kfk-msg-list { display: flex; flex-direction: column; gap: 3px; max-height: 220px; overflow-y: auto; }
-    .kfk-msg { font-family: ui-monospace, monospace; font-size: 0.7rem; background: #0a1128; border-radius: 5px; padding: 3px 7px; color: var(--kfk-text); }
+    .kfk-msg { font-family: ui-monospace, monospace; font-size: 0.7rem; background: #f2f0ea; border-radius: 5px; padding: 3px 7px; color: var(--kfk-text); }
     .kfk-msg .kfk-off { color: var(--kfk-muted); }
     .kfk-empty-log { color: var(--kfk-muted); font-size: 0.72rem; font-style: italic; }
 
     .kfk-groups { display: flex; gap: 12px; flex-wrap: wrap; }
     .kfk-group { flex: 1; min-width: 300px; border: 1px solid var(--kfk-border); border-radius: 8px; padding: 10px; }
-    .kfk-group-title { font-weight: 700; color: #fff; font-size: 0.82rem; margin-bottom: 4px; }
+    .kfk-group-title { font-weight: 700; color: #1c231d; font-size: 0.82rem; margin-bottom: 4px; }
     .kfk-group-actions { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; }
-    .kfk-consumer { background: #0a1128; border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; }
+    .kfk-consumer { background: #f2f0ea; border-radius: 7px; padding: 7px 9px; margin-bottom: 6px; }
     .kfk-consumer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
-    .kfk-consumer-name { font-family: ui-monospace, monospace; font-size: 0.76rem; color: #fff; }
+    .kfk-consumer-name { font-family: ui-monospace, monospace; font-size: 0.76rem; color: #1c231d; }
     .kfk-assigned { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 4px; }
     .kfk-pchip { font-size: 0.62rem; font-family: ui-monospace, monospace; border-radius: 4px; padding: 1px 6px; border: 1px solid; }
     .kfk-pchip.p0 { border-color: var(--kfk-p0); color: var(--kfk-p0); }
@@ -74,9 +74,9 @@
     .kfk-log div.warn { color: var(--kfk-warn); }
 
     details.kfk-notes { margin-top: 4px; background: var(--kfk-panel); border: 1px solid var(--kfk-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.kfk-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.kfk-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.kfk-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--kfk-muted); }
-    details.kfk-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--kfk-accent); }
+    details.kfk-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--kfk-accent); }
   </style>
 
   <h3>Kafka Topic: Play With It</h3>

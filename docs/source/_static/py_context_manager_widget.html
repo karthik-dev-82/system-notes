@@ -1,15 +1,15 @@
 <div class="cx-root" id="cxWidget">
   <style>
     #cxWidget {
-      --cx-bg: #0f172a;
-      --cx-panel: #16213e;
-      --cx-border: #2a3655;
-      --cx-text: #e2e8f0;
-      --cx-muted: #94a3b8;
-      --cx-accent: #38bdf8;
-      --cx-good: #4ade80;
-      --cx-bad: #f87171;
-      --cx-warn: #fbbf24;
+      --cx-bg: #e9eee8;
+      --cx-panel: #ffffff;
+      --cx-border: #cdd6cc;
+      --cx-text: #1c231d;
+      --cx-muted: #5c675d;
+      --cx-accent: #2f5d8a;
+      --cx-good: #3d5c3d;
+      --cx-bad: #b0432a;
+      --cx-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cx-bg);
       color: var(--cx-text);
@@ -20,28 +20,28 @@
       overflow-x: auto;
     }
     #cxWidget * { box-sizing: border-box; }
-    #cxWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #cxWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #cxWidget .cx-sub { color: var(--cx-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .cx-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; min-width: 1000px; }
     .cx-scenario-btn { background: var(--cx-panel); color: var(--cx-muted); border: 1px solid var(--cx-border); border-radius: 8px; padding: 8px 14px; font-size: 0.78rem; font-weight: 600; font-family: inherit; cursor: pointer; }
-    .cx-scenario-btn.active { background: var(--cx-accent); color: #041322; border-color: var(--cx-accent); }
+    .cx-scenario-btn.active { background: var(--cx-accent); color: #ffffff; border-color: var(--cx-accent); }
 
     .cx-protocol { background: var(--cx-panel); border: 1px solid var(--cx-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 14px; min-width: 1000px; font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--cx-muted); white-space: pre; }
-    .cx-protocol b { color: #fff; }
+    .cx-protocol b { color: #1c231d; }
 
     .cx-columns { display: flex; gap: 16px; min-width: 1000px; }
     .cx-col { flex: 1; background: var(--cx-panel); border: 1px solid var(--cx-border); border-radius: 10px; padding: 14px 16px; }
-    .cx-col-title { font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 8px; }
+    .cx-col-title { font-size: 0.85rem; font-weight: 700; color: #1c231d; margin-bottom: 8px; }
 
     .cx-code { font-family: ui-monospace, monospace; font-size: 0.73rem; line-height: 1.6; white-space: pre; background: var(--cx-bg); border: 1px solid var(--cx-border); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; overflow-x: auto; }
 
     .cx-log { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--cx-muted); min-height: 60px; }
-    .cx-log-line { padding: 2px 0; border-bottom: 1px solid rgba(42,54,85,0.4); }
+    .cx-log-line { padding: 2px 0; border-bottom: 1px solid rgba(205,214,204,0.64); }
 
     .cx-outcome { border-radius: 8px; padding: 10px 12px; margin-top: 10px; font-size: 0.8rem; font-weight: 700; }
-    .cx-outcome.ok { background: rgba(74,222,128,0.14); color: var(--cx-good); border: 1px solid rgba(74,222,128,0.4); }
-    .cx-outcome.bad { background: rgba(248,113,113,0.14); color: var(--cx-bad); border: 1px solid rgba(248,113,113,0.4); }
+    .cx-outcome.ok { background: rgba(61,92,61,0.105); color: var(--cx-good); border: 1px solid rgba(61,92,61,0.3); }
+    .cx-outcome.bad { background: rgba(176,67,42,0.105); color: var(--cx-bad); border: 1px solid rgba(176,67,42,0.3); }
     .cx-outcome-sub { font-weight: 400; font-size: 0.74rem; color: var(--cx-muted); margin-top: 4px; }
 
     .cx-agree { text-align: center; font-size: 0.78rem; font-weight: 700; margin-top: 12px; min-width: 1000px; }

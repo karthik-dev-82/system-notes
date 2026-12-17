@@ -1,15 +1,15 @@
 <div class="cix-root" id="cixWidget">
   <style>
     #cixWidget {
-      --cix-bg: #0f172a;
-      --cix-panel: #16213e;
-      --cix-border: #2a3655;
-      --cix-text: #e2e8f0;
-      --cix-muted: #94a3b8;
-      --cix-accent: #38bdf8;
-      --cix-good: #4ade80;
-      --cix-bad: #f87171;
-      --cix-warn: #fbbf24;
+      --cix-bg: #e9eee8;
+      --cix-panel: #ffffff;
+      --cix-border: #cdd6cc;
+      --cix-text: #1c231d;
+      --cix-muted: #5c675d;
+      --cix-accent: #2f5d8a;
+      --cix-good: #3d5c3d;
+      --cix-bad: #b0432a;
+      --cix-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cix-bg);
       color: var(--cix-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #cixWidget * { box-sizing: border-box; }
-    #cixWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #cixWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #cixWidget .cix-sub { color: var(--cix-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .cix-box { background: var(--cix-panel); border: 1px solid var(--cix-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
@@ -28,29 +28,29 @@
 
     .cix-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
     .cix-index-slot { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; }
-    .cix-index-slot select { background: #0a1128; color: var(--cix-text); border: 1px solid var(--cix-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
+    .cix-index-slot select { background: #f2f0ea; color: var(--cix-text); border: 1px solid var(--cix-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
     .cix-arrow { color: var(--cix-muted); }
 
     table.cix-query-table { border-collapse: collapse; width: 100%; font-size: 0.78rem; }
     table.cix-query-table th { text-align: left; color: var(--cix-muted); font-weight: 600; font-size: 0.68rem; padding: 4px 6px; border-bottom: 1px solid var(--cix-border); }
     table.cix-query-table td { padding: 6px 6px; border-top: 1px solid var(--cix-border); vertical-align: middle; }
-    table.cix-query-table select, table.cix-query-table input[type="number"] { background: #0a1128; color: var(--cix-text); border: 1px solid var(--cix-border); border-radius: 6px; padding: 4px 6px; font-size: 0.76rem; font-family: ui-monospace, monospace; width: 100px; }
+    table.cix-query-table select, table.cix-query-table input[type="number"] { background: #f2f0ea; color: var(--cix-text); border: 1px solid var(--cix-border); border-radius: 6px; padding: 4px 6px; font-size: 0.76rem; font-family: ui-monospace, monospace; width: 100px; }
     .cix-select-check { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; }
 
     .cix-prefix-strip { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
     .cix-col-chip { padding: 6px 12px; border-radius: 6px; font-family: ui-monospace, monospace; font-size: 0.78rem; font-weight: 700; border: 2px solid var(--cix-border); }
-    .cix-col-chip.used { background: rgba(74,222,128,0.18); border-color: var(--cix-good); color: var(--cix-good); }
-    .cix-col-chip.stopped { background: rgba(251,191,36,0.18); border-color: var(--cix-warn); color: var(--cix-warn); }
+    .cix-col-chip.used { background: rgba(61,92,61,0.135); border-color: var(--cix-good); color: var(--cix-good); }
+    .cix-col-chip.stopped { background: rgba(166,124,31,0.135); border-color: var(--cix-warn); color: var(--cix-warn); }
     .cix-col-chip.unused { background: transparent; color: var(--cix-muted); opacity: 0.6; }
 
     .cix-verdict { font-family: ui-monospace, monospace; font-weight: 700; padding: 8px 14px; border-radius: 8px; display: inline-block; margin-bottom: 4px; }
-    .cix-verdict.good { background: rgba(74,222,128,0.18); color: var(--cix-good); }
-    .cix-verdict.warn { background: rgba(251,191,36,0.18); color: var(--cix-warn); }
-    .cix-verdict.bad { background: rgba(248,113,113,0.2); color: var(--cix-bad); }
+    .cix-verdict.good { background: rgba(61,92,61,0.135); color: var(--cix-good); }
+    .cix-verdict.warn { background: rgba(166,124,31,0.135); color: var(--cix-warn); }
+    .cix-verdict.bad { background: rgba(176,67,42,0.15); color: var(--cix-bad); }
 
     .cix-stat-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
-    .cix-stat { background: #0a1128; border: 1px solid var(--cix-border); border-radius: 8px; padding: 8px 14px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
-    .cix-stat .cix-stat-num { font-size: 1.1rem; font-weight: 700; color: #fff; }
+    .cix-stat { background: #f2f0ea; border: 1px solid var(--cix-border); border-radius: 8px; padding: 8px 14px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
+    .cix-stat .cix-stat-num { font-size: 1.1rem; font-weight: 700; color: #1c231d; }
 
     .cix-panels { display: flex; gap: 14px; flex-wrap: wrap; }
     .cix-explain-panel, .cix-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -61,9 +61,9 @@
     .cix-log div.bad { color: var(--cix-bad); }
 
     details.cix-notes { margin-top: 4px; background: var(--cix-panel); border: 1px solid var(--cix-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.cix-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cix-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cix-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cix-muted); }
-    details.cix-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cix-accent); }
+    details.cix-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cix-accent); }
   </style>
 
   <h3>Composite Indexes &amp; the Leftmost Prefix Rule: Play With It</h3>

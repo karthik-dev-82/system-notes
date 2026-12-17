@@ -1,17 +1,17 @@
 <div class="dbi-root" id="dbiWidget">
   <style>
     #dbiWidget {
-      --dbi-bg: #0f172a;
-      --dbi-panel: #16213e;
-      --dbi-border: #2a3655;
-      --dbi-text: #e2e8f0;
-      --dbi-muted: #94a3b8;
-      --dbi-good: #4ade80;
-      --dbi-bad: #f87171;
-      --dbi-warn: #fbbf24;
-      --dbi-accent: #38bdf8;
-      --dbi-t1: #38bdf8;
-      --dbi-t2: #c084fc;
+      --dbi-bg: #e9eee8;
+      --dbi-panel: #ffffff;
+      --dbi-border: #cdd6cc;
+      --dbi-text: #1c231d;
+      --dbi-muted: #5c675d;
+      --dbi-good: #3d5c3d;
+      --dbi-bad: #b0432a;
+      --dbi-warn: #a67c1f;
+      --dbi-accent: #2f5d8a;
+      --dbi-t1: #2f5d8a;
+      --dbi-t2: #7c4a9e;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--dbi-bg);
       color: var(--dbi-text);
@@ -22,15 +22,15 @@
       overflow-x: auto;
     }
     #dbiWidget * { box-sizing: border-box; }
-    #dbiWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #dbiWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #dbiWidget .dbi-sub { color: var(--dbi-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .dbi-controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
     .dbi-group { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
     .dbi-group-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dbi-muted); margin-right: 4px; }
     .dbi-btn { background: transparent; color: var(--dbi-text); border: 1px solid var(--dbi-border); border-radius: 7px; padding: 7px 12px; font-weight: 600; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
-    .dbi-btn.active { background: var(--dbi-accent); color: #041322; border-color: var(--dbi-accent); }
-    .dbi-btn.run { background: var(--dbi-good); color: #052e12; border: none; font-weight: 700; }
+    .dbi-btn.active { background: var(--dbi-accent); color: #ffffff; border-color: var(--dbi-accent); }
+    .dbi-btn.run { background: var(--dbi-good); color: #ffffff; border: none; font-weight: 700; }
     .dbi-btn.secondary { background: transparent; }
 
     .dbi-grid-box { background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 14px; min-width: 950px; margin-bottom: 16px; }
@@ -41,16 +41,16 @@
     table.dbi-results td:first-child, table.dbi-results th:first-child { text-align: left; color: var(--dbi-text); font-weight: 600; }
     .dbi-cell { font-family: ui-monospace, monospace; font-weight: 700; cursor: default; }
     .dbi-cell.untested { color: var(--dbi-muted); font-weight: 400; font-style: italic; }
-    .dbi-cell.allowed { background: rgba(248,113,113,0.15); color: var(--dbi-bad); }
-    .dbi-cell.prevented { background: rgba(74,222,128,0.15); color: var(--dbi-good); }
-    .dbi-cell.current-run { outline: 2px solid #fff; outline-offset: -2px; }
+    .dbi-cell.allowed { background: rgba(176,67,42,0.112); color: var(--dbi-bad); }
+    .dbi-cell.prevented { background: rgba(61,92,61,0.112); color: var(--dbi-good); }
+    .dbi-cell.current-run { outline: 2px solid #ffffff; outline-offset: -2px; }
 
     .dbi-row { display: flex; gap: 14px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .dbi-box { flex: 1; min-width: 320px; background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 14px; }
 
     .dbi-verdict { font-size: 0.85rem; font-weight: 700; padding: 8px 12px; border-radius: 8px; margin-bottom: 10px; }
-    .dbi-verdict.allowed { background: rgba(248,113,113,0.15); color: var(--dbi-bad); }
-    .dbi-verdict.prevented { background: rgba(74,222,128,0.15); color: var(--dbi-good); }
+    .dbi-verdict.allowed { background: rgba(176,67,42,0.112); color: var(--dbi-bad); }
+    .dbi-verdict.prevented { background: rgba(61,92,61,0.112); color: var(--dbi-good); }
 
     .dbi-steps { font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.8; max-height: 220px; overflow-y: auto; }
     .dbi-step-actor { display: inline-block; width: 26px; font-weight: 700; }
@@ -63,9 +63,9 @@
     .dbi-log div.bad { color: var(--dbi-bad); }
 
     details.dbi-notes { margin-top: 4px; background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.dbi-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.dbi-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.dbi-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--dbi-muted); }
-    details.dbi-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--dbi-accent); }
+    details.dbi-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--dbi-accent); }
   </style>
 
   <h3>Transaction Isolation Levels: Play With It</h3>

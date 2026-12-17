@@ -1,15 +1,15 @@
 <div class="ew-root" id="ewWidget">
   <style>
     #ewWidget {
-      --ew-bg: #0f172a;
-      --ew-panel: #16213e;
-      --ew-border: #2a3655;
-      --ew-text: #e2e8f0;
-      --ew-muted: #94a3b8;
-      --ew-a: #4ade80;
-      --ew-b: #38bdf8;
-      --ew-bad: #f87171;
-      --ew-warn: #fbbf24;
+      --ew-bg: #e9eee8;
+      --ew-panel: #ffffff;
+      --ew-border: #cdd6cc;
+      --ew-text: #1c231d;
+      --ew-muted: #5c675d;
+      --ew-a: #3d5c3d;
+      --ew-b: #2f5d8a;
+      --ew-bad: #b0432a;
+      --ew-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ew-bg);
       color: var(--ew-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #ewWidget * { box-sizing: border-box; }
-    #ewWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #ewWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #ewWidget .ew-sub { color: var(--ew-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .ew-topbar { display: flex; align-items: center; gap: 10px; background: var(--ew-panel); border: 1px solid var(--ew-border); border-radius: 8px; padding: 8px 14px; margin-bottom: 14px; min-width: 800px; font-size: 0.8rem; color: var(--ew-muted); }
@@ -28,39 +28,39 @@
 
     .ew-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; min-width: 800px; }
     .ew-tab { background: var(--ew-panel); color: var(--ew-muted); border: 1px solid var(--ew-border); border-radius: 8px; padding: 9px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .ew-tab.active { background: var(--ew-b); color: #041322; border-color: var(--ew-b); }
+    .ew-tab.active { background: var(--ew-b); color: #ffffff; border-color: var(--ew-b); }
     .ew-panel { display: none; }
     .ew-panel.active { display: block; }
 
     .ew-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--ew-panel); border: 1px solid var(--ew-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 800px; }
     .ew-toggle { display: inline-flex; border: 1px solid var(--ew-border); border-radius: 8px; overflow: hidden; }
     .ew-toggle button { background: transparent; color: var(--ew-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .ew-toggle button.active { background: var(--ew-warn); color: #2a1c00; }
-    .ew-btn { background: var(--ew-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .ew-toggle button.active { background: var(--ew-warn); color: #ffffff; }
+    .ew-btn { background: var(--ew-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .ew-btn.secondary { background: transparent; color: var(--ew-text); border: 1px solid var(--ew-border); }
     .ew-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .ew-stage { background: var(--ew-panel); border: 1px solid var(--ew-border); border-radius: 10px; padding: 18px; margin-bottom: 14px; min-width: 800px; }
 
-    .ew-code { background: #0a1128; border: 1px solid var(--ew-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; }
+    .ew-code { background: #f2f0ea; border: 1px solid var(--ew-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; }
     .ew-code-line { padding: 1px 14px; color: var(--ew-muted); white-space: pre; }
-    .ew-code-line.hl { background: rgba(56,189,248,0.16); color: #fff; border-left: 3px solid var(--ew-b); padding-left: 11px; }
-    .ew-code-line.hl.bad-hl { background: rgba(248,113,113,0.16); border-left-color: var(--ew-bad); }
-    .ew-code-line.hl.ok-hl { background: rgba(74,222,128,0.16); border-left-color: var(--ew-a); }
+    .ew-code-line.hl { background: rgba(47,93,138,0.12); color: #1c231d; border-left: 3px solid var(--ew-b); padding-left: 11px; }
+    .ew-code-line.hl.bad-hl { background: rgba(176,67,42,0.12); border-left-color: var(--ew-bad); }
+    .ew-code-line.hl.ok-hl { background: rgba(61,92,61,0.12); border-left-color: var(--ew-a); }
 
-    .ew-frame { border: 2px solid var(--ew-a); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; background: #10182e; font-family: ui-monospace, monospace; font-size: 0.8rem; }
+    .ew-frame { border: 2px solid var(--ew-a); border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; background: #f7f6f2; font-family: ui-monospace, monospace; font-size: 0.8rem; }
     .ew-frame.popped { opacity: 0.3; border-style: dashed; border-color: var(--ew-warn); }
     .ew-frame-title { font-weight: 800; color: var(--ew-a); }
 
     .ew-resource-row { text-align: center; margin: 12px 0; }
-    .ew-resource-box { display: inline-block; border: 2px solid var(--ew-b); background: #10182e; border-radius: 8px; padding: 8px 18px; font-family: ui-monospace, monospace; font-size: 0.82rem; }
+    .ew-resource-box { display: inline-block; border: 2px solid var(--ew-b); background: #f7f6f2; border-radius: 8px; padding: 8px 18px; font-family: ui-monospace, monospace; font-size: 0.82rem; }
     .ew-resource-box.closed { border-color: var(--ew-muted); opacity: 0.5; }
     .ew-resource-box.leaked { border-color: var(--ew-warn); }
 
     .ew-banner { text-align: center; padding: 12px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .ew-banner.bad { background: rgba(248,113,113,0.2); color: var(--ew-bad); }
-    .ew-banner.ok { background: rgba(74,222,128,0.12); color: var(--ew-a); }
-    .ew-banner.fatal { background: rgba(248,113,113,0.3); color: #fff; border: 2px solid var(--ew-bad); }
+    .ew-banner.bad { background: rgba(176,67,42,0.15); color: var(--ew-bad); }
+    .ew-banner.ok { background: rgba(61,92,61,0.09); color: var(--ew-a); }
+    .ew-banner.fatal { background: rgba(176,67,42,0.225); color: #1c231d; border: 2px solid var(--ew-bad); }
 
     .ew-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 800px; }
     .ew-explain-panel, .ew-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -74,9 +74,9 @@
     .ew-log div.warn { color: var(--ew-warn); }
 
     details.ew-notes { margin-top: 14px; background: var(--ew-panel); border: 1px solid var(--ew-border); border-radius: 10px; padding: 12px 16px; min-width: 800px; font-size: 0.85rem; line-height: 1.6; }
-    details.ew-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ew-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ew-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ew-muted); }
-    details.ew-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ew-b); }
+    details.ew-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ew-b); }
   </style>
 
   <h3>Exception Unwinding Through Destructors: Play With It</h3>

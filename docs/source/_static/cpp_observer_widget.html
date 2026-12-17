@@ -1,15 +1,15 @@
 <div class="obs-root" id="obsWidget">
   <style>
     #obsWidget {
-      --obs-bg: #0f172a;
-      --obs-panel: #16213e;
-      --obs-border: #2a3655;
-      --obs-text: #e2e8f0;
-      --obs-muted: #94a3b8;
-      --obs-accent: #38bdf8;
-      --obs-good: #4ade80;
-      --obs-bad: #f87171;
-      --obs-warn: #fbbf24;
+      --obs-bg: #e9eee8;
+      --obs-panel: #ffffff;
+      --obs-border: #cdd6cc;
+      --obs-text: #1c231d;
+      --obs-muted: #5c675d;
+      --obs-accent: #2f5d8a;
+      --obs-good: #3d5c3d;
+      --obs-bad: #b0432a;
+      --obs-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--obs-bg);
       color: var(--obs-text);
@@ -20,25 +20,25 @@
       overflow-x: auto;
     }
     #obsWidget * { box-sizing: border-box; }
-    #obsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #obsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #obsWidget .obs-sub { color: var(--obs-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #obsWidget .obs-stage { background: var(--obs-panel); border: 1px solid var(--obs-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 780px; }
 
     #obsWidget .obs-toggle { display: inline-flex; border: 1px solid var(--obs-border); border-radius: 8px; overflow: hidden; margin-right: 10px; }
     #obsWidget .obs-toggle button { background: transparent; color: var(--obs-muted); border: none; padding: 8px 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    #obsWidget .obs-toggle button.active { background: var(--obs-warn); color: #2a1c00; }
-    #obsWidget .obs-toggle button.active.bad { background: var(--obs-bad); color: #2a0505; }
+    #obsWidget .obs-toggle button.active { background: var(--obs-warn); color: #ffffff; }
+    #obsWidget .obs-toggle button.active.bad { background: var(--obs-bad); color: #ffffff; }
 
     #obsWidget .obs-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 14px; }
-    #obsWidget .obs-btn { background: var(--obs-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    #obsWidget .obs-btn { background: var(--obs-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     #obsWidget .obs-btn.secondary { background: transparent; color: var(--obs-text); border: 1px solid var(--obs-border); }
-    #obsWidget .obs-btn.warn { background: var(--obs-warn); color: #2a1c00; }
-    #obsWidget .obs-btn.bad { background: var(--obs-bad); color: #2a0505; }
+    #obsWidget .obs-btn.warn { background: var(--obs-warn); color: #ffffff; }
+    #obsWidget .obs-btn.bad { background: var(--obs-bad); color: #ffffff; }
     #obsWidget .obs-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     #obsWidget .obs-btn.tiny { padding: 4px 9px; font-size: 0.72rem; border-radius: 6px; }
 
     #obsWidget .obs-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px; }
-    #obsWidget .obs-row { display: flex; align-items: center; gap: 10px; background: #0f1830; border: 1px solid var(--obs-border); border-radius: 8px; padding: 8px 12px; }
+    #obsWidget .obs-row { display: flex; align-items: center; gap: 10px; background: #f7f6f2; border: 1px solid var(--obs-border); border-radius: 8px; padding: 8px 12px; }
     #obsWidget .obs-row.destroyed { border-color: var(--obs-bad); opacity: 0.55; }
     #obsWidget .obs-row.pruned { display: none; }
     #obsWidget .obs-name { font-family: ui-monospace, monospace; font-size: 0.82rem; font-weight: 700; min-width: 130px; }
@@ -46,9 +46,9 @@
     #obsWidget .obs-state.destroyed-tag { color: var(--obs-bad); font-weight: 700; }
 
     #obsWidget .obs-banner { text-align: center; padding: 12px 14px; border-radius: 8px; font-weight: 700; margin-bottom: 14px; font-size: 0.85rem; line-height: 1.6; }
-    #obsWidget .obs-banner.ok { background: rgba(74,222,128,0.12); color: var(--obs-good); }
-    #obsWidget .obs-banner.crash { background: rgba(248,113,113,0.14); color: var(--obs-bad); text-align: left; white-space: pre-line; font-family: ui-monospace, monospace; }
-    #obsWidget .obs-banner.declared { background: rgba(148,163,184,0.12); color: var(--obs-muted); }
+    #obsWidget .obs-banner.ok { background: rgba(61,92,61,0.09); color: var(--obs-good); }
+    #obsWidget .obs-banner.crash { background: rgba(176,67,42,0.105); color: var(--obs-bad); text-align: left; white-space: pre-line; font-family: ui-monospace, monospace; }
+    #obsWidget .obs-banner.declared { background: rgba(92,103,93,0.09); color: var(--obs-muted); }
 
     #obsWidget .obs-log { height: 190px; overflow-y: auto; font-size: 0.78rem; line-height: 1.6; font-family: ui-monospace, monospace; background: var(--obs-panel); border: 1px solid var(--obs-border); border-radius: 10px; padding: 12px 14px; }
     #obsWidget .obs-log div { color: var(--obs-muted); }
@@ -61,7 +61,7 @@
     #obsWidget summary { cursor: pointer; color: var(--obs-accent); font-weight: 700; }
     #obsWidget details ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--obs-text); line-height: 1.6; }
     #obsWidget details li { margin-bottom: 8px; }
-    #obsWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #obsWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>Observer Pattern: Play With It</h3>

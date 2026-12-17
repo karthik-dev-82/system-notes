@@ -1,15 +1,15 @@
 <div class="kfkr-root" id="kfkrWidget">
   <style>
     #kfkrWidget {
-      --kfkr-bg: #0f172a;
-      --kfkr-panel: #16213e;
-      --kfkr-border: #2a3655;
-      --kfkr-text: #e2e8f0;
-      --kfkr-muted: #94a3b8;
-      --kfkr-good: #4ade80;
-      --kfkr-bad: #f87171;
-      --kfkr-warn: #fbbf24;
-      --kfkr-accent: #38bdf8;
+      --kfkr-bg: #e9eee8;
+      --kfkr-panel: #ffffff;
+      --kfkr-border: #cdd6cc;
+      --kfkr-text: #1c231d;
+      --kfkr-muted: #5c675d;
+      --kfkr-good: #3d5c3d;
+      --kfkr-bad: #b0432a;
+      --kfkr-warn: #a67c1f;
+      --kfkr-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--kfkr-bg);
       color: var(--kfkr-text);
@@ -20,23 +20,23 @@
       overflow-x: auto;
     }
     #kfkrWidget * { box-sizing: border-box; }
-    #kfkrWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #kfkrWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #kfkrWidget .kfkr-sub { color: var(--kfkr-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .kfkr-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--kfkr-panel); border: 1px solid var(--kfkr-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
     .kfkr-controls label { font-size: 0.8rem; color: var(--kfkr-muted); display: flex; align-items: center; gap: 6px; }
-    .kfkr-btn { background: var(--kfkr-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .kfkr-btn { background: var(--kfkr-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
     .kfkr-btn.secondary { background: transparent; color: var(--kfkr-text); border: 1px solid var(--kfkr-border); }
-    .kfkr-btn.warn { background: var(--kfkr-warn); color: #2a1c00; }
-    .kfkr-btn.danger { background: var(--kfkr-bad); color: #2a0a0a; }
+    .kfkr-btn.warn { background: var(--kfkr-warn); color: #ffffff; }
+    .kfkr-btn.danger { background: var(--kfkr-bad); color: #ffffff; }
     .kfkr-btn.small { padding: 4px 9px; font-size: 0.7rem; }
     .kfkr-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .kfkr-stat-line { min-width: 950px; background: var(--kfkr-panel); border: 1px solid var(--kfkr-border); border-radius: 10px; padding: 10px 16px; margin-bottom: 12px; font-size: 0.82rem; display: flex; gap: 24px; flex-wrap: wrap; }
     .kfkr-stat-line .k { color: var(--kfkr-muted); }
-    .kfkr-stat-line .v { font-weight: 700; color: #fff; font-family: ui-monospace, monospace; }
+    .kfkr-stat-line .v { font-weight: 700; color: #1c231d; font-family: ui-monospace, monospace; }
 
-    .kfkr-no-leader { display: none; min-width: 950px; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: #fecaca; margin-bottom: 16px; align-items: center; gap: 12px; }
+    .kfkr-no-leader { display: none; min-width: 950px; background: rgba(176,67,42,0.09); border: 1px solid rgba(176,67,42,0.3); border-radius: 10px; padding: 10px 14px; font-size: 0.85rem; color: #b0432a; margin-bottom: 16px; align-items: center; gap: 12px; }
     .kfkr-no-leader.show { display: flex; }
 
     .kfkr-brokers { display: flex; gap: 12px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -44,14 +44,14 @@
     .kfkr-broker.leader { border-color: var(--kfkr-accent); }
     .kfkr-broker.down { border-color: var(--kfkr-bad); opacity: 0.6; }
     .kfkr-broker-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .kfkr-broker-name { font-weight: 700; color: #fff; font-size: 0.9rem; }
+    .kfkr-broker-name { font-weight: 700; color: #1c231d; font-size: 0.9rem; }
     .kfkr-pill { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; }
-    .kfkr-pill.leader { background: rgba(56,189,248,0.15); color: var(--kfkr-accent); }
-    .kfkr-pill.isr { background: rgba(74,222,128,0.15); color: var(--kfkr-good); }
-    .kfkr-pill.out-isr { background: rgba(251,191,36,0.15); color: var(--kfkr-warn); }
-    .kfkr-pill.down { background: rgba(248,113,113,0.15); color: var(--kfkr-bad); }
+    .kfkr-pill.leader { background: rgba(47,93,138,0.112); color: var(--kfkr-accent); }
+    .kfkr-pill.isr { background: rgba(61,92,61,0.112); color: var(--kfkr-good); }
+    .kfkr-pill.out-isr { background: rgba(166,124,31,0.112); color: var(--kfkr-warn); }
+    .kfkr-pill.down { background: rgba(176,67,42,0.112); color: var(--kfkr-bad); }
     .kfkr-broker-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
-    .kfkr-broker-log { font-family: ui-monospace, monospace; font-size: 0.74rem; background: #0a1128; border-radius: 6px; padding: 6px 8px; min-height: 24px; color: var(--kfkr-text); word-break: break-word; }
+    .kfkr-broker-log { font-family: ui-monospace, monospace; font-size: 0.74rem; background: #f2f0ea; border-radius: 6px; padding: 6px 8px; min-height: 24px; color: var(--kfkr-text); word-break: break-word; }
     .kfkr-broker-log .empty { color: var(--kfkr-muted); font-style: italic; }
 
     .kfkr-produce-result { min-width: 950px; margin-bottom: 12px; font-size: 0.82rem; font-family: ui-monospace, monospace; min-height: 20px; }
@@ -67,9 +67,9 @@
     .kfkr-log div.warn { color: var(--kfkr-warn); }
 
     details.kfkr-notes { margin-top: 4px; background: var(--kfkr-panel); border: 1px solid var(--kfkr-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.kfkr-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.kfkr-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.kfkr-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--kfkr-muted); }
-    details.kfkr-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--kfkr-accent); }
+    details.kfkr-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--kfkr-accent); }
   </style>
 
   <h3>Kafka Replication: Play With It</h3>

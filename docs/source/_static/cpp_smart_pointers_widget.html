@@ -1,15 +1,15 @@
 <div class="smp-root" id="smpWidget">
   <style>
     #smpWidget {
-      --smp-bg: #0f172a;
-      --smp-panel: #16213e;
-      --smp-border: #2a3655;
-      --smp-text: #e2e8f0;
-      --smp-muted: #94a3b8;
-      --smp-accent: #38bdf8;
-      --smp-good: #4ade80;
-      --smp-bad: #f87171;
-      --smp-warn: #fbbf24;
+      --smp-bg: #e9eee8;
+      --smp-panel: #ffffff;
+      --smp-border: #cdd6cc;
+      --smp-text: #1c231d;
+      --smp-muted: #5c675d;
+      --smp-accent: #2f5d8a;
+      --smp-good: #3d5c3d;
+      --smp-bad: #b0432a;
+      --smp-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--smp-bg);
       color: var(--smp-text);
@@ -20,46 +20,46 @@
       overflow-x: auto;
     }
     #smpWidget * { box-sizing: border-box; }
-    #smpWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #smpWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #smpWidget h4 { margin: 0 0 10px; font-size: 0.85rem; color: var(--smp-muted); text-transform: uppercase; letter-spacing: 0.04em; }
     #smpWidget .smp-sub { color: var(--smp-muted); font-size: 0.85rem; margin-bottom: 16px; }
     #smpWidget .smp-stage { background: var(--smp-panel); border: 1px solid var(--smp-border); border-radius: 10px; padding: 16px; margin-bottom: 14px; min-width: 840px; }
 
-    #smpWidget .smp-btn { background: var(--smp-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    #smpWidget .smp-btn { background: var(--smp-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     #smpWidget .smp-btn.secondary { background: transparent; color: var(--smp-text); border: 1px solid var(--smp-border); }
-    #smpWidget .smp-btn.bad { background: var(--smp-bad); color: #2a0505; }
+    #smpWidget .smp-btn.bad { background: var(--smp-bad); color: #ffffff; }
     #smpWidget .smp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     #smpWidget .smp-controls { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 
     /* unique_ptr panel */
     #smpWidget .smp-up-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     #smpWidget .smp-up-slot { min-width: 160px; border: 2px solid var(--smp-border); border-radius: 8px; padding: 10px 14px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.82rem; }
-    #smpWidget .smp-up-slot.owns { border-color: var(--smp-accent); background: rgba(56,189,248,0.08); }
-    #smpWidget .smp-up-slot .smp-up-name { font-weight: 800; color: #fff; margin-bottom: 4px; }
+    #smpWidget .smp-up-slot.owns { border-color: var(--smp-accent); background: rgba(47,93,138,0.06); }
+    #smpWidget .smp-up-slot .smp-up-name { font-weight: 800; color: #1c231d; margin-bottom: 4px; }
     #smpWidget .smp-up-arrow { color: var(--smp-muted); font-size: 1.3rem; }
-    #smpWidget .smp-compile-error { margin-top: 10px; background: #2a0808; border: 1px solid var(--smp-bad); border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 0.76rem; color: #ffb4b4; white-space: pre-wrap; display: none; }
+    #smpWidget .smp-compile-error { margin-top: 10px; background: #f5ddd6; border: 1px solid var(--smp-bad); border-radius: 8px; padding: 10px 12px; font-family: ui-monospace, monospace; font-size: 0.76rem; color: #b0432a; white-space: pre-wrap; display: none; }
     #smpWidget .smp-compile-error.show { display: block; }
 
     /* shared/weak panel */
     #smpWidget .smp-object-box { text-align: center; padding: 16px; border-radius: 10px; border: 2px solid var(--smp-border); margin-bottom: 14px; font-family: ui-monospace, monospace; }
-    #smpWidget .smp-object-box.alive { border-color: var(--smp-good); background: rgba(74,222,128,0.08); }
-    #smpWidget .smp-object-box.dead { border-color: var(--smp-bad); background: rgba(248,113,113,0.08); }
+    #smpWidget .smp-object-box.alive { border-color: var(--smp-good); background: rgba(61,92,61,0.06); }
+    #smpWidget .smp-object-box.dead { border-color: var(--smp-bad); background: rgba(176,67,42,0.06); }
     #smpWidget .smp-object-state { font-weight: 800; font-size: 1rem; margin-bottom: 6px; }
     #smpWidget .smp-object-state.alive { color: var(--smp-good); }
     #smpWidget .smp-object-state.dead { color: var(--smp-bad); }
     #smpWidget .smp-counts-row { display: flex; gap: 20px; justify-content: center; font-size: 0.85rem; color: var(--smp-muted); }
-    #smpWidget .smp-counts-row b { color: #fff; font-size: 1.1rem; font-family: ui-monospace, monospace; }
+    #smpWidget .smp-counts-row b { color: #1c231d; font-size: 1.1rem; font-family: ui-monospace, monospace; }
 
     #smpWidget .smp-handle-cols { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 12px; }
     #smpWidget .smp-handle-col { flex: 1; min-width: 260px; }
     #smpWidget .smp-handle-list { display: flex; flex-direction: column; gap: 6px; min-height: 40px; }
-    #smpWidget .smp-handle-item { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--smp-border); border-radius: 7px; padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 0.78rem; background: #0a1128; }
+    #smpWidget .smp-handle-item { display: flex; justify-content: space-between; align-items: center; border: 1px solid var(--smp-border); border-radius: 7px; padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 0.78rem; background: #f2f0ea; }
     #smpWidget .smp-handle-item.strong { border-left: 3px solid var(--smp-good); }
     #smpWidget .smp-handle-item.weak { border-left: 3px solid var(--smp-accent); }
     #smpWidget .smp-handle-item.expired { opacity: 0.5; border-left-color: var(--smp-bad); }
     #smpWidget .smp-empty-note { color: var(--smp-muted); font-style: italic; font-size: 0.8rem; }
 
-    #smpWidget .smp-log { height: 160px; overflow-y: auto; font-size: 0.78rem; line-height: 1.6; font-family: ui-monospace, monospace; background: #0a1128; border: 1px solid var(--smp-border); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
+    #smpWidget .smp-log { height: 160px; overflow-y: auto; font-size: 0.78rem; line-height: 1.6; font-family: ui-monospace, monospace; background: #f2f0ea; border: 1px solid var(--smp-border); border-radius: 8px; padding: 10px 12px; margin-top: 12px; }
     #smpWidget .smp-log div { color: var(--smp-muted); }
     #smpWidget .smp-log div.good { color: var(--smp-good); }
     #smpWidget .smp-log div.bad { color: var(--smp-bad); font-weight: 700; }
@@ -69,7 +69,7 @@
     #smpWidget summary { cursor: pointer; color: var(--smp-accent); font-weight: 700; }
     #smpWidget details ul { margin: 10px 0 0; padding-left: 20px; font-size: 0.85rem; color: var(--smp-text); line-height: 1.6; }
     #smpWidget details li { margin-bottom: 8px; }
-    #smpWidget code { background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
+    #smpWidget code { background: rgba(28,35,29,0.056); padding: 1px 5px; border-radius: 4px; font-size: 0.85em; }
   </style>
 
   <h3>unique_ptr vs. shared_ptr vs. weak_ptr: Play With It</h3>

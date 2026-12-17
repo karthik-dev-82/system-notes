@@ -1,15 +1,15 @@
 <div class="rl-root" id="rlWidget">
   <style>
     #rlWidget {
-      --rl-bg: #0f172a;
-      --rl-panel: #16213e;
-      --rl-border: #2a3655;
-      --rl-text: #e2e8f0;
-      --rl-muted: #94a3b8;
-      --rl-good: #4ade80;
-      --rl-bad: #f87171;
-      --rl-warn: #fbbf24;
-      --rl-accent: #38bdf8;
+      --rl-bg: #e9eee8;
+      --rl-panel: #ffffff;
+      --rl-border: #cdd6cc;
+      --rl-text: #1c231d;
+      --rl-muted: #5c675d;
+      --rl-good: #3d5c3d;
+      --rl-bad: #b0432a;
+      --rl-warn: #a67c1f;
+      --rl-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--rl-bg);
       color: var(--rl-text);
@@ -20,29 +20,29 @@
       overflow-x: auto;
     }
     #rlWidget * { box-sizing: border-box; }
-    #rlWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #rlWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #rlWidget .rl-sub { color: var(--rl-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .rl-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--rl-panel); border: 1px solid var(--rl-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 12px; min-width: 950px; }
     .rl-controls label { font-size: 0.8rem; color: var(--rl-muted); display: flex; align-items: center; gap: 8px; }
     .rl-controls input[type="range"] { width: 100px; accent-color: var(--rl-accent); }
-    .rl-btn { background: var(--rl-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .rl-btn { background: var(--rl-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .rl-btn.secondary { background: transparent; color: var(--rl-text); border: 1px solid var(--rl-border); }
-    .rl-btn.warn { background: var(--rl-warn); color: #2a1c00; }
+    .rl-btn.warn { background: var(--rl-warn); color: #ffffff; }
 
     .rl-preset-row { display: flex; flex-wrap: wrap; gap: 8px; min-width: 950px; margin-bottom: 16px; }
 
-    .rl-tip { min-width: 950px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: #bae6fd; margin-bottom: 16px; line-height: 1.5; }
-    .rl-tip b { color: #fff; }
+    .rl-tip { min-width: 950px; background: rgba(47,93,138,0.06); border: 1px solid rgba(47,93,138,0.225); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: #2f5d8a; margin-bottom: 16px; line-height: 1.5; }
+    .rl-tip b { color: #1c231d; }
 
     .rl-cards { display: flex; gap: 10px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .rl-card { flex: 1; min-width: 170px; background: var(--rl-panel); border: 1px solid var(--rl-border); border-radius: 10px; padding: 12px; }
-    .rl-card-title { font-size: 0.78rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .rl-card-title { font-size: 0.78rem; font-weight: 700; color: #1c231d; margin-bottom: 6px; }
     .rl-card-pill { display: inline-block; font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 7px; border-radius: 999px; margin-bottom: 8px; }
-    .rl-card-pill.last-allow { background: rgba(74,222,128,0.15); color: var(--rl-good); }
-    .rl-card-pill.last-deny { background: rgba(248,113,113,0.15); color: var(--rl-bad); }
-    .rl-card-pill.last-none { background: rgba(148,163,184,0.15); color: var(--rl-muted); }
-    .rl-bar-bg { height: 10px; background: #0a1128; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
+    .rl-card-pill.last-allow { background: rgba(61,92,61,0.112); color: var(--rl-good); }
+    .rl-card-pill.last-deny { background: rgba(176,67,42,0.112); color: var(--rl-bad); }
+    .rl-card-pill.last-none { background: rgba(92,103,93,0.112); color: var(--rl-muted); }
+    .rl-bar-bg { height: 10px; background: #f2f0ea; border-radius: 4px; overflow: hidden; margin-bottom: 6px; }
     .rl-bar-fill { height: 100%; border-radius: 4px; background: var(--rl-accent); transition: width 0.25s; }
     .rl-card-detail { font-size: 0.72rem; color: var(--rl-muted); line-height: 1.5; font-family: ui-monospace, monospace; }
 
@@ -55,12 +55,12 @@
     table.rl-table td:first-child, table.rl-table th:first-child { text-align: left; color: var(--rl-muted); }
     table.rl-table td.ok { color: var(--rl-good); font-weight: 700; }
     table.rl-table td.deny { color: var(--rl-bad); font-weight: 700; }
-    table.rl-table tfoot td { font-weight: 700; color: #fff; border-top: 2px solid var(--rl-border); border-bottom: none; }
+    table.rl-table tfoot td { font-weight: 700; color: #1c231d; border-top: 2px solid var(--rl-border); border-bottom: none; }
 
     details.rl-notes { margin-top: 4px; background: var(--rl-panel); border: 1px solid var(--rl-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.rl-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.rl-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.rl-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--rl-muted); }
-    details.rl-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--rl-accent); }
+    details.rl-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--rl-accent); }
   </style>
 
   <h3>Rate Limiting: 5 Algorithms, Same Burst</h3>

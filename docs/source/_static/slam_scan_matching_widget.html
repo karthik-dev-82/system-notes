@@ -1,16 +1,16 @@
 <div class="slm-root" id="slmWidget">
   <style>
     #slmWidget {
-      --slm-bg: #0f172a;
-      --slm-panel: #16213e;
-      --slm-border: #2a3655;
-      --slm-text: #e2e8f0;
-      --slm-muted: #94a3b8;
-      --slm-accent: #38bdf8;
-      --slm-good: #4ade80;
-      --slm-bad: #f87171;
-      --slm-warn: #fbbf24;
-      --slm-open: #1c2b3a;
+      --slm-bg: #e9eee8;
+      --slm-panel: #ffffff;
+      --slm-border: #cdd6cc;
+      --slm-text: #1c231d;
+      --slm-muted: #5c675d;
+      --slm-accent: #2f5d8a;
+      --slm-good: #3d5c3d;
+      --slm-bad: #b0432a;
+      --slm-warn: #a67c1f;
+      --slm-open: #ecebe4;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--slm-bg);
       color: var(--slm-text);
@@ -21,14 +21,14 @@
       overflow-x: auto;
     }
     #slmWidget * { box-sizing: border-box; }
-    #slmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #slmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #slmWidget .slm-sub { color: var(--slm-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .slm-box { background: var(--slm-panel); border: 1px solid var(--slm-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
     .slm-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--slm-muted); margin-bottom: 8px; }
 
     .slm-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-    .slm-btn { background: var(--slm-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .slm-btn { background: var(--slm-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .slm-btn.secondary { background: transparent; color: var(--slm-text); border: 1px solid var(--slm-border); }
     .slm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -37,7 +37,7 @@
     .slm-map-title { font-size: 0.78rem; font-weight: 700; margin-bottom: 6px; }
     .slm-map-title.odom { color: var(--slm-bad); }
     .slm-map-title.slam { color: var(--slm-good); }
-    svg.slm-svg { width: 100%; height: auto; border-radius: 8px; background: #2b2118; }
+    svg.slm-svg { width: 100%; height: auto; border-radius: 8px; background: #f3e8c9; }
     .slm-error-readout { font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--slm-muted); margin-top: 4px; }
 
     .slm-chart-box svg { width: 100%; height: auto; }
@@ -54,9 +54,9 @@
     .slm-summary .slm-num { font-weight: 700; }
 
     details.slm-notes { margin-top: 4px; background: var(--slm-panel); border: 1px solid var(--slm-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.slm-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.slm-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.slm-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--slm-muted); }
-    details.slm-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--slm-accent); }
+    details.slm-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--slm-accent); }
   </style>
 
   <h3>SLAM: The Chicken-and-Egg Loop, Play With It</h3>
@@ -316,10 +316,10 @@
     function renderMap(svg, mapPoints, trail, trueTrail, estColor) {
       svg.innerHTML = '';
       const polyPoints = POLYGON.map(function (p) { return p.x + ',' + p.y; }).join(' ');
-      svg.appendChild(svgEl('polygon', { points: polyPoints, fill: 'var(--slm-open)', stroke: '#4a5a75', 'stroke-width': '0.6' }));
+      svg.appendChild(svgEl('polygon', { points: polyPoints, fill: 'var(--slm-open)', stroke: '#9aa39b', 'stroke-width': '0.6' }));
 
       mapPoints.forEach(function (p) {
-        svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: '0.4', fill: '#94a3b8', opacity: '0.8' }));
+        svg.appendChild(svgEl('circle', { cx: p.x, cy: p.y, r: '0.4', fill: '#5c675d', opacity: '0.8' }));
       });
 
       if (trueTrail.length > 1) {
@@ -349,13 +349,13 @@
       const w = 300, h = 110, padL = 26, padB = 16, padT = 8, padR = 8;
       const plotW = w - padL - padR, plotH = h - padT - padB;
 
-      chartSvg.appendChild(svgEl('line', { x1: padL, y1: padT, x2: padL, y2: h - padB, stroke: '#2a3655', 'stroke-width': 1 }));
-      chartSvg.appendChild(svgEl('line', { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: '#2a3655', 'stroke-width': 1 }));
+      chartSvg.appendChild(svgEl('line', { x1: padL, y1: padT, x2: padL, y2: h - padB, stroke: '#cdd6cc', 'stroke-width': 1 }));
+      chartSvg.appendChild(svgEl('line', { x1: padL, y1: h - padB, x2: w - padR, y2: h - padB, stroke: '#cdd6cc', 'stroke-width': 1 }));
 
-      const label0 = svgEl('text', { x: 2, y: h - padB + 4, fill: '#94a3b8', 'font-size': '7' });
+      const label0 = svgEl('text', { x: 2, y: h - padB + 4, fill: '#5c675d', 'font-size': '7' });
       label0.textContent = '0';
       chartSvg.appendChild(label0);
-      const labelMax = svgEl('text', { x: 2, y: padT + 6, fill: '#94a3b8', 'font-size': '7' });
+      const labelMax = svgEl('text', { x: 2, y: padT + 6, fill: '#5c675d', 'font-size': '7' });
       labelMax.textContent = maxError.toFixed(1);
       chartSvg.appendChild(labelMax);
 
@@ -366,13 +366,13 @@
 
       const odomPts = history.map(function (hh, i) { return xAt(i) + ',' + yAt(hh.odomError); }).join(' ');
       const slamPts = history.map(function (hh, i) { return xAt(i) + ',' + yAt(hh.slamError); }).join(' ');
-      chartSvg.appendChild(svgEl('polyline', { points: odomPts, fill: 'none', stroke: '#f87171', 'stroke-width': '1.5' }));
-      chartSvg.appendChild(svgEl('polyline', { points: slamPts, fill: 'none', stroke: '#4ade80', 'stroke-width': '1.5' }));
+      chartSvg.appendChild(svgEl('polyline', { points: odomPts, fill: 'none', stroke: '#b0432a', 'stroke-width': '1.5' }));
+      chartSvg.appendChild(svgEl('polyline', { points: slamPts, fill: 'none', stroke: '#3d5c3d', 'stroke-width': '1.5' }));
     }
 
     function render() {
-      renderMap(odomSvg, state.odomMap, state.odomTrail, state.trueTrail, '#f87171');
-      renderMap(slamSvg, state.slamMap, state.slamTrail, state.trueTrail, '#4ade80');
+      renderMap(odomSvg, state.odomMap, state.odomTrail, state.trueTrail, '#b0432a');
+      renderMap(slamSvg, state.slamMap, state.slamTrail, state.trueTrail, '#3d5c3d');
       renderChart();
       const last = state.errorHistory[state.errorHistory.length - 1];
       odomErrorEl.textContent = last ? 'position error: ' + last.odomError.toFixed(2) + ' m' : 'position error: --';

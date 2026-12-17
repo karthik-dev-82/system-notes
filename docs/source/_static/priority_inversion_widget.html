@@ -1,18 +1,18 @@
 <div class="pri-root" id="priWidget">
   <style>
     #priWidget {
-      --pri-bg: #0f172a;
-      --pri-panel: #16213e;
-      --pri-border: #2a3655;
-      --pri-text: #e2e8f0;
-      --pri-muted: #94a3b8;
-      --pri-accent: #38bdf8;
-      --pri-good: #4ade80;
-      --pri-bad: #f87171;
-      --pri-warn: #fbbf24;
-      --pri-low: #a78bfa;
-      --pri-med: #38bdf8;
-      --pri-high: #fb923c;
+      --pri-bg: #e9eee8;
+      --pri-panel: #ffffff;
+      --pri-border: #cdd6cc;
+      --pri-text: #1c231d;
+      --pri-muted: #5c675d;
+      --pri-accent: #2f5d8a;
+      --pri-good: #3d5c3d;
+      --pri-bad: #b0432a;
+      --pri-warn: #a67c1f;
+      --pri-low: #6b5aa6;
+      --pri-med: #2f5d8a;
+      --pri-high: #b4601f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--pri-bg);
       color: var(--pri-text);
@@ -23,16 +23,16 @@
       overflow-x: auto;
     }
     #priWidget * { box-sizing: border-box; }
-    #priWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #priWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #priWidget .pri-sub { color: var(--pri-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .pri-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--pri-panel); border: 1px solid var(--pri-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
     .pri-toggle { display: inline-flex; border: 1px solid var(--pri-border); border-radius: 8px; overflow: hidden; }
     .pri-toggle button { background: transparent; color: var(--pri-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .pri-toggle button.active { background: var(--pri-warn); color: #2a1c00; }
+    .pri-toggle button.active { background: var(--pri-warn); color: #ffffff; }
     .pri-controls input[type="range"] { width: 200px; }
-    .pri-slider-readout { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #fff; min-width: 40px; display: inline-block; }
-    .pri-btn { background: var(--pri-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .pri-slider-readout { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #1c231d; min-width: 40px; display: inline-block; }
+    .pri-btn { background: var(--pri-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .pri-btn.secondary { background: transparent; color: var(--pri-text); border: 1px solid var(--pri-border); }
 
     .pri-box { background: var(--pri-panel); border: 1px solid var(--pri-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
@@ -43,12 +43,12 @@
 
     table.pri-timeline { border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 0.68rem; }
     table.pri-timeline th { text-align: center; color: var(--pri-muted); font-weight: 600; padding: 0 1px; min-width: 16px; }
-    table.pri-timeline td.pri-row-label { text-align: right; padding-right: 8px; color: #fff; font-weight: 700; white-space: nowrap; }
+    table.pri-timeline td.pri-row-label { text-align: right; padding-right: 8px; color: #1c231d; font-weight: 700; white-space: nowrap; }
     table.pri-timeline td.pri-cell { width: 16px; height: 20px; text-align: center; }
     .pri-cell-box { display: inline-block; width: 14px; height: 16px; border-radius: 2px; }
     .pri-cell-box.not-arrived { background: transparent; }
     .pri-cell-box.pending-ready { background: var(--pri-border); }
-    .pri-cell-box.blocked { background: repeating-linear-gradient(45deg, var(--pri-bad), var(--pri-bad) 2px, #2a0505 2px, #2a0505 4px); }
+    .pri-cell-box.blocked { background: repeating-linear-gradient(45deg, var(--pri-bad), var(--pri-bad) 2px, #f5ddd6 2px, #f5ddd6 4px); }
     .pri-cell-box.done { background: var(--pri-border); opacity: 0.35; }
     .pri-cell-box.running-L { background: var(--pri-low); }
     .pri-cell-box.running-M { background: var(--pri-med); }
@@ -57,7 +57,7 @@
     .pri-outcome { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 10px; }
     .pri-outcome-card { flex: 1; min-width: 160px; border-radius: 8px; padding: 8px 12px; border: 2px solid var(--pri-border); }
     .pri-outcome-card .pri-oc-title { font-size: 0.68rem; color: var(--pri-muted); text-transform: uppercase; }
-    .pri-outcome-card .pri-oc-value { font-size: 1.2rem; font-weight: 800; color: #fff; font-family: ui-monospace, monospace; }
+    .pri-outcome-card .pri-oc-value { font-size: 1.2rem; font-weight: 800; color: #1c231d; font-family: ui-monospace, monospace; }
     .pri-outcome-card.good { border-color: var(--pri-good); }
     .pri-outcome-card.bad { border-color: var(--pri-bad); }
 
@@ -70,9 +70,9 @@
     .pri-log div.bad { color: var(--pri-bad); }
 
     details.pri-notes { margin-top: 4px; background: var(--pri-panel); border: 1px solid var(--pri-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.pri-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.pri-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.pri-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--pri-muted); }
-    details.pri-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--pri-accent); }
+    details.pri-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--pri-accent); }
   </style>
 
   <h3>Priority Inversion: Play With It</h3>

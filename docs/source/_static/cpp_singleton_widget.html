@@ -1,15 +1,15 @@
 <div class="sgl-root" id="sglWidget">
   <style>
     #sglWidget {
-      --sgl-bg: #0f172a;
-      --sgl-panel: #16213e;
-      --sgl-border: #2a3655;
-      --sgl-text: #e2e8f0;
-      --sgl-muted: #94a3b8;
-      --sgl-accent: #38bdf8;
-      --sgl-good: #4ade80;
-      --sgl-bad: #f87171;
-      --sgl-warn: #fbbf24;
+      --sgl-bg: #e9eee8;
+      --sgl-panel: #ffffff;
+      --sgl-border: #cdd6cc;
+      --sgl-text: #1c231d;
+      --sgl-muted: #5c675d;
+      --sgl-accent: #2f5d8a;
+      --sgl-good: #3d5c3d;
+      --sgl-bad: #b0432a;
+      --sgl-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--sgl-bg);
       color: var(--sgl-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #sglWidget * { box-sizing: border-box; }
-    #sglWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #sglWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #sglWidget .sgl-sub { color: var(--sgl-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .sgl-box { background: var(--sgl-panel); border: 1px solid var(--sgl-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
@@ -29,17 +29,17 @@
     .sgl-row { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
     .sgl-control-group { display: flex; align-items: center; gap: 6px; font-size: 0.78rem; }
     .sgl-control-group input[type="range"] { width: 120px; }
-    .sgl-control-group select { background: #0a1128; color: var(--sgl-text); border: 1px solid var(--sgl-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
-    .sgl-btn { background: var(--sgl-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .sgl-control-group select { background: #f2f0ea; color: var(--sgl-text); border: 1px solid var(--sgl-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
+    .sgl-btn { background: var(--sgl-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .sgl-btn.secondary { background: transparent; color: var(--sgl-text); border: 1px solid var(--sgl-border); }
 
     .sgl-threads { display: flex; flex-wrap: wrap; gap: 10px; }
-    .sgl-thread-ctrl { display: flex; align-items: center; gap: 6px; background: #0a1128; border: 1px solid var(--sgl-border); border-radius: 7px; padding: 6px 10px; font-size: 0.74rem; font-family: ui-monospace, monospace; }
+    .sgl-thread-ctrl { display: flex; align-items: center; gap: 6px; background: #f2f0ea; border: 1px solid var(--sgl-border); border-radius: 7px; padding: 6px 10px; font-size: 0.74rem; font-family: ui-monospace, monospace; }
     .sgl-thread-ctrl input[type="range"] { width: 90px; }
 
     table.sgl-timeline { border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 0.68rem; }
     table.sgl-timeline th { text-align: center; color: var(--sgl-muted); font-weight: 600; padding: 0 1px; min-width: 15px; }
-    table.sgl-timeline td.sgl-row-label { text-align: right; padding-right: 8px; color: #fff; font-weight: 700; white-space: nowrap; }
+    table.sgl-timeline td.sgl-row-label { text-align: right; padding-right: 8px; color: #1c231d; font-weight: 700; white-space: nowrap; }
     table.sgl-timeline td.sgl-cell { width: 15px; height: 20px; text-align: center; border-radius: 2px; }
     .sgl-cell-box { display: inline-block; width: 12px; height: 16px; border-radius: 3px; }
     .sgl-cell-box.idle { background: transparent; }
@@ -51,12 +51,12 @@
     table.sgl-summary th { text-align: left; color: var(--sgl-muted); font-weight: 600; font-size: 0.68rem; padding: 4px 6px; border-bottom: 1px solid var(--sgl-border); }
     table.sgl-summary td { padding: 5px 6px; border-top: 1px solid var(--sgl-border); }
     .sgl-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; }
-    .sgl-badge.ok { background: rgba(74,222,128,0.18); color: var(--sgl-good); }
-    .sgl-badge.orphan { background: rgba(248,113,113,0.2); color: var(--sgl-bad); }
+    .sgl-badge.ok { background: rgba(61,92,61,0.135); color: var(--sgl-good); }
+    .sgl-badge.orphan { background: rgba(176,67,42,0.15); color: var(--sgl-bad); }
 
     .sgl-count { font-family: ui-monospace, monospace; font-weight: 700; padding: 6px 12px; border-radius: 6px; display: inline-block; }
-    .sgl-count.ok { background: rgba(74,222,128,0.18); color: var(--sgl-good); }
-    .sgl-count.bad { background: rgba(248,113,113,0.2); color: var(--sgl-bad); }
+    .sgl-count.ok { background: rgba(61,92,61,0.135); color: var(--sgl-good); }
+    .sgl-count.bad { background: rgba(176,67,42,0.15); color: var(--sgl-bad); }
 
     .sgl-panels { display: flex; gap: 14px; flex-wrap: wrap; }
     .sgl-explain-panel, .sgl-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -68,9 +68,9 @@
     .sgl-log div.warn { color: var(--sgl-warn); }
 
     details.sgl-notes { margin-top: 4px; background: var(--sgl-panel); border: 1px solid var(--sgl-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.sgl-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.sgl-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.sgl-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--sgl-muted); }
-    details.sgl-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--sgl-accent); }
+    details.sgl-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--sgl-accent); }
   </style>
 
   <h3>Singleton: Thread-Safe Static Init, Play With It</h3>

@@ -1,15 +1,15 @@
 <div class="netviz-root" id="tcpUdpWidget">
   <style>
     #tcpUdpWidget {
-      --nv-bg: #0f172a;
-      --nv-panel: #16213e;
-      --nv-border: #2a3655;
-      --nv-text: #e2e8f0;
-      --nv-muted: #94a3b8;
-      --nv-accent: #38bdf8;
-      --nv-good: #4ade80;
-      --nv-bad: #f87171;
-      --nv-warn: #fbbf24;
+      --nv-bg: #e9eee8;
+      --nv-panel: #ffffff;
+      --nv-border: #cdd6cc;
+      --nv-text: #1c231d;
+      --nv-muted: #5c675d;
+      --nv-accent: #2f5d8a;
+      --nv-good: #3d5c3d;
+      --nv-bad: #b0432a;
+      --nv-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--nv-bg);
       color: var(--nv-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #tcpUdpWidget * { box-sizing: border-box; }
-    #tcpUdpWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #tcpUdpWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #tcpUdpWidget .nv-sub { color: var(--nv-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .nv-controls {
@@ -49,8 +49,8 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .nv-toggle button.active.tcp { background: var(--nv-accent); color: #041322; }
-    .nv-toggle button.active.udp { background: #c084fc; color: #1a0b2e; }
+    .nv-toggle button.active.tcp { background: var(--nv-accent); color: #ffffff; }
+    .nv-toggle button.active.udp { background: #7c4a9e; color: #ffffff; }
     .nv-controls label {
       font-size: 0.8rem;
       color: var(--nv-muted);
@@ -61,7 +61,7 @@
     .nv-controls input[type="range"] { width: 130px; accent-color: var(--nv-accent); }
     .nv-btn {
       background: var(--nv-accent);
-      color: #041322;
+      color: #ffffff;
       border: none;
       border-radius: 7px;
       padding: 8px 16px;
@@ -96,7 +96,7 @@
       height: 64px;
       margin: 0 auto 6px;
       border-radius: 10px;
-      background: #1e2a4a;
+      background: #e5e2d8;
       border: 2px solid var(--nv-border);
       display: flex;
       align-items: center;
@@ -126,7 +126,7 @@
       margin-top: -15px;
       border-radius: 7px;
       background: var(--nv-accent);
-      color: #041322;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -135,10 +135,10 @@
       transition: left linear, opacity 0.25s, transform 0.25s;
       z-index: 3;
     }
-    #tcpUdpWidget[data-mode="udp"] .nv-packet { background: #c084fc; color: #1a0b2e; }
-    .nv-packet.nv-ack { background: var(--nv-good); color: #052e12; width: 22px; height: 22px; font-size: 0.6rem; }
+    #tcpUdpWidget[data-mode="udp"] .nv-packet { background: #7c4a9e; color: #ffffff; }
+    .nv-packet.nv-ack { background: var(--nv-good); color: #ffffff; width: 22px; height: 22px; font-size: 0.6rem; }
     .nv-packet.nv-lost { background: var(--nv-bad) !important; opacity: 0; transform: scale(1.6) rotate(20deg); }
-    .nv-packet.nv-handshake { background: var(--nv-warn); color: #3a2600; width: 26px; height: 26px; font-size: 0.55rem; }
+    .nv-packet.nv-handshake { background: var(--nv-warn); color: #ffffff; width: 26px; height: 26px; font-size: 0.55rem; }
 
     .nv-lower {
       display: flex;
@@ -168,8 +168,8 @@
       color: var(--nv-muted);
       transition: all 0.2s;
     }
-    .nv-slot.filled { background: var(--nv-good); color: #052e12; border-style: solid; font-weight: 700; }
-    .nv-slot.gap { background: rgba(248,113,113,0.15); border-color: var(--nv-bad); color: var(--nv-bad); }
+    .nv-slot.filled { background: var(--nv-good); color: #ffffff; border-style: solid; font-weight: 700; }
+    .nv-slot.gap { background: rgba(176,67,42,0.112); border-color: var(--nv-bad); color: var(--nv-bad); }
 
     .nv-log { height: 108px; overflow-y: auto; font-size: 0.78rem; line-height: 1.5; font-family: ui-monospace, monospace; }
     .nv-log div { color: var(--nv-muted); }
@@ -185,7 +185,7 @@
       font-size: 0.82rem;
       min-width: 640px;
     }
-    .nv-stats b { color: #fff; }
+    .nv-stats b { color: #1c231d; }
 
     .nv-note {
       margin-top: 14px;

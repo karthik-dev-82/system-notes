@@ -1,14 +1,14 @@
 <div class="gl-root" id="glWidget">
   <style>
     #glWidget {
-      --gl-bg: #0f172a;
-      --gl-panel: #16213e;
-      --gl-border: #2a3655;
-      --gl-text: #e2e8f0;
-      --gl-muted: #94a3b8;
-      --gl-accent: #38bdf8;
-      --gl-good: #4ade80;
-      --gl-warn: #fbbf24;
+      --gl-bg: #e9eee8;
+      --gl-panel: #ffffff;
+      --gl-border: #cdd6cc;
+      --gl-text: #1c231d;
+      --gl-muted: #5c675d;
+      --gl-accent: #2f5d8a;
+      --gl-good: #3d5c3d;
+      --gl-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--gl-bg);
       color: var(--gl-text);
@@ -19,19 +19,19 @@
       overflow-x: auto;
     }
     #glWidget * { box-sizing: border-box; }
-    #glWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #glWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #glWidget .gl-sub { color: var(--gl-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .gl-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--gl-panel); border: 1px solid var(--gl-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 900px; }
     .gl-controls label { font-size: 0.8rem; color: var(--gl-muted); display: flex; align-items: center; gap: 8px; }
     .gl-select { background: var(--gl-bg); color: var(--gl-text); border: 1px solid var(--gl-border); border-radius: 6px; padding: 6px 10px; font-family: ui-monospace, monospace; font-size: 0.78rem; }
-    .gl-btn { background: var(--gl-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .gl-btn { background: var(--gl-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .gl-btn.secondary { background: transparent; color: var(--gl-text); border: 1px solid var(--gl-border); font-weight: 600; }
     .gl-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .gl-columns { display: flex; gap: 16px; min-width: 900px; }
     .gl-col { flex: 1 1 0; background: var(--gl-panel); border: 1px solid var(--gl-border); border-radius: 10px; padding: 14px 16px; }
-    .gl-col-title { font-size: 0.85rem; font-weight: 700; color: #fff; margin-bottom: 4px; font-family: ui-monospace, monospace; }
+    .gl-col-title { font-size: 0.85rem; font-weight: 700; color: #1c231d; margin-bottom: 4px; font-family: ui-monospace, monospace; }
     .gl-col-sub { font-size: 0.72rem; color: var(--gl-muted); margin-bottom: 12px; }
 
     .gl-meter-track { background: var(--gl-bg); border: 1px solid var(--gl-border); border-radius: 6px; height: 22px; overflow: hidden; margin-bottom: 6px; }

@@ -1,15 +1,15 @@
 <div class="bf-root" id="bfWidget">
   <style>
     #bfWidget {
-      --bf-bg: #0f172a;
-      --bf-panel: #16213e;
-      --bf-border: #2a3655;
-      --bf-text: #e2e8f0;
-      --bf-muted: #94a3b8;
-      --bf-good: #4ade80;
-      --bf-bad: #f87171;
-      --bf-warn: #fbbf24;
-      --bf-accent: #38bdf8;
+      --bf-bg: #e9eee8;
+      --bf-panel: #ffffff;
+      --bf-border: #cdd6cc;
+      --bf-text: #1c231d;
+      --bf-muted: #5c675d;
+      --bf-good: #3d5c3d;
+      --bf-bad: #b0432a;
+      --bf-warn: #a67c1f;
+      --bf-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bf-bg);
       color: var(--bf-text);
@@ -20,45 +20,45 @@
       overflow-x: auto;
     }
     #bfWidget * { box-sizing: border-box; }
-    #bfWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #bfWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #bfWidget .bf-sub { color: var(--bf-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .bf-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--bf-panel); border: 1px solid var(--bf-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
     .bf-controls label { font-size: 0.8rem; color: var(--bf-muted); display: flex; align-items: center; gap: 8px; }
     .bf-controls input[type="range"] { width: 110px; accent-color: var(--bf-accent); }
-    .bf-btn { background: var(--bf-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
+    .bf-btn { background: var(--bf-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.8rem; cursor: pointer; white-space: nowrap; }
     .bf-btn.secondary { background: transparent; color: var(--bf-text); border: 1px solid var(--bf-border); }
 
     .bf-grid-box { background: var(--bf-panel); border: 1px solid var(--bf-border); border-radius: 10px; padding: 14px; min-width: 950px; margin-bottom: 16px; }
     .bf-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--bf-muted); margin-bottom: 8px; }
     .bf-grid { display: flex; flex-wrap: wrap; gap: 3px; }
-    .bf-bit { width: 16px; height: 16px; border-radius: 3px; background: #0a1128; border: 1px solid var(--bf-border); }
+    .bf-bit { width: 16px; height: 16px; border-radius: 3px; background: #f2f0ea; border: 1px solid var(--bf-border); }
     .bf-bit.set { background: var(--bf-accent); border-color: var(--bf-accent); }
     .bf-bit.set.flash { animation: bfFlash 0.9s ease-out; }
-    @keyframes bfFlash { 0% { background: #fff; } 100% { background: var(--bf-accent); } }
+    @keyframes bfFlash { 0% { background: #ffffff; } 100% { background: var(--bf-accent); } }
 
     .bf-row { display: flex; gap: 16px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .bf-box { flex: 1; min-width: 300px; background: var(--bf-panel); border: 1px solid var(--bf-border); border-radius: 10px; padding: 14px; }
 
     .bf-action-row { display: flex; gap: 6px; margin-bottom: 8px; }
-    .bf-action-row input { flex: 1; min-width: 0; background: #0a1128; border: 1px solid var(--bf-border); border-radius: 6px; color: var(--bf-text); padding: 6px 8px; font-size: 0.82rem; }
+    .bf-action-row input { flex: 1; min-width: 0; background: #f2f0ea; border: 1px solid var(--bf-border); border-radius: 6px; color: var(--bf-text); padding: 6px 8px; font-size: 0.82rem; }
     .bf-result { font-size: 0.82rem; font-family: ui-monospace, monospace; min-height: 20px; margin-top: 4px; }
     .bf-result.maybe-true { color: var(--bf-good); }
     .bf-result.maybe-false { color: var(--bf-bad); font-weight: 700; }
     .bf-result.no { color: var(--bf-muted); }
 
     .bf-words { font-size: 0.75rem; color: var(--bf-muted); font-family: ui-monospace, monospace; max-height: 80px; overflow-y: auto; line-height: 1.6; }
-    .bf-words span { display: inline-block; background: rgba(56,189,248,0.12); color: #bae6fd; border-radius: 4px; padding: 1px 6px; margin: 2px; }
+    .bf-words span { display: inline-block; background: rgba(47,93,138,0.09); color: #2f5d8a; border-radius: 4px; padding: 1px 6px; margin: 2px; }
 
     .bf-stat-line { display: flex; justify-content: space-between; font-size: 0.82rem; padding: 4px 0; border-bottom: 1px solid var(--bf-border); }
     .bf-stat-line:last-child { border-bottom: none; }
     .bf-stat-line .k { color: var(--bf-muted); }
-    .bf-stat-line .v { font-family: ui-monospace, monospace; font-weight: 700; color: #fff; }
+    .bf-stat-line .v { font-family: ui-monospace, monospace; font-weight: 700; color: #1c231d; }
 
     details.bf-notes { margin-top: 4px; background: var(--bf-panel); border: 1px solid var(--bf-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.bf-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.bf-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.bf-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--bf-muted); }
-    details.bf-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--bf-accent); }
+    details.bf-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--bf-accent); }
   </style>
 
   <h3>Bloom Filter: Play With It</h3>

@@ -1,15 +1,15 @@
 <div class="rfe-root" id="rfeWidget">
   <style>
     #rfeWidget {
-      --rfe-bg: #0f172a;
-      --rfe-panel: #16213e;
-      --rfe-border: #2a3655;
-      --rfe-text: #e2e8f0;
-      --rfe-muted: #94a3b8;
-      --rfe-good: #4ade80;
-      --rfe-bad: #f87171;
-      --rfe-warn: #fbbf24;
-      --rfe-accent: #38bdf8;
+      --rfe-bg: #e9eee8;
+      --rfe-panel: #ffffff;
+      --rfe-border: #cdd6cc;
+      --rfe-text: #1c231d;
+      --rfe-muted: #5c675d;
+      --rfe-good: #3d5c3d;
+      --rfe-bad: #b0432a;
+      --rfe-warn: #a67c1f;
+      --rfe-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--rfe-bg);
       color: var(--rfe-text);
@@ -20,14 +20,14 @@
       overflow-x: auto;
     }
     #rfeWidget * { box-sizing: border-box; }
-    #rfeWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #rfeWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #rfeWidget .rfe-sub { color: var(--rfe-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .rfe-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--rfe-panel); border: 1px solid var(--rfe-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
-    .rfe-btn { background: var(--rfe-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .rfe-btn { background: var(--rfe-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .rfe-btn.secondary { background: transparent; color: var(--rfe-text); border: 1px solid var(--rfe-border); }
-    .rfe-btn.warn { background: var(--rfe-warn); color: #2a1c00; }
-    .rfe-btn.danger { background: var(--rfe-bad); color: #2a0505; }
+    .rfe-btn.warn { background: var(--rfe-warn); color: #ffffff; }
+    .rfe-btn.danger { background: var(--rfe-bad); color: #ffffff; }
     .rfe-stat { font-size: 0.78rem; color: var(--rfe-muted); font-family: ui-monospace, monospace; }
 
     .rfe-nodes { display: flex; gap: 10px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
@@ -36,17 +36,17 @@
     .rfe-node.candidate { border-color: var(--rfe-warn); }
     .rfe-node.down { border-color: var(--rfe-bad); opacity: 0.55; }
     .rfe-node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-    .rfe-node-name { font-weight: 700; color: #fff; font-size: 0.85rem; }
+    .rfe-node-name { font-weight: 700; color: #1c231d; font-size: 0.85rem; }
     .rfe-pill { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 2px 6px; border-radius: 999px; }
-    .rfe-pill.follower { background: rgba(148,163,184,0.15); color: var(--rfe-muted); }
-    .rfe-pill.candidate { background: rgba(251,191,36,0.15); color: var(--rfe-warn); }
-    .rfe-pill.leader { background: rgba(56,189,248,0.15); color: var(--rfe-accent); }
-    .rfe-pill.down { background: rgba(248,113,113,0.15); color: var(--rfe-bad); }
+    .rfe-pill.follower { background: rgba(92,103,93,0.112); color: var(--rfe-muted); }
+    .rfe-pill.candidate { background: rgba(166,124,31,0.112); color: var(--rfe-warn); }
+    .rfe-pill.leader { background: rgba(47,93,138,0.112); color: var(--rfe-accent); }
+    .rfe-pill.down { background: rgba(176,67,42,0.112); color: var(--rfe-bad); }
     .rfe-node-detail { font-size: 0.7rem; color: var(--rfe-muted); font-family: ui-monospace, monospace; line-height: 1.5; }
-    .rfe-timeout-bar-bg { height: 5px; background: #0a1128; border-radius: 3px; overflow: hidden; margin: 5px 0; }
+    .rfe-timeout-bar-bg { height: 5px; background: #f2f0ea; border-radius: 3px; overflow: hidden; margin: 5px 0; }
     .rfe-timeout-bar-fill { height: 100%; background: var(--rfe-warn); }
     .rfe-node-actions { margin-top: 6px; }
-    .rfe-node-actions button { font-size: 0.66rem; padding: 3px 7px; background: #0a1128; border: 1px solid var(--rfe-border); color: var(--rfe-text); border-radius: 5px; cursor: pointer; }
+    .rfe-node-actions button { font-size: 0.66rem; padding: 3px 7px; background: #f2f0ea; border: 1px solid var(--rfe-border); color: var(--rfe-text); border-radius: 5px; cursor: pointer; }
 
     .rfe-log-box { background: var(--rfe-panel); border: 1px solid var(--rfe-border); border-radius: 10px; padding: 12px 14px; min-width: 950px; margin-bottom: 12px; }
     .rfe-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rfe-muted); margin-bottom: 8px; }
@@ -57,9 +57,9 @@
     .rfe-log div.warn { color: var(--rfe-warn); }
 
     details.rfe-notes { margin-top: 4px; background: var(--rfe-panel); border: 1px solid var(--rfe-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.rfe-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.rfe-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.rfe-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--rfe-muted); }
-    details.rfe-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--rfe-accent); }
+    details.rfe-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--rfe-accent); }
   </style>
 
   <h3>Raft Leader Election: Play With It</h3>

@@ -1,15 +1,15 @@
 <div class="evc-root" id="evcWidget">
   <style>
     #evcWidget {
-      --evc-bg: #0f172a;
-      --evc-panel: #16213e;
-      --evc-border: #2a3655;
-      --evc-text: #e2e8f0;
-      --evc-muted: #94a3b8;
-      --evc-good: #4ade80;
-      --evc-bad: #f87171;
-      --evc-warn: #fbbf24;
-      --evc-accent: #38bdf8;
+      --evc-bg: #e9eee8;
+      --evc-panel: #ffffff;
+      --evc-border: #cdd6cc;
+      --evc-text: #1c231d;
+      --evc-muted: #5c675d;
+      --evc-good: #3d5c3d;
+      --evc-bad: #b0432a;
+      --evc-warn: #a67c1f;
+      --evc-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--evc-bg);
       color: var(--evc-text);
@@ -20,21 +20,21 @@
       overflow-x: auto;
     }
     #evcWidget * { box-sizing: border-box; }
-    #evcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #evcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #evcWidget .evc-sub { color: var(--evc-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .evc-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--evc-panel); border: 1px solid var(--evc-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
-    .evc-btn { background: var(--evc-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .evc-btn { background: var(--evc-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .evc-btn.secondary { background: transparent; color: var(--evc-text); border: 1px solid var(--evc-border); }
-    .evc-btn.key { background: #0a1128; border: 1px solid var(--evc-border); color: var(--evc-text); font-family: ui-monospace, monospace; padding: 6px 10px; }
-    .evc-btn.warn { background: var(--evc-warn); color: #2a1c00; }
+    .evc-btn.key { background: #f2f0ea; border: 1px solid var(--evc-border); color: var(--evc-text); font-family: ui-monospace, monospace; padding: 6px 10px; }
+    .evc-btn.warn { background: var(--evc-warn); color: #ffffff; }
 
     .evc-cards { display: flex; gap: 10px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .evc-card { flex: 1; min-width: 210px; background: var(--evc-panel); border: 1px solid var(--evc-border); border-radius: 10px; padding: 12px; }
-    .evc-card-title { font-size: 0.82rem; font-weight: 700; color: #fff; margin-bottom: 4px; }
+    .evc-card-title { font-size: 0.82rem; font-weight: 700; color: #1c231d; margin-bottom: 4px; }
     .evc-card-sub { font-size: 0.68rem; color: var(--evc-muted); margin-bottom: 8px; }
     .evc-card-entries { display: flex; flex-wrap: wrap; gap: 5px; min-height: 30px; margin-bottom: 8px; }
-    .evc-entry { font-family: ui-monospace, monospace; font-size: 0.74rem; background: #0a1128; border-radius: 5px; padding: 3px 8px; border: 1px solid var(--evc-border); }
+    .evc-entry { font-family: ui-monospace, monospace; font-size: 0.74rem; background: #f2f0ea; border-radius: 5px; padding: 3px 8px; border: 1px solid var(--evc-border); }
     .evc-entry.protected { border-color: var(--evc-good); color: var(--evc-good); }
     .evc-last-evicted { font-size: 0.72rem; color: var(--evc-muted); }
     .evc-last-evicted b { color: var(--evc-bad); }
@@ -50,9 +50,9 @@
     table.evc-table td.none { color: var(--evc-muted); }
 
     details.evc-notes { margin-top: 4px; background: var(--evc-panel); border: 1px solid var(--evc-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.evc-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.evc-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.evc-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--evc-muted); }
-    details.evc-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--evc-accent); }
+    details.evc-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--evc-accent); }
   </style>
 
   <h3>Eviction Policies: Play With It</h3>

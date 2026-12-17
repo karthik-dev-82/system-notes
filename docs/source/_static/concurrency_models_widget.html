@@ -1,15 +1,15 @@
 <div class="cw-root" id="cwWidget">
   <style>
     #cwWidget {
-      --cw-bg: #0f172a;
-      --cw-panel: #16213e;
-      --cw-border: #2a3655;
-      --cw-text: #e2e8f0;
-      --cw-muted: #94a3b8;
-      --cw-accent: #38bdf8;
-      --cw-good: #4ade80;
-      --cw-bad: #f87171;
-      --cw-warn: #fbbf24;
+      --cw-bg: #e9eee8;
+      --cw-panel: #ffffff;
+      --cw-border: #cdd6cc;
+      --cw-text: #1c231d;
+      --cw-muted: #5c675d;
+      --cw-accent: #2f5d8a;
+      --cw-good: #3d5c3d;
+      --cw-bad: #b0432a;
+      --cw-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cw-bg);
       color: var(--cw-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #cwWidget * { box-sizing: border-box; }
-    #cwWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #cwWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #cwWidget .cw-sub { color: var(--cw-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .cw-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--cw-panel); border: 1px solid var(--cw-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 920px; }
@@ -28,23 +28,23 @@
     .cw-controls input[type="range"] { width: 110px; accent-color: var(--cw-accent); }
     .cw-toggle { display: inline-flex; border: 1px solid var(--cw-border); border-radius: 8px; overflow: hidden; }
     .cw-toggle button { background: transparent; color: var(--cw-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .cw-toggle button.active { background: var(--cw-warn); color: #2a1c00; }
-    .cw-btn { background: var(--cw-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .cw-toggle button.active { background: var(--cw-warn); color: #ffffff; }
+    .cw-btn { background: var(--cw-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .cw-btn.secondary { background: transparent; color: var(--cw-text); border: 1px solid var(--cw-border); }
     .cw-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .cw-panels { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; min-width: 920px; }
     .cw-panel { background: var(--cw-panel); border: 1px solid var(--cw-border); border-radius: 10px; padding: 12px 16px; }
     .cw-panel-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-    .cw-panel-name { font-weight: 800; color: #fff; font-size: 0.9rem; }
+    .cw-panel-name { font-weight: 800; color: #1c231d; font-size: 0.9rem; }
     .cw-panel-desc { color: var(--cw-muted); font-size: 0.74rem; margin-left: 8px; }
     .cw-panel-time { font-family: ui-monospace, monospace; font-size: 0.85rem; font-weight: 700; color: var(--cw-accent); white-space: nowrap; }
 
     .cw-lane-row { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
     .cw-lane-label { width: 66px; flex-shrink: 0; font-size: 0.68rem; color: var(--cw-muted); font-family: ui-monospace, monospace; }
-    .cw-lane-track { position: relative; flex: 1; height: 22px; background: #0a1128; border-radius: 4px; border: 1px solid var(--cw-border); overflow: hidden; transition: box-shadow 0.15s, border-color 0.15s; }
-    .cw-lane-track.cw-active { border-color: var(--cw-accent); box-shadow: 0 0 0 2px rgba(56,189,248,0.35) inset; }
-    .cw-seg { position: absolute; top: 0; bottom: 0; background: rgba(255,255,255,0.04); border-right: 1px solid rgba(255,255,255,0.1); }
+    .cw-lane-track { position: relative; flex: 1; height: 22px; background: #f2f0ea; border-radius: 4px; border: 1px solid var(--cw-border); overflow: hidden; transition: box-shadow 0.15s, border-color 0.15s; }
+    .cw-lane-track.cw-active { border-color: var(--cw-accent); box-shadow: 0 0 0 2px rgba(47,93,138,0.262) inset; }
+    .cw-seg { position: absolute; top: 0; bottom: 0; background: rgba(28,35,29,0.028); border-right: 1px solid rgba(28,35,29,0.07); }
     .cw-seg-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; }
     .cw-seg.cpu .cw-seg-fill { background: var(--cw-accent); }
     .cw-seg.io .cw-seg-fill { background: var(--cw-warn); opacity: 0.8; }
@@ -60,7 +60,7 @@
     .cw-compare-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cw-muted); margin-bottom: 10px; }
     .cw-compare-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
     .cw-compare-label { width: 150px; flex-shrink: 0; font-size: 0.75rem; color: var(--cw-text); }
-    .cw-compare-track { position: relative; flex: 1; height: 16px; background: #0a1128; border-radius: 4px; border: 1px solid var(--cw-border); overflow: hidden; }
+    .cw-compare-track { position: relative; flex: 1; height: 16px; background: #f2f0ea; border-radius: 4px; border: 1px solid var(--cw-border); overflow: hidden; }
     .cw-compare-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0%; background: var(--cw-accent); }
     .cw-compare-time { width: 60px; text-align: right; flex-shrink: 0; font-family: ui-monospace, monospace; font-size: 0.75rem; color: var(--cw-muted); }
 
@@ -75,9 +75,9 @@
     .cw-log div.warn { color: var(--cw-warn); }
 
     details.cw-notes { margin-top: 14px; background: var(--cw-panel); border: 1px solid var(--cw-border); border-radius: 10px; padding: 12px 16px; min-width: 920px; font-size: 0.85rem; line-height: 1.6; }
-    details.cw-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cw-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cw-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cw-muted); }
-    details.cw-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cw-accent); }
+    details.cw-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cw-accent); }
   </style>
 
   <h3>Multiprocessing vs Threading vs AsyncIO: Play With It</h3>

@@ -1,15 +1,15 @@
 <div class="b10-root" id="b10Widget">
   <style>
     #b10Widget {
-      --b10-bg: #0f172a;
-      --b10-panel: #16213e;
-      --b10-border: #2a3655;
-      --b10-text: #e2e8f0;
-      --b10-muted: #94a3b8;
-      --b10-accent: #38bdf8;
-      --b10-good: #4ade80;
-      --b10-bad: #f87171;
-      --b10-warn: #fbbf24;
+      --b10-bg: #e9eee8;
+      --b10-panel: #ffffff;
+      --b10-border: #cdd6cc;
+      --b10-text: #1c231d;
+      --b10-muted: #5c675d;
+      --b10-accent: #2f5d8a;
+      --b10-good: #3d5c3d;
+      --b10-bad: #b0432a;
+      --b10-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--b10-bg);
       color: var(--b10-text);
@@ -20,12 +20,12 @@
       overflow-x: auto;
     }
     #b10Widget * { box-sizing: border-box; }
-    #b10Widget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #b10Widget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #b10Widget .b10-sub { color: var(--b10-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .b10-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--b10-panel); border: 1px solid var(--b10-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
-    .b10-controls input[type="text"] { background: #0a1128; color: var(--b10-text); border: 1px solid var(--b10-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; font-family: ui-monospace, monospace; width: 70px; }
-    .b10-btn { background: var(--b10-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .b10-controls input[type="text"] { background: #f2f0ea; color: var(--b10-text); border: 1px solid var(--b10-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; font-family: ui-monospace, monospace; width: 70px; }
+    .b10-btn { background: var(--b10-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .b10-btn.secondary { background: transparent; color: var(--b10-text); border: 1px solid var(--b10-border); }
     .b10-btn.small { padding: 5px 10px; font-size: 0.72rem; }
     .b10-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -39,11 +39,11 @@
     .b10-bits { font-family: ui-monospace, monospace; font-size: 1rem; letter-spacing: 2px; }
     .b10-bits .one { color: var(--b10-accent); }
     .b10-bits .zero { color: var(--b10-muted); }
-    .b10-rd { font-family: ui-monospace, monospace; font-size: 1.3rem; font-weight: 800; color: #fff; }
+    .b10-rd { font-family: ui-monospace, monospace; font-size: 1.3rem; font-weight: 800; color: #1c231d; }
     .b10-choice-tag { display: inline-block; font-size: 0.66rem; padding: 2px 7px; border-radius: 4px; margin-left: 6px; }
-    .b10-choice-tag.balanced { background: rgba(148,163,184,0.2); color: var(--b10-muted); }
-    .b10-choice-tag.plus { background: rgba(74,222,128,0.2); color: var(--b10-good); }
-    .b10-choice-tag.minus { background: rgba(251,191,36,0.2); color: var(--b10-warn); }
+    .b10-choice-tag.balanced { background: rgba(92,103,93,0.15); color: var(--b10-muted); }
+    .b10-choice-tag.plus { background: rgba(61,92,61,0.15); color: var(--b10-good); }
+    .b10-choice-tag.minus { background: rgba(166,124,31,0.15); color: var(--b10-warn); }
 
     .b10-stream { display: flex; flex-wrap: wrap; gap: 6px; }
     .b10-symbol { border: 2px solid var(--b10-border); border-radius: 7px; padding: 5px 7px; font-family: ui-monospace, monospace; font-size: 0.8rem; letter-spacing: 1px; }
@@ -61,9 +61,9 @@
     .b10-log div.bad { color: var(--b10-bad); }
 
     details.b10-notes { margin-top: 4px; background: var(--b10-panel); border: 1px solid var(--b10-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.b10-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.b10-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.b10-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--b10-muted); }
-    details.b10-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--b10-accent); }
+    details.b10-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--b10-accent); }
   </style>
 
   <h3>8b/10b-Style Encoding: Play With It</h3>

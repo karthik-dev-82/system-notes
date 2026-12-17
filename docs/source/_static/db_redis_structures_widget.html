@@ -1,15 +1,15 @@
 <div class="dbr-root" id="dbRedisWidget">
   <style>
     #dbRedisWidget {
-      --dbr-bg: #0f172a;
-      --dbr-panel: #16213e;
-      --dbr-border: #2a3655;
-      --dbr-text: #e2e8f0;
-      --dbr-muted: #94a3b8;
-      --dbr-accent: #38bdf8;
-      --dbr-good: #4ade80;
-      --dbr-bad: #f87171;
-      --dbr-warn: #fbbf24;
+      --dbr-bg: #e9eee8;
+      --dbr-panel: #ffffff;
+      --dbr-border: #cdd6cc;
+      --dbr-text: #1c231d;
+      --dbr-muted: #5c675d;
+      --dbr-accent: #2f5d8a;
+      --dbr-good: #3d5c3d;
+      --dbr-bad: #b0432a;
+      --dbr-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--dbr-bg);
       color: var(--dbr-text);
@@ -20,46 +20,46 @@
       overflow-x: auto;
     }
     #dbRedisWidget * { box-sizing: border-box; }
-    #dbRedisWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #dbRedisWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #dbRedisWidget .dbr-sub { color: var(--dbr-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .dbr-toggle { display: inline-flex; border: 1px solid var(--dbr-border); border-radius: 8px; overflow: hidden; margin-bottom: 16px; flex-wrap: wrap; }
     .dbr-toggle button { background: transparent; color: var(--dbr-muted); border: none; padding: 8px 16px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .dbr-toggle button.active { background: var(--dbr-warn); color: #2a1c00; }
+    .dbr-toggle button.active { background: var(--dbr-warn); color: #ffffff; }
 
     .dbr-box { background: var(--dbr-panel); border: 1px solid var(--dbr-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
     .dbr-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dbr-muted); margin-bottom: 8px; }
     .dbr-controls-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
-    .dbr-controls-row select, .dbr-controls-row input[type="number"] { background: #0a1128; color: var(--dbr-text); border: 1px solid var(--dbr-border); border-radius: 7px; padding: 6px 9px; font-size: 0.78rem; }
-    .dbr-btn { background: var(--dbr-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .dbr-controls-row select, .dbr-controls-row input[type="number"] { background: #f2f0ea; color: var(--dbr-text); border: 1px solid var(--dbr-border); border-radius: 7px; padding: 6px 9px; font-size: 0.78rem; }
+    .dbr-btn { background: var(--dbr-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 13px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .dbr-btn.secondary { background: transparent; color: var(--dbr-text); border: 1px solid var(--dbr-border); }
     .dbr-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
-    .dbr-command { font-family: ui-monospace, monospace; font-size: 0.78rem; background: #0a1128; border-radius: 6px; padding: 8px 10px; color: var(--dbr-accent); margin-bottom: 10px; }
-    .dbr-result { font-family: ui-monospace, monospace; font-size: 0.78rem; color: #fff; margin-bottom: 10px; }
+    .dbr-command { font-family: ui-monospace, monospace; font-size: 0.78rem; background: #f2f0ea; border-radius: 6px; padding: 8px 10px; color: var(--dbr-accent); margin-bottom: 10px; }
+    .dbr-result { font-family: ui-monospace, monospace; font-size: 0.78rem; color: #1c231d; margin-bottom: 10px; }
 
     .dbr-chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
-    .dbr-chip { background: #0a1128; border: 1px solid var(--dbr-border); border-radius: 6px; padding: 4px 9px; font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--dbr-muted); }
-    .dbr-chip.match { border-color: var(--dbr-good); color: var(--dbr-good); background: rgba(74,222,128,0.1); }
+    .dbr-chip { background: #f2f0ea; border: 1px solid var(--dbr-border); border-radius: 6px; padding: 4px 9px; font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--dbr-muted); }
+    .dbr-chip.match { border-color: var(--dbr-good); color: var(--dbr-good); background: rgba(61,92,61,0.075); }
     .dbr-chip.dim { opacity: 0.35; }
 
     .dbr-zlist { display: flex; flex-direction: column; gap: 3px; max-height: 320px; overflow-y: auto; }
     .dbr-zrow { display: flex; justify-content: space-between; gap: 8px; border: 1px solid var(--dbr-border); border-radius: 5px; padding: 3px 8px; font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--dbr-muted); }
-    .dbr-zrow.inrange { border-color: var(--dbr-good); color: var(--dbr-good); background: rgba(74,222,128,0.1); }
+    .dbr-zrow.inrange { border-color: var(--dbr-good); color: var(--dbr-good); background: rgba(61,92,61,0.075); }
     .dbr-zrow.target { border-color: var(--dbr-warn); color: var(--dbr-warn); }
-    .dbr-zrank { font-weight: 700; color: #fff; min-width: 26px; }
+    .dbr-zrank { font-weight: 700; color: #1c231d; min-width: 26px; }
 
     .dbr-sets-row { display: flex; gap: 10px; flex-wrap: wrap; }
     .dbr-set-card { flex: 1; min-width: 160px; border: 2px solid var(--dbr-border); border-radius: 8px; padding: 8px; }
     .dbr-set-card.selA { border-color: var(--dbr-accent); }
     .dbr-set-card.selB { border-color: var(--dbr-warn); }
-    .dbr-set-title { font-weight: 700; color: #fff; font-size: 0.76rem; margin-bottom: 4px; }
+    .dbr-set-title { font-weight: 700; color: #1c231d; font-size: 0.76rem; margin-bottom: 4px; }
 
     .dbr-cache-row { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; }
     .dbr-cache-key { border: 1px solid var(--dbr-border); border-radius: 8px; padding: 8px 10px; min-width: 220px; font-family: ui-monospace, monospace; font-size: 0.76rem; }
     .dbr-cache-key.expired { border-color: var(--dbr-bad); opacity: 0.6; }
     .dbr-cache-key.live { border-color: var(--dbr-good); }
-    .dbr-ttl-bar { height: 6px; border-radius: 3px; background: #0a1128; margin-top: 6px; overflow: hidden; }
+    .dbr-ttl-bar { height: 6px; border-radius: 3px; background: #f2f0ea; margin-top: 6px; overflow: hidden; }
     .dbr-ttl-fill { height: 100%; background: var(--dbr-good); }
 
     .dbr-panels { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -70,9 +70,9 @@
     .dbr-log div.good { color: var(--dbr-good); }
 
     details.dbr-notes { margin-top: 4px; background: var(--dbr-panel); border: 1px solid var(--dbr-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.dbr-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.dbr-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.dbr-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--dbr-muted); }
-    details.dbr-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--dbr-accent); }
+    details.dbr-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--dbr-accent); }
   </style>
 
   <h3>Redis Data Structures: Play With It</h3>
@@ -141,7 +141,7 @@
       <button class="dbr-btn secondary" id="dbrTtlTick">Advance 1 tick</button>
       <button class="dbr-btn secondary" id="dbrTtlGet">GET cache:demo</button>
     </div>
-    <div style="font-size:0.78rem;color:var(--dbr-muted);margin-bottom:8px;">Virtual clock: tick <span id="dbrTtlClock" style="color:#fff;font-family:ui-monospace,monospace;">0</span></div>
+    <div style="font-size:0.78rem;color:var(--dbr-muted);margin-bottom:8px;">Virtual clock: tick <span id="dbrTtlClock" style="color:#1c231d;font-family:ui-monospace,monospace;">0</span></div>
     <div class="dbr-cache-row" id="dbrTtlCards"></div>
     <div class="dbr-result" id="dbrTtlResult"></div>
   </div>

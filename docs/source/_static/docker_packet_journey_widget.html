@@ -1,16 +1,16 @@
 <div class="pjviz-root" id="pjWidget">
   <style>
     #pjWidget {
-      --pj-bg: #0f172a;
-      --pj-panel: #16213e;
-      --pj-border: #2a3655;
-      --pj-text: #e2e8f0;
-      --pj-muted: #94a3b8;
-      --pj-container: #4ade80;
-      --pj-host: #38bdf8;
-      --pj-external: #c084fc;
-      --pj-hub: #fbbf24;
-      --pj-highlight: #f87171;
+      --pj-bg: #e9eee8;
+      --pj-panel: #ffffff;
+      --pj-border: #cdd6cc;
+      --pj-text: #1c231d;
+      --pj-muted: #5c675d;
+      --pj-container: #3d5c3d;
+      --pj-host: #2f5d8a;
+      --pj-external: #7c4a9e;
+      --pj-hub: #a67c1f;
+      --pj-highlight: #b0432a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--pj-bg);
       color: var(--pj-text);
@@ -21,7 +21,7 @@
       overflow-x: auto;
     }
     #pjWidget * { box-sizing: border-box; }
-    #pjWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #pjWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #pjWidget .pj-sub { color: var(--pj-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .pj-controls {
@@ -38,10 +38,10 @@
     }
     .pj-toggle { display: inline-flex; border: 1px solid var(--pj-border); border-radius: 8px; overflow: hidden; }
     .pj-toggle button { background: transparent; color: var(--pj-muted); border: none; padding: 7px 14px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
-    .pj-toggle button.active { background: var(--pj-host); color: #041322; }
+    .pj-toggle button.active { background: var(--pj-host); color: #ffffff; }
     .pj-controls label { font-size: 0.8rem; color: var(--pj-muted); display: flex; align-items: center; gap: 8px; }
     .pj-controls input[type="range"] { width: 120px; accent-color: var(--pj-host); }
-    .pj-btn { background: var(--pj-host); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .pj-btn { background: var(--pj-host); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .pj-btn.secondary { background: transparent; color: var(--pj-text); border: 1px solid var(--pj-border); }
     .pj-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -72,7 +72,7 @@
       width: 100%;
       min-height: 56px;
       border-radius: 8px;
-      background: #1e2a4a;
+      background: #e5e2d8;
       border: 2px solid var(--pj-border);
       display: flex;
       flex-direction: column;
@@ -82,37 +82,37 @@
       padding: 4px;
       transition: box-shadow 0.2s, border-color 0.2s;
     }
-    .pj-station.active .pj-box { border-color: #fff; box-shadow: 0 0 0 3px rgba(255,255,255,0.15); }
+    .pj-station.active .pj-box { border-color: #ffffff; box-shadow: 0 0 0 3px rgba(28,35,29,0.105); }
     .pj-station .pj-label { font-size: 0.66rem; color: var(--pj-muted); margin-top: 6px; line-height: 1.25; }
-    .pj-station[data-side="container"] .pj-label { color: #86efac; }
-    .pj-station[data-side="host"] .pj-label { color: #7dd3fc; }
+    .pj-station[data-side="container"] .pj-label { color: #3d5c3d; }
+    .pj-station[data-side="host"] .pj-label { color: #2f5d8a; }
 
     .pj-hub {
       flex: 1.6;
       min-width: 190px;
     }
     .pj-hub .pj-box {
-      background: #241a08;
+      background: #f3e8c9;
       border-color: #6b5216;
       flex-direction: row;
       justify-content: space-between;
       padding: 6px;
       gap: 3px;
     }
-    .pj-hub.active .pj-box { border-color: var(--pj-hub); box-shadow: 0 0 0 3px rgba(251,191,36,0.2); }
+    .pj-hub.active .pj-box { border-color: var(--pj-hub); box-shadow: 0 0 0 3px rgba(166,124,31,0.15); }
     .pj-subcell {
       flex: 1;
       font-size: 0.58rem;
       color: var(--pj-muted);
-      background: #1a1408;
+      background: #f3e8c9;
       border-radius: 5px;
       padding: 5px 2px;
       line-height: 1.2;
       transition: background 0.2s, color 0.2s, transform 0.2s;
     }
-    .pj-subcell.on { background: #3a2c08; color: var(--pj-hub); }
-    .pj-subcell.hot { background: var(--pj-highlight); color: #2a0a0a; font-weight: 800; transform: scale(1.08); }
-    .pj-hub .pj-label { color: #fcd34d; }
+    .pj-subcell.on { background: #f3e8c9; color: var(--pj-hub); }
+    .pj-subcell.hot { background: var(--pj-highlight); color: #ffffff; font-weight: 800; transform: scale(1.08); }
+    .pj-hub .pj-label { color: #a67c1f; }
 
     .pj-arrow-track {
       position: absolute;
@@ -129,7 +129,7 @@
       margin-left: -13px;
       border-radius: 6px;
       background: var(--pj-highlight);
-      color: #2a0a0a;
+      color: #ffffff;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -167,8 +167,8 @@
     .pj-conntrack-box, .pj-log-box { background: var(--pj-panel); border: 1px solid var(--pj-border); border-radius: 10px; padding: 12px 14px; }
     .pj-panel-title { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pj-muted); margin-bottom: 8px; }
     .pj-conntrack-entries { font-size: 0.72rem; font-family: ui-monospace, monospace; min-height: 3em; }
-    .pj-conntrack-entries .entry { padding: 5px 6px; border-radius: 5px; margin-bottom: 4px; background: #0a1128; color: var(--pj-muted); }
-    .pj-conntrack-entries .entry.matched { background: #3a2c08; color: var(--pj-hub); }
+    .pj-conntrack-entries .entry { padding: 5px 6px; border-radius: 5px; margin-bottom: 4px; background: #f2f0ea; color: var(--pj-muted); }
+    .pj-conntrack-entries .entry.matched { background: #f3e8c9; color: var(--pj-hub); }
     .pj-conntrack-empty { color: var(--pj-muted); font-size: 0.75rem; font-style: italic; }
 
     .pj-log { height: 150px; overflow-y: auto; font-size: 0.74rem; line-height: 1.5; font-family: ui-monospace, monospace; }
@@ -189,9 +189,9 @@
       font-size: 0.85rem;
       line-height: 1.6;
     }
-    details.pj-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.pj-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.pj-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--pj-muted); }
-    details.pj-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--pj-host); }
+    details.pj-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--pj-host); }
   </style>
 
   <h3>A Packet's Journey: Container to Internet and Back</h3>

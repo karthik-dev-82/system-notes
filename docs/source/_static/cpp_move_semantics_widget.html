@@ -1,15 +1,15 @@
 <div class="ms-root" id="msWidget">
   <style>
     #msWidget {
-      --ms-bg: #0f172a;
-      --ms-panel: #16213e;
-      --ms-border: #2a3655;
-      --ms-text: #e2e8f0;
-      --ms-muted: #94a3b8;
-      --ms-a: #4ade80;
-      --ms-b: #38bdf8;
-      --ms-bad: #f87171;
-      --ms-warn: #fbbf24;
+      --ms-bg: #e9eee8;
+      --ms-panel: #ffffff;
+      --ms-border: #cdd6cc;
+      --ms-text: #1c231d;
+      --ms-muted: #5c675d;
+      --ms-a: #3d5c3d;
+      --ms-b: #2f5d8a;
+      --ms-bad: #b0432a;
+      --ms-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ms-bg);
       color: var(--ms-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #msWidget * { box-sizing: border-box; }
-    #msWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #msWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #msWidget .ms-sub { color: var(--ms-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .ms-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--ms-panel); border: 1px solid var(--ms-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 800px; }
@@ -28,34 +28,34 @@
     .ms-controls input[type="range"] { width: 110px; accent-color: var(--ms-b); }
     .ms-toggle { display: inline-flex; border: 1px solid var(--ms-border); border-radius: 8px; overflow: hidden; }
     .ms-toggle button { background: transparent; color: var(--ms-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .ms-toggle button.active { background: var(--ms-warn); color: #2a1c00; }
-    .ms-btn { background: var(--ms-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .ms-toggle button.active { background: var(--ms-warn); color: #ffffff; }
+    .ms-btn { background: var(--ms-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .ms-btn.secondary { background: transparent; color: var(--ms-text); border: 1px solid var(--ms-border); }
     .ms-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
     .ms-stage { background: var(--ms-panel); border: 1px solid var(--ms-border); border-radius: 10px; padding: 18px; margin-bottom: 14px; min-width: 800px; }
 
-    .ms-code { background: #0a1128; border: 1px solid var(--ms-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; }
+    .ms-code { background: #f2f0ea; border: 1px solid var(--ms-border); border-radius: 8px; padding: 10px 0; margin-bottom: 14px; font-family: ui-monospace, monospace; font-size: 0.8rem; line-height: 1.6; }
     .ms-code-line { padding: 1px 14px; color: var(--ms-muted); white-space: pre; }
-    .ms-code-line.hl { background: rgba(56,189,248,0.16); color: #fff; border-left: 3px solid var(--ms-b); padding-left: 11px; }
-    .ms-code-line.hl.warn-hl { background: rgba(251,191,36,0.16); border-left-color: var(--ms-warn); }
-    .ms-code-line.hl.ok-hl { background: rgba(74,222,128,0.16); border-left-color: var(--ms-a); }
+    .ms-code-line.hl { background: rgba(47,93,138,0.12); color: #1c231d; border-left: 3px solid var(--ms-b); padding-left: 11px; }
+    .ms-code-line.hl.warn-hl { background: rgba(166,124,31,0.12); border-left-color: var(--ms-warn); }
+    .ms-code-line.hl.ok-hl { background: rgba(61,92,61,0.12); border-left-color: var(--ms-a); }
 
     .ms-counter-row { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; font-size: 0.85rem; color: var(--ms-muted); }
-    .ms-counter-row b { color: #fff; font-size: 1.15rem; font-family: ui-monospace, monospace; }
+    .ms-counter-row b { color: #1c231d; font-size: 1.15rem; font-family: ui-monospace, monospace; }
 
     .ms-objects-row { display: flex; gap: 40px; justify-content: center; flex-wrap: wrap; }
     .ms-object { min-width: 260px; }
-    .ms-object-title { text-align: center; font-weight: 800; color: #fff; margin-bottom: 6px; font-size: 0.85rem; }
+    .ms-object-title { text-align: center; font-weight: 800; color: #1c231d; margin-bottom: 6px; font-size: 0.85rem; }
     .ms-object-arrid { text-align: center; font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--ms-muted); margin-bottom: 8px; }
     .ms-array-row { display: flex; gap: 4px; flex-wrap: wrap; justify-content: center; min-height: 44px; }
-    .ms-slot { width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.78rem; font-weight: 700; border: 2px solid var(--ms-b); background: #10182e; color: var(--ms-text); }
-    .ms-slot.just-copied { border-color: var(--ms-warn); background: rgba(251,191,36,0.28); }
+    .ms-slot { width: 38px; height: 38px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-family: ui-monospace, monospace; font-size: 0.78rem; font-weight: 700; border: 2px solid var(--ms-b); background: #f7f6f2; color: var(--ms-text); }
+    .ms-slot.just-copied { border-color: var(--ms-warn); background: rgba(166,124,31,0.21); }
     .ms-empty-note { text-align: center; color: var(--ms-muted); font-style: italic; font-size: 0.8rem; }
 
     .ms-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 14px; }
-    .ms-banner.ok { background: rgba(74,222,128,0.12); color: var(--ms-a); }
-    .ms-banner.warn { background: rgba(251,191,36,0.15); color: var(--ms-warn); }
+    .ms-banner.ok { background: rgba(61,92,61,0.09); color: var(--ms-a); }
+    .ms-banner.warn { background: rgba(166,124,31,0.112); color: var(--ms-warn); }
 
     .ms-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 800px; }
     .ms-explain-panel, .ms-side-panel-col { flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 14px; }
@@ -68,9 +68,9 @@
     .ms-log div.warn { color: var(--ms-warn); }
 
     details.ms-notes { margin-top: 14px; background: var(--ms-panel); border: 1px solid var(--ms-border); border-radius: 10px; padding: 12px 16px; min-width: 800px; font-size: 0.85rem; line-height: 1.6; }
-    details.ms-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ms-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ms-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ms-muted); }
-    details.ms-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ms-b); }
+    details.ms-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ms-b); }
   </style>
 
   <h3>Move Semantics: Play With It</h3>

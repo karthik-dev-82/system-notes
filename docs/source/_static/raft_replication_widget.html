@@ -1,15 +1,15 @@
 <div class="rfr-root" id="rfrWidget">
   <style>
     #rfrWidget {
-      --rfr-bg: #0f172a;
-      --rfr-panel: #16213e;
-      --rfr-border: #2a3655;
-      --rfr-text: #e2e8f0;
-      --rfr-muted: #94a3b8;
-      --rfr-good: #4ade80;
-      --rfr-bad: #f87171;
-      --rfr-warn: #fbbf24;
-      --rfr-accent: #38bdf8;
+      --rfr-bg: #e9eee8;
+      --rfr-panel: #ffffff;
+      --rfr-border: #cdd6cc;
+      --rfr-text: #1c231d;
+      --rfr-muted: #5c675d;
+      --rfr-good: #3d5c3d;
+      --rfr-bad: #b0432a;
+      --rfr-warn: #a67c1f;
+      --rfr-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--rfr-bg);
       color: var(--rfr-text);
@@ -20,27 +20,27 @@
       overflow-x: auto;
     }
     #rfrWidget * { box-sizing: border-box; }
-    #rfrWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #rfrWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #rfrWidget .rfr-sub { color: var(--rfr-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 950px; }
 
     .rfr-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--rfr-panel); border: 1px solid var(--rfr-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 950px; }
-    .rfr-controls input[type="text"] { background: #0a1128; color: var(--rfr-text); border: 1px solid var(--rfr-border); border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; width: 140px; }
-    .rfr-btn { background: var(--rfr-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
+    .rfr-controls input[type="text"] { background: #f2f0ea; color: var(--rfr-text); border: 1px solid var(--rfr-border); border-radius: 6px; padding: 6px 8px; font-size: 0.8rem; width: 140px; }
+    .rfr-btn { background: var(--rfr-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; white-space: nowrap; }
     .rfr-btn.secondary { background: transparent; color: var(--rfr-text); border: 1px solid var(--rfr-border); }
-    .rfr-btn.warn { background: var(--rfr-warn); color: #2a1c00; }
+    .rfr-btn.warn { background: var(--rfr-warn); color: #ffffff; }
 
     .rfr-nodes { display: flex; gap: 12px; min-width: 950px; margin-bottom: 16px; flex-wrap: wrap; }
     .rfr-node { flex: 1; min-width: 280px; background: var(--rfr-panel); border: 2px solid var(--rfr-border); border-radius: 10px; padding: 12px; }
     .rfr-node.leader { border-color: var(--rfr-accent); }
     .rfr-node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .rfr-node-name { font-weight: 700; color: #fff; font-size: 0.85rem; }
-    .rfr-pill { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: rgba(56,189,248,0.15); color: var(--rfr-accent); }
+    .rfr-node-name { font-weight: 700; color: #1c231d; font-size: 0.85rem; }
+    .rfr-pill { font-size: 0.62rem; font-weight: 700; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: rgba(47,93,138,0.112); color: var(--rfr-accent); }
     .rfr-log-entries { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 8px; min-height: 30px; }
-    .rfr-entry { font-family: ui-monospace, monospace; font-size: 0.68rem; background: #0a1128; border: 1px solid var(--rfr-border); border-radius: 5px; padding: 3px 6px; }
+    .rfr-entry { font-family: ui-monospace, monospace; font-size: 0.68rem; background: #f2f0ea; border: 1px solid var(--rfr-border); border-radius: 5px; padding: 3px 6px; }
     .rfr-entry.committed { border-color: var(--rfr-good); color: var(--rfr-good); }
     .rfr-node-detail { font-size: 0.7rem; color: var(--rfr-muted); font-family: ui-monospace, monospace; }
     .rfr-btn-row { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .rfr-btn-row button { font-size: 0.68rem; padding: 4px 8px; background: #0a1128; border: 1px solid var(--rfr-border); color: var(--rfr-text); border-radius: 5px; cursor: pointer; }
+    .rfr-btn-row button { font-size: 0.68rem; padding: 4px 8px; background: #f2f0ea; border: 1px solid var(--rfr-border); color: var(--rfr-text); border-radius: 5px; cursor: pointer; }
 
     .rfr-log-box { background: var(--rfr-panel); border: 1px solid var(--rfr-border); border-radius: 10px; padding: 12px 14px; min-width: 950px; margin-bottom: 12px; }
     .rfr-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--rfr-muted); margin-bottom: 8px; }
@@ -51,9 +51,9 @@
     .rfr-log div.warn { color: var(--rfr-warn); }
 
     details.rfr-notes { margin-top: 4px; background: var(--rfr-panel); border: 1px solid var(--rfr-border); border-radius: 10px; padding: 12px 16px; min-width: 950px; font-size: 0.85rem; line-height: 1.6; }
-    details.rfr-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.rfr-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.rfr-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--rfr-muted); }
-    details.rfr-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--rfr-accent); }
+    details.rfr-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--rfr-accent); }
   </style>
 
   <h3>Raft Log Replication: Play With It</h3>

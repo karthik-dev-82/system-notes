@@ -1,15 +1,15 @@
 <div class="cppart-root" id="cpPartWidget">
   <style>
     #cpPartWidget {
-      --cp-bg: #0f172a;
-      --cp-panel: #16213e;
-      --cp-border: #2a3655;
-      --cp-text: #e2e8f0;
-      --cp-muted: #94a3b8;
-      --cp-good: #4ade80;
-      --cp-bad: #f87171;
-      --cp-warn: #fbbf24;
-      --cp-accent: #38bdf8;
+      --cp-bg: #e9eee8;
+      --cp-panel: #ffffff;
+      --cp-border: #cdd6cc;
+      --cp-text: #1c231d;
+      --cp-muted: #5c675d;
+      --cp-good: #3d5c3d;
+      --cp-bad: #b0432a;
+      --cp-warn: #a67c1f;
+      --cp-accent: #2f5d8a;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cp-bg);
       color: var(--cp-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #cpPartWidget * { box-sizing: border-box; }
-    #cpPartWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #cpPartWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #cpPartWidget .cp-sub { color: var(--cp-muted); font-size: 0.85rem; margin-bottom: 16px; max-width: 900px; }
 
     .cp-controls {
@@ -37,36 +37,36 @@
     }
     .cp-controls .cp-group { display: flex; align-items: center; gap: 6px; }
     .cp-controls .cp-group-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--cp-muted); margin-right: 4px; }
-    .cp-btn { background: var(--cp-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
+    .cp-btn { background: var(--cp-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.82rem; cursor: pointer; white-space: nowrap; }
     .cp-btn.secondary { background: transparent; color: var(--cp-text); border: 1px solid var(--cp-border); }
     .cp-btn.toggle { background: transparent; color: var(--cp-muted); border: 1px solid var(--cp-border); }
-    .cp-btn.toggle.active { background: var(--cp-accent); color: #041322; border-color: var(--cp-accent); }
-    .cp-btn.danger { background: var(--cp-bad); color: #2a0a0a; }
-    .cp-btn.warn { background: var(--cp-warn); color: #2a1c00; }
+    .cp-btn.toggle.active { background: var(--cp-accent); color: #ffffff; border-color: var(--cp-accent); }
+    .cp-btn.danger { background: var(--cp-bad); color: #ffffff; }
+    .cp-btn.warn { background: var(--cp-warn); color: #ffffff; }
     .cp-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
-    .cp-tip { min-width: 900px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.3); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: #bae6fd; margin-bottom: 16px; line-height: 1.5; }
-    .cp-tip b { color: #fff; }
+    .cp-tip { min-width: 900px; background: rgba(47,93,138,0.06); border: 1px solid rgba(47,93,138,0.225); border-radius: 10px; padding: 10px 14px; font-size: 0.8rem; color: #2f5d8a; margin-bottom: 16px; line-height: 1.5; }
+    .cp-tip b { color: #1c231d; }
 
-    .cp-diverge-banner { display: none; min-width: 900px; background: rgba(248,113,113,0.12); border: 1px solid rgba(248,113,113,0.4); border-radius: 10px; padding: 10px 14px; font-size: 0.82rem; color: #fecaca; margin-bottom: 16px; }
+    .cp-diverge-banner { display: none; min-width: 900px; background: rgba(176,67,42,0.09); border: 1px solid rgba(176,67,42,0.3); border-radius: 10px; padding: 10px 14px; font-size: 0.82rem; color: #b0432a; margin-bottom: 16px; }
     .cp-diverge-banner.show { display: block; }
 
     .cp-main { display: flex; align-items: stretch; gap: 0; min-width: 900px; margin-bottom: 16px; }
     .cp-node-card { flex: 1; background: var(--cp-panel); border: 1px solid var(--cp-border); border-radius: 10px; padding: 14px 16px; min-width: 300px; }
     .cp-node-card.diverged { border-color: var(--cp-bad); }
     .cp-node-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
-    .cp-node-name { font-weight: 700; color: #fff; font-size: 0.95rem; }
+    .cp-node-name { font-weight: 700; color: #1c231d; font-size: 0.95rem; }
     .cp-pill { font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; padding: 3px 8px; border-radius: 999px; }
-    .cp-pill.up { background: rgba(74,222,128,0.15); color: var(--cp-good); }
-    .cp-pill.down { background: rgba(248,113,113,0.15); color: var(--cp-bad); }
+    .cp-pill.up { background: rgba(61,92,61,0.112); color: var(--cp-good); }
+    .cp-pill.down { background: rgba(176,67,42,0.112); color: var(--cp-bad); }
 
-    .cp-value-box { background: #0a1128; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
-    .cp-value { font-family: ui-monospace, monospace; font-size: 1.1rem; color: #fff; word-break: break-all; }
+    .cp-value-box { background: #f2f0ea; border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; }
+    .cp-value { font-family: ui-monospace, monospace; font-size: 1.1rem; color: #1c231d; word-break: break-all; }
     .cp-value.empty { color: var(--cp-muted); font-style: italic; }
     .cp-meta { font-size: 0.72rem; color: var(--cp-muted); margin-top: 4px; font-family: ui-monospace, monospace; }
 
     .cp-action-row { display: flex; gap: 6px; margin-bottom: 6px; }
-    .cp-action-row input { flex: 1; min-width: 0; background: #0a1128; border: 1px solid var(--cp-border); border-radius: 6px; color: var(--cp-text); padding: 6px 8px; font-size: 0.82rem; }
+    .cp-action-row input { flex: 1; min-width: 0; background: #f2f0ea; border: 1px solid var(--cp-border); border-radius: 6px; color: var(--cp-text); padding: 6px 8px; font-size: 0.82rem; }
     .cp-response { min-height: 18px; font-size: 0.76rem; font-family: ui-monospace, monospace; margin-top: 4px; }
     .cp-response.ok { color: var(--cp-good); }
     .cp-response.rejected { color: var(--cp-bad); }
@@ -88,9 +88,9 @@
     .cp-log div.reconcile { color: var(--cp-good); }
 
     details.cp-notes { margin-top: 14px; background: var(--cp-panel); border: 1px solid var(--cp-border); border-radius: 10px; padding: 12px 16px; min-width: 900px; font-size: 0.85rem; line-height: 1.6; }
-    details.cp-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cp-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cp-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cp-muted); }
-    details.cp-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cp-accent); }
+    details.cp-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cp-accent); }
   </style>
 
   <h3>CAP Theorem: Partition a 2-Node Store</h3>

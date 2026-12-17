@@ -1,15 +1,15 @@
 <div class="ccviz-root" id="ccWidget">
   <style>
     #ccWidget {
-      --cc-bg: #0f172a;
-      --cc-panel: #16213e;
-      --cc-border: #2a3655;
-      --cc-text: #e2e8f0;
-      --cc-muted: #94a3b8;
-      --cc-ss: #4ade80;
-      --cc-ca: #38bdf8;
-      --cc-loss: #f87171;
-      --cc-timeout: #fb923c;
+      --cc-bg: #e9eee8;
+      --cc-panel: #ffffff;
+      --cc-border: #cdd6cc;
+      --cc-text: #1c231d;
+      --cc-muted: #5c675d;
+      --cc-ss: #3d5c3d;
+      --cc-ca: #2f5d8a;
+      --cc-loss: #b0432a;
+      --cc-timeout: #b4601f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--cc-bg);
       color: var(--cc-text);
@@ -20,7 +20,7 @@
       overflow-x: auto;
     }
     #ccWidget * { box-sizing: border-box; }
-    #ccWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #ccWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #ccWidget .cc-sub { color: var(--cc-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .cc-controls {
@@ -45,7 +45,7 @@
     .cc-controls input[type="range"] { width: 130px; accent-color: var(--cc-ca); }
     .cc-btn {
       background: var(--cc-ca);
-      color: #041322;
+      color: #ffffff;
       border: none;
       border-radius: 7px;
       padding: 8px 16px;
@@ -93,7 +93,7 @@
     }
     .cc-stat-row { display: flex; justify-content: space-between; font-size: 0.85rem; padding: 4px 0; border-bottom: 1px dashed var(--cc-border); }
     .cc-stat-row:last-child { border-bottom: none; }
-    .cc-stat-row b { color: #fff; }
+    .cc-stat-row b { color: #1c231d; }
     #ccPhaseVal.ss { color: var(--cc-ss); }
     #ccPhaseVal.ca { color: var(--cc-ca); }
 
@@ -126,9 +126,9 @@
       line-height: 1.6;
       color: var(--cc-text);
     }
-    details.cc-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.cc-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.cc-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--cc-muted); }
-    details.cc-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--cc-ca); }
+    details.cc-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--cc-ca); }
   </style>
 
   <h3>TCP Congestion Control: Play With It</h3>
@@ -151,10 +151,10 @@
       <div class="cc-panel-title">Congestion window (cwnd) over time</div>
       <canvas id="ccCanvas" width="900" height="260"></canvas>
       <div class="cc-legend">
-        <span><i class="cc-dot" style="background:#4ade80"></i> Slow start</span>
-        <span><i class="cc-dot" style="background:#38bdf8"></i> Congestion avoidance</span>
-        <span><i class="cc-dot" style="background:#f87171"></i> Fast retransmit (halve)</span>
-        <span><i class="cc-dot" style="background:#fb923c"></i> Timeout (reset to 1)</span>
+        <span><i class="cc-dot" style="background:#3d5c3d"></i> Slow start</span>
+        <span><i class="cc-dot" style="background:#2f5d8a"></i> Congestion avoidance</span>
+        <span><i class="cc-dot" style="background:#b0432a"></i> Fast retransmit (halve)</span>
+        <span><i class="cc-dot" style="background:#b4601f"></i> Timeout (reset to 1)</span>
         <span style="opacity:0.7">- - - ssthresh</span>
       </div>
     </div>
@@ -312,9 +312,9 @@
       function y(v) { return padT + h - (v / maxCwnd) * h; }
 
       // gridlines
-      ctx.strokeStyle = '#243154';
+      ctx.strokeStyle = '#d8d4c8';
       ctx.lineWidth = 1;
-      ctx.fillStyle = '#94a3b8';
+      ctx.fillStyle = '#5c675d';
       ctx.font = '10px ui-monospace, monospace';
       const ySteps = 5;
       for (let i = 0; i <= ySteps; i++) {
@@ -334,7 +334,7 @@
       if (ssthresh <= maxCwnd * 1.2) {
         ctx.save();
         ctx.setLineDash([4, 4]);
-        ctx.strokeStyle = '#64748b';
+        ctx.strokeStyle = '#7a857b';
         ctx.beginPath();
         ctx.moveTo(padL, y(ssthresh));
         ctx.lineTo(padL + w, y(ssthresh));
@@ -367,9 +367,9 @@
     }
 
     function colorFor(eventType, phaseAtPoint) {
-      if (eventType === 'timeout') return '#fb923c';
-      if (eventType === 'fast-retransmit') return '#f87171';
-      return phaseAtPoint === 'slow-start' ? '#4ade80' : '#38bdf8';
+      if (eventType === 'timeout') return '#b4601f';
+      if (eventType === 'fast-retransmit') return '#b0432a';
+      return phaseAtPoint === 'slow-start' ? '#3d5c3d' : '#2f5d8a';
     }
 
     function doStep() {
@@ -425,7 +425,7 @@
       ssthresh = INITIAL_SSTHRESH;
       phase = 'slow-start';
       round = 0;
-      history = [{ round: 0, cwnd: 1, ssthresh: INITIAL_SSTHRESH, color: '#4ade80', eventType: null }];
+      history = [{ round: 0, cwnd: 1, ssthresh: INITIAL_SSTHRESH, color: '#3d5c3d', eventType: null }];
       logEl.innerHTML = '';
       eventVal.textContent = '--';
       log('Simulation reset. cwnd = 1, ssthresh = ' + INITIAL_SSTHRESH + '.', 'ss');

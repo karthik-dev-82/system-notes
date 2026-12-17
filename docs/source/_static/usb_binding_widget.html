@@ -1,15 +1,15 @@
 <div class="usb-root" id="usbWidget">
   <style>
     #usbWidget {
-      --usb-bg: #0f172a;
-      --usb-panel: #16213e;
-      --usb-border: #2a3655;
-      --usb-text: #e2e8f0;
-      --usb-muted: #94a3b8;
-      --usb-accent: #38bdf8;
-      --usb-good: #4ade80;
-      --usb-bad: #f87171;
-      --usb-warn: #fbbf24;
+      --usb-bg: #e9eee8;
+      --usb-panel: #ffffff;
+      --usb-border: #cdd6cc;
+      --usb-text: #1c231d;
+      --usb-muted: #5c675d;
+      --usb-accent: #2f5d8a;
+      --usb-good: #3d5c3d;
+      --usb-bad: #b0432a;
+      --usb-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--usb-bg);
       color: var(--usb-text);
@@ -20,14 +20,14 @@
       overflow-x: auto;
     }
     #usbWidget * { box-sizing: border-box; }
-    #usbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #usbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #usbWidget .usb-sub { color: var(--usb-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .usb-box { background: var(--usb-panel); border: 1px solid var(--usb-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
     .usb-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--usb-muted); margin-bottom: 8px; }
 
     .usb-catalog { display: flex; flex-wrap: wrap; gap: 8px; }
-    .usb-btn { background: var(--usb-accent); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .usb-btn { background: var(--usb-accent); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .usb-btn.secondary { background: transparent; color: var(--usb-text); border: 1px solid var(--usb-border); }
     .usb-btn.small { padding: 4px 9px; font-size: 0.72rem; }
     .usb-btn:disabled { opacity: 0.4; cursor: not-allowed; }
@@ -38,12 +38,12 @@
     .usb-empty-row td { color: var(--usb-muted); font-style: italic; font-family: -apple-system, sans-serif; }
 
     .usb-badge { display: inline-block; padding: 2px 7px; border-radius: 5px; font-size: 0.7rem; font-weight: 700; }
-    .usb-badge.bound { background: rgba(74,222,128,0.18); color: var(--usb-good); }
-    .usb-badge.unclaimed { background: rgba(248,113,113,0.2); color: var(--usb-bad); }
-    .usb-badge.class-based { background: rgba(56,189,248,0.18); color: var(--usb-accent); }
+    .usb-badge.bound { background: rgba(61,92,61,0.135); color: var(--usb-good); }
+    .usb-badge.unclaimed { background: rgba(176,67,42,0.15); color: var(--usb-bad); }
+    .usb-badge.class-based { background: rgba(47,93,138,0.135); color: var(--usb-accent); }
 
     .usb-driver-row { display: flex; flex-wrap: wrap; gap: 10px; }
-    .usb-driver-toggle { display: flex; align-items: center; gap: 6px; background: #0a1128; border: 1px solid var(--usb-border); border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 0.76rem; font-family: ui-monospace, monospace; }
+    .usb-driver-toggle { display: flex; align-items: center; gap: 6px; background: #f2f0ea; border: 1px solid var(--usb-border); border-radius: 7px; padding: 6px 10px; cursor: pointer; font-size: 0.76rem; font-family: ui-monospace, monospace; }
     .usb-driver-toggle input { cursor: pointer; }
     .usb-driver-hint { color: var(--usb-muted); font-size: 0.7rem; margin-top: 6px; font-family: -apple-system, sans-serif; }
 
@@ -60,12 +60,12 @@
     .usb-log div.warn { color: var(--usb-warn); }
 
     .usb-write-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 8px; }
-    .usb-write-row select { background: #0a1128; color: var(--usb-text); border: 1px solid var(--usb-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
+    .usb-write-row select { background: #f2f0ea; color: var(--usb-text); border: 1px solid var(--usb-border); border-radius: 6px; padding: 5px 8px; font-size: 0.78rem; font-family: ui-monospace, monospace; }
 
     details.usb-notes { margin-top: 4px; background: var(--usb-panel); border: 1px solid var(--usb-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.usb-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.usb-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.usb-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--usb-muted); }
-    details.usb-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--usb-accent); }
+    details.usb-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--usb-accent); }
   </style>
 
   <h3>USB Device Binding: Play With It</h3>

@@ -1,15 +1,15 @@
 <div class="tsviz-root" id="tsWidget">
   <style>
     #tsWidget {
-      --ts-bg: #0f172a;
-      --ts-panel: #16213e;
-      --ts-border: #2a3655;
-      --ts-text: #e2e8f0;
-      --ts-muted: #94a3b8;
-      --ts-a: #4ade80;
-      --ts-b: #38bdf8;
-      --ts-bad: #f87171;
-      --ts-warn: #fbbf24;
+      --ts-bg: #e9eee8;
+      --ts-panel: #ffffff;
+      --ts-border: #cdd6cc;
+      --ts-text: #1c231d;
+      --ts-muted: #5c675d;
+      --ts-a: #3d5c3d;
+      --ts-b: #2f5d8a;
+      --ts-bad: #b0432a;
+      --ts-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ts-bg);
       color: var(--ts-text);
@@ -20,8 +20,8 @@
       overflow-x: auto;
     }
     #tsWidget * { box-sizing: border-box; }
-    #tsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
-    #tsWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #fff; }
+    #tsWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
+    #tsWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #1c231d; }
     #tsWidget .ts-sub { color: var(--ts-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .ts-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; min-width: 760px; }
@@ -35,7 +35,7 @@
       font-weight: 700;
       cursor: pointer;
     }
-    .ts-tab.active { background: var(--ts-b); color: #041322; border-color: var(--ts-b); }
+    .ts-tab.active { background: var(--ts-b); color: #ffffff; border-color: var(--ts-b); }
 
     .ts-panel { display: none; }
     .ts-panel.active { display: block; }
@@ -56,8 +56,8 @@
     .ts-controls input[type="range"] { width: 120px; accent-color: var(--ts-b); }
     .ts-toggle { display: inline-flex; border: 1px solid var(--ts-border); border-radius: 8px; overflow: hidden; }
     .ts-toggle button { background: transparent; color: var(--ts-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .ts-toggle button.active { background: var(--ts-warn); color: #2a1c00; }
-    .ts-btn { background: var(--ts-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .ts-toggle button.active { background: var(--ts-warn); color: #ffffff; }
+    .ts-btn { background: var(--ts-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .ts-btn.secondary { background: transparent; color: var(--ts-text); border: 1px solid var(--ts-border); }
     .ts-btn.a { background: var(--ts-a); }
     .ts-btn.b { background: var(--ts-b); }
@@ -91,7 +91,7 @@
       border-radius: 10px;
       padding: 12px 14px;
       border: 2px solid var(--ts-border);
-      background: #10182e;
+      background: #f7f6f2;
     }
     .ts-thread-card.thread-a { border-color: var(--ts-a); }
     .ts-thread-card.thread-b { border-color: var(--ts-b); }
@@ -99,35 +99,35 @@
     .ts-thread-title { font-weight: 800; font-size: 0.9rem; margin-bottom: 6px; }
     .thread-a .ts-thread-title { color: var(--ts-a); }
     .thread-b .ts-thread-title { color: var(--ts-b); }
-    .ts-phase-pill { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: #223; color: var(--ts-muted); margin-bottom: 6px; }
-    .ts-phase-pill.hot { background: var(--ts-warn); color: #2a1c00; font-weight: 700; }
+    .ts-phase-pill { display: inline-block; font-size: 0.68rem; padding: 2px 8px; border-radius: 10px; background: #f7f6f2; color: var(--ts-muted); margin-bottom: 6px; }
+    .ts-phase-pill.hot { background: var(--ts-warn); color: #ffffff; font-weight: 700; }
     .ts-local-val { font-family: ui-monospace, monospace; font-size: 0.85rem; }
     .ts-counter-display {
       text-align: center;
       font-size: 2.2rem;
       font-weight: 800;
       font-family: ui-monospace, monospace;
-      color: #fff;
+      color: #1c231d;
       margin: 8px 0;
     }
     .ts-counter-caption { text-align: center; font-size: 0.78rem; color: var(--ts-muted); margin-bottom: 10px; }
     .ts-lock-indicator { text-align: center; font-size: 0.85rem; margin-bottom: 10px; color: var(--ts-muted); }
     .ts-lock-indicator b { color: var(--ts-warn); }
     .ts-result-banner { text-align: center; padding: 8px; border-radius: 8px; font-weight: 700; font-size: 0.9rem; margin-top: 4px; }
-    .ts-result-banner.ok { background: rgba(74,222,128,0.15); color: var(--ts-a); }
-    .ts-result-banner.bug { background: rgba(248,113,113,0.15); color: var(--ts-bad); }
+    .ts-result-banner.ok { background: rgba(61,92,61,0.112); color: var(--ts-a); }
+    .ts-result-banner.bug { background: rgba(176,67,42,0.112); color: var(--ts-bad); }
 
     /* --- Semaphore --- */
     .ts-sem-slots { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
     .ts-slot { width: 64px; height: 64px; border-radius: 10px; border: 2px dashed var(--ts-border); display: flex; align-items: center; justify-content: center; font-size: 1.6rem; color: var(--ts-muted); }
-    .ts-slot.filled { border-style: solid; background: #17311f; border-color: var(--ts-a); }
+    .ts-slot.filled { border-style: solid; background: #dfeedd; border-color: var(--ts-a); }
     .ts-queue-row { display: flex; gap: 8px; flex-wrap: wrap; min-height: 44px; align-items: center; }
     .ts-thread-chip {
       width: 40px; height: 40px; border-radius: 8px; display: flex; align-items: center; justify-content: center;
-      font-size: 0.75rem; font-weight: 800; background: #1e2a4a; border: 2px solid var(--ts-border); color: var(--ts-muted);
+      font-size: 0.75rem; font-weight: 800; background: #e5e2d8; border: 2px solid var(--ts-border); color: var(--ts-muted);
     }
-    .ts-thread-chip.holding { background: #17311f; border-color: var(--ts-a); color: var(--ts-a); }
-    .ts-thread-chip.waiting { background: #3a1414; border-color: var(--ts-bad); color: var(--ts-bad); }
+    .ts-thread-chip.holding { background: #dfeedd; border-color: var(--ts-a); color: var(--ts-a); }
+    .ts-thread-chip.waiting { background: #f5ddd6; border-color: var(--ts-bad); color: var(--ts-bad); }
 
     /* --- Condition variable --- */
     .ts-cv-scene { display: flex; gap: 30px; align-items: center; justify-content: space-around; padding: 10px 0; }
@@ -136,7 +136,7 @@
     .ts-cv-actor .caption { font-size: 0.78rem; color: var(--ts-muted); margin-top: 4px; }
     .ts-cv-queue-box { min-width: 90px; min-height: 60px; border: 2px dashed var(--ts-border); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; gap: 4px; flex-wrap: wrap; padding: 6px; }
     .ts-cv-stats { display: flex; gap: 24px; margin-top: 14px; font-size: 0.85rem; flex-wrap: wrap; }
-    .ts-cv-stats b { color: #fff; font-size: 1.1rem; }
+    .ts-cv-stats b { color: #1c231d; font-size: 1.1rem; }
 
     /* --- Deadlock --- */
     .ts-lock-row { display: flex; justify-content: center; gap: 60px; margin: 10px 0 18px; }
@@ -146,8 +146,8 @@
     .ts-lock-holder.a { color: var(--ts-a); font-weight: 700; }
     .ts-lock-holder.b { color: var(--ts-b); font-weight: 700; }
     .ts-deadlock-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .ts-deadlock-banner.dead { background: rgba(248,113,113,0.18); color: var(--ts-bad); }
-    .ts-deadlock-banner.safe { background: rgba(74,222,128,0.12); color: var(--ts-a); }
+    .ts-deadlock-banner.dead { background: rgba(176,67,42,0.135); color: var(--ts-bad); }
+    .ts-deadlock-banner.safe { background: rgba(61,92,61,0.09); color: var(--ts-a); }
 
     details.ts-notes {
       margin-top: 14px;
@@ -159,9 +159,9 @@
       font-size: 0.85rem;
       line-height: 1.6;
     }
-    details.ts-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ts-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ts-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ts-muted); }
-    details.ts-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ts-b); }
+    details.ts-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ts-b); }
   </style>
 
   <h3>Threads &amp; Synchronization: Play With It</h3>

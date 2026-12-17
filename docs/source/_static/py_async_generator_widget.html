@@ -1,16 +1,16 @@
 <div class="ag-root" id="agWidget">
   <style>
     #agWidget {
-      --ag-bg: #0f172a;
-      --ag-panel: #16213e;
-      --ag-border: #2a3655;
-      --ag-text: #e2e8f0;
-      --ag-muted: #94a3b8;
-      --ag-accent: #38bdf8;
-      --ag-good: #4ade80;
-      --ag-warn: #fbbf24;
-      --ag-p1: #38bdf8;
-      --ag-p2: #a78bfa;
+      --ag-bg: #e9eee8;
+      --ag-panel: #ffffff;
+      --ag-border: #cdd6cc;
+      --ag-text: #1c231d;
+      --ag-muted: #5c675d;
+      --ag-accent: #2f5d8a;
+      --ag-good: #3d5c3d;
+      --ag-warn: #a67c1f;
+      --ag-p1: #2f5d8a;
+      --ag-p2: #6b5aa6;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ag-bg);
       color: var(--ag-text);
@@ -21,14 +21,14 @@
       overflow-x: auto;
     }
     #agWidget * { box-sizing: border-box; }
-    #agWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #agWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #agWidget .ag-sub { color: var(--ag-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .ag-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: var(--ag-panel); border: 1px solid var(--ag-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 980px; }
-    .ag-btn { background: var(--ag-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .ag-btn { background: var(--ag-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .ag-btn.secondary { background: transparent; color: var(--ag-text); border: 1px solid var(--ag-border); font-weight: 600; }
     .ag-btn:disabled { opacity: 0.35; cursor: not-allowed; }
-    .ag-tick-badge { margin-left: auto; font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--ag-warn); background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.3); border-radius: 6px; padding: 6px 12px; }
+    .ag-tick-badge { margin-left: auto; font-family: ui-monospace, monospace; font-size: 0.8rem; color: var(--ag-warn); background: rgba(166,124,31,0.075); border: 1px solid rgba(166,124,31,0.225); border-radius: 6px; padding: 6px 12px; }
 
     .ag-body { display: flex; gap: 16px; min-width: 980px; }
     .ag-code-col { width: 340px; flex: 0 0 auto; }
@@ -40,17 +40,17 @@
 
     table.ag-status { width: 100%; border-collapse: collapse; font-size: 0.76rem; }
     table.ag-status th { text-align: left; color: var(--ag-muted); font-weight: 600; padding: 5px 8px; border-bottom: 1px solid var(--ag-border); font-size: 0.66rem; text-transform: uppercase; }
-    table.ag-status td { padding: 5px 8px; border-bottom: 1px solid rgba(42,54,85,0.5); font-family: ui-monospace, monospace; }
+    table.ag-status td { padding: 5px 8px; border-bottom: 1px solid rgba(205,214,204,0.8); font-family: ui-monospace, monospace; }
     .ag-task-name { font-weight: 700; }
     .ag-task-name.t0 { color: var(--ag-p1); }
     .ag-task-name.t1 { color: var(--ag-p2); }
     .ag-state-tag { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; padding: 2px 7px; border-radius: 5px; }
-    .ag-state-tag.ready { background: rgba(74,222,128,0.18); color: var(--ag-good); }
-    .ag-state-tag.sleeping { background: rgba(148,163,184,0.18); color: var(--ag-muted); }
-    .ag-state-tag.done { background: rgba(56,189,248,0.18); color: var(--ag-accent); }
+    .ag-state-tag.ready { background: rgba(61,92,61,0.135); color: var(--ag-good); }
+    .ag-state-tag.sleeping { background: rgba(92,103,93,0.135); color: var(--ag-muted); }
+    .ag-state-tag.done { background: rgba(47,93,138,0.135); color: var(--ag-accent); }
 
     .ag-log { font-family: ui-monospace, monospace; font-size: 0.74rem; color: var(--ag-muted); max-height: 220px; overflow-y: auto; }
-    .ag-log-line { padding: 2px 0; border-bottom: 1px solid rgba(42,54,85,0.4); }
+    .ag-log-line { padding: 2px 0; border-bottom: 1px solid rgba(205,214,204,0.64); }
     .ag-empty { color: var(--ag-muted); font-size: 0.76rem; font-style: italic; }
     .ag-note { font-size: 0.76rem; color: var(--ag-muted); line-height: 1.5; margin-top: 4px; }
   </style>

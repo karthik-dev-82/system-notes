@@ -1,14 +1,14 @@
 <div class="dbi-root" id="dbIndexWidget">
   <style>
     #dbIndexWidget {
-      --dbi-bg: #0f172a;
-      --dbi-panel: #16213e;
-      --dbi-border: #2a3655;
-      --dbi-text: #e2e8f0;
-      --dbi-muted: #94a3b8;
-      --dbi-accent: #38bdf8;
-      --dbi-good: #4ade80;
-      --dbi-warn: #fbbf24;
+      --dbi-bg: #e9eee8;
+      --dbi-panel: #ffffff;
+      --dbi-border: #cdd6cc;
+      --dbi-text: #1c231d;
+      --dbi-muted: #5c675d;
+      --dbi-accent: #2f5d8a;
+      --dbi-good: #3d5c3d;
+      --dbi-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--dbi-bg);
       color: var(--dbi-text);
@@ -19,16 +19,16 @@
       overflow-x: auto;
     }
     #dbIndexWidget * { box-sizing: border-box; }
-    #dbIndexWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #dbIndexWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #dbIndexWidget .dbi-sub { color: var(--dbi-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .dbi-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; }
     .dbi-toggle { display: inline-flex; border: 1px solid var(--dbi-border); border-radius: 8px; overflow: hidden; }
     .dbi-toggle button { background: transparent; color: var(--dbi-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .dbi-toggle button.active { background: var(--dbi-warn); color: #2a1c00; }
-    .dbi-controls select { background: #0a1128; color: var(--dbi-text); border: 1px solid var(--dbi-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
+    .dbi-toggle button.active { background: var(--dbi-warn); color: #ffffff; }
+    .dbi-controls select { background: #f2f0ea; color: var(--dbi-text); border: 1px solid var(--dbi-border); border-radius: 7px; padding: 7px 10px; font-size: 0.8rem; }
     .dbi-controls input[type="range"] { width: 260px; }
-    .dbi-threshold-readout { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #fff; min-width: 110px; }
+    .dbi-threshold-readout { font-family: ui-monospace, monospace; font-size: 0.8rem; color: #1c231d; min-width: 110px; }
 
     .dbi-box { background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 14px; margin-bottom: 14px; }
     .dbi-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dbi-muted); margin-bottom: 8px; }
@@ -36,22 +36,22 @@
     .dbi-compare { display: flex; gap: 14px; flex-wrap: wrap; }
     .dbi-compare-col { flex: 1; min-width: 340px; }
     .dbi-cost-line { display: flex; align-items: baseline; gap: 8px; margin-bottom: 10px; }
-    .dbi-cost-num { font-size: 1.6rem; font-weight: 800; color: #fff; font-family: ui-monospace, monospace; }
+    .dbi-cost-num { font-size: 1.6rem; font-weight: 800; color: #1c231d; font-family: ui-monospace, monospace; }
     .dbi-cost-label { color: var(--dbi-muted); font-size: 0.78rem; }
     .dbi-cost-formula { color: var(--dbi-muted); font-size: 0.72rem; font-family: ui-monospace, monospace; margin-bottom: 10px; }
 
     .dbi-row-list { display: flex; flex-direction: column; gap: 3px; max-height: 380px; overflow-y: auto; }
     .dbi-row { display: flex; justify-content: space-between; gap: 8px; border-radius: 5px; padding: 3px 8px; font-family: ui-monospace, monospace; font-size: 0.7rem; border: 1px solid transparent; color: var(--dbi-muted); }
     .dbi-row.checked { border-color: var(--dbi-border); }
-    .dbi-row.match { background: rgba(74,222,128,0.18); color: var(--dbi-good); border-color: var(--dbi-good); }
+    .dbi-row.match { background: rgba(61,92,61,0.135); color: var(--dbi-good); border-color: var(--dbi-good); }
     .dbi-row.probed { border-color: var(--dbi-accent); }
-    .dbi-row .dbi-badge { background: var(--dbi-accent); color: #041322; border-radius: 4px; padding: 0 4px; font-size: 0.62rem; font-weight: 700; }
+    .dbi-row .dbi-badge { background: var(--dbi-accent); color: #ffffff; border-radius: 4px; padding: 0 4px; font-size: 0.62rem; font-weight: 700; }
 
     .dbi-buckets { display: flex; gap: 8px; flex-wrap: wrap; }
     .dbi-bucket { flex: 1; min-width: 140px; border: 2px dashed var(--dbi-border); border-radius: 8px; padding: 8px; opacity: 0.45; }
-    .dbi-bucket.active { border-style: solid; border-color: var(--dbi-good); opacity: 1; background: rgba(74,222,128,0.08); }
-    .dbi-bucket-title { font-weight: 700; color: #fff; font-size: 0.76rem; margin-bottom: 4px; }
-    .dbi-bucket-chip { display: inline-block; background: #0a1128; border-radius: 4px; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 0.66rem; font-family: ui-monospace, monospace; color: var(--dbi-muted); }
+    .dbi-bucket.active { border-style: solid; border-color: var(--dbi-good); opacity: 1; background: rgba(61,92,61,0.06); }
+    .dbi-bucket-title { font-weight: 700; color: #1c231d; font-size: 0.76rem; margin-bottom: 4px; }
+    .dbi-bucket-chip { display: inline-block; background: #f2f0ea; border-radius: 4px; padding: 1px 6px; margin: 2px 2px 0 0; font-size: 0.66rem; font-family: ui-monospace, monospace; color: var(--dbi-muted); }
     .dbi-bucket.active .dbi-bucket-chip { color: var(--dbi-good); }
 
     .dbi-panels { display: flex; gap: 14px; flex-wrap: wrap; }
@@ -62,9 +62,9 @@
     .dbi-log div.good { color: var(--dbi-good); }
 
     details.dbi-notes { margin-top: 4px; background: var(--dbi-panel); border: 1px solid var(--dbi-border); border-radius: 10px; padding: 12px 16px; font-size: 0.85rem; line-height: 1.6; }
-    details.dbi-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.dbi-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.dbi-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--dbi-muted); }
-    details.dbi-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--dbi-accent); }
+    details.dbi-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--dbi-accent); }
   </style>
 
   <h3>Index vs. Full Scan: Play With It</h3>

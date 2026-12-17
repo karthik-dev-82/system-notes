@@ -1,16 +1,16 @@
 <div class="pm-root" id="pmWidget">
   <style>
     #pmWidget {
-      --pm-bg: #0f172a;
-      --pm-panel: #16213e;
-      --pm-border: #2a3655;
-      --pm-text: #e2e8f0;
-      --pm-muted: #94a3b8;
-      --pm-accent: #38bdf8;
-      --pm-good: #4ade80;
-      --pm-bad: #f87171;
-      --pm-warn: #fbbf24;
-      --pm-purple: #a78bfa;
+      --pm-bg: #e9eee8;
+      --pm-panel: #ffffff;
+      --pm-border: #cdd6cc;
+      --pm-text: #1c231d;
+      --pm-muted: #5c675d;
+      --pm-accent: #2f5d8a;
+      --pm-good: #3d5c3d;
+      --pm-bad: #b0432a;
+      --pm-warn: #a67c1f;
+      --pm-purple: #6b5aa6;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--pm-bg);
       color: var(--pm-text);
@@ -21,15 +21,15 @@
       overflow-x: auto;
     }
     #pmWidget * { box-sizing: border-box; }
-    #pmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #pmWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #pmWidget .pm-sub { color: var(--pm-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .pm-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--pm-panel); border: 1px solid var(--pm-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 920px; }
     .pm-controls label { font-size: 0.8rem; color: var(--pm-muted); display: flex; align-items: center; gap: 8px; }
     .pm-toggle { display: inline-flex; border: 1px solid var(--pm-border); border-radius: 8px; overflow: hidden; }
     .pm-toggle button { background: transparent; color: var(--pm-muted); border: none; padding: 7px 14px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
-    .pm-toggle button.active { background: var(--pm-warn); color: #2a1c00; }
-    .pm-btn { background: var(--pm-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .pm-toggle button.active { background: var(--pm-warn); color: #ffffff; }
+    .pm-btn { background: var(--pm-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .pm-btn.secondary { background: transparent; color: var(--pm-text); border: 1px solid var(--pm-border); }
     .pm-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -40,25 +40,25 @@
     .pm-box { background: var(--pm-panel); border: 1px solid var(--pm-border); border-radius: 10px; padding: 12px 14px; }
     .pm-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pm-muted); margin-bottom: 8px; }
 
-    .pm-code { font-family: ui-monospace, monospace; font-size: 0.76rem; line-height: 1.9; background: #0a1128; border-radius: 8px; padding: 8px 0; }
+    .pm-code { font-family: ui-monospace, monospace; font-size: 0.76rem; line-height: 1.9; background: #f2f0ea; border-radius: 8px; padding: 8px 0; }
     .pm-code-line { padding: 2px 12px; white-space: pre; color: var(--pm-text); cursor: pointer; border-left: 3px solid transparent; }
-    .pm-code-line:hover { background: rgba(56,189,248,0.08); }
-    .pm-code-line.active { background: rgba(56,189,248,0.14); border-left-color: var(--pm-accent); }
+    .pm-code-line:hover { background: rgba(47,93,138,0.06); }
+    .pm-code-line.active { background: rgba(47,93,138,0.105); border-left-color: var(--pm-accent); }
     .pm-code-line .pm-comment { color: var(--pm-muted); }
 
     .pm-actions { display: flex; flex-direction: column; gap: 8px; }
     .pm-actions .pm-btn { text-align: left; }
 
-    .pm-map { display: flex; flex-direction: column; background: #0a1128; border: 1px solid var(--pm-border); border-radius: 8px; overflow: hidden; }
+    .pm-map { display: flex; flex-direction: column; background: #f2f0ea; border: 1px solid var(--pm-border); border-radius: 8px; overflow: hidden; }
     .pm-seg { padding: 8px 12px; border-bottom: 1px solid var(--pm-border); transition: background 0.2s, box-shadow 0.2s; }
     .pm-seg:last-child { border-bottom: none; }
     .pm-seg-row { display: flex; justify-content: space-between; align-items: baseline; }
-    .pm-seg-name { font-weight: 700; font-size: 0.8rem; color: #fff; }
+    .pm-seg-name { font-weight: 700; font-size: 0.8rem; color: #1c231d; }
     .pm-seg-size { font-size: 0.68rem; color: var(--pm-muted); font-family: ui-monospace, monospace; }
     .pm-seg-addrs { font-size: 0.66rem; color: var(--pm-muted); font-family: ui-monospace, monospace; margin-top: 2px; }
-    .pm-seg.kernel { background: repeating-linear-gradient(45deg, #1e2338, #1e2338 6px, #232a45 6px, #232a45 12px); }
-    .pm-seg.gap { background: #0a1128; color: var(--pm-muted); font-size: 0.68rem; font-style: italic; text-align: center; padding: 4px 12px; }
-    .pm-seg.highlight { background: rgba(56,189,248,0.18); box-shadow: inset 0 0 0 2px var(--pm-accent); }
+    .pm-seg.kernel { background: repeating-linear-gradient(45deg, #f2f0ea, #f2f0ea 6px, #ecebe4 6px, #ecebe4 12px); }
+    .pm-seg.gap { background: #f2f0ea; color: var(--pm-muted); font-size: 0.68rem; font-style: italic; text-align: center; padding: 4px 12px; }
+    .pm-seg.highlight { background: rgba(47,93,138,0.135); box-shadow: inset 0 0 0 2px var(--pm-accent); }
     .pm-seg-sub { font-size: 0.65rem; color: var(--pm-muted); font-family: ui-monospace, monospace; margin-top: 4px; padding-left: 8px; border-left: 2px solid var(--pm-border); }
     .pm-arrow { font-size: 0.65rem; color: var(--pm-purple); }
 
@@ -71,9 +71,9 @@
     .pm-log div.warn { color: var(--pm-warn); }
 
     details.pm-notes { margin-top: 14px; background: var(--pm-panel); border: 1px solid var(--pm-border); border-radius: 10px; padding: 12px 16px; min-width: 920px; font-size: 0.85rem; line-height: 1.6; }
-    details.pm-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.pm-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.pm-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--pm-muted); }
-    details.pm-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--pm-accent); }
+    details.pm-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--pm-accent); }
   </style>
 
   <h3>A Process's Address Space: Play With It</h3>

@@ -1,16 +1,16 @@
 <div class="nb-root" id="nbWidget">
   <style>
     #nbWidget {
-      --nb-bg: #0f172a;
-      --nb-panel: #16213e;
-      --nb-border: #2a3655;
-      --nb-text: #e2e8f0;
-      --nb-muted: #94a3b8;
-      --nb-a: #4ade80;
-      --nb-b: #38bdf8;
-      --nb-bad: #f87171;
-      --nb-warn: #fbbf24;
-      --nb-orange: #fb923c;
+      --nb-bg: #e9eee8;
+      --nb-panel: #ffffff;
+      --nb-border: #cdd6cc;
+      --nb-text: #1c231d;
+      --nb-muted: #5c675d;
+      --nb-a: #3d5c3d;
+      --nb-b: #2f5d8a;
+      --nb-bad: #b0432a;
+      --nb-warn: #a67c1f;
+      --nb-orange: #b4601f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--nb-bg);
       color: var(--nb-text);
@@ -21,7 +21,7 @@
       overflow-x: auto;
     }
     #nbWidget * { box-sizing: border-box; }
-    #nbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #nbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #nbWidget .nb-sub { color: var(--nb-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .nb-controls {
@@ -31,7 +31,7 @@
     }
     .nb-controls label { font-size: 0.8rem; color: var(--nb-muted); display: flex; align-items: center; gap: 8px; }
     .nb-controls input[type="range"] { width: 110px; accent-color: var(--nb-b); }
-    .nb-btn { background: var(--nb-b); color: #041322; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
+    .nb-btn { background: var(--nb-b); color: #ffffff; border: none; border-radius: 7px; padding: 7px 12px; font-weight: 700; font-size: 0.78rem; cursor: pointer; }
     .nb-btn.secondary { background: transparent; color: var(--nb-text); border: 1px solid var(--nb-border); }
     .nb-btn.step { background: var(--nb-orange); }
     .nb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
@@ -41,14 +41,14 @@
     .nb-topo { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-bottom: 18px; }
     .nb-ports-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
     .nb-port {
-      width: 130px; border: 2px solid var(--nb-border); background: #10182e; border-radius: 8px;
+      width: 130px; border: 2px solid var(--nb-border); background: #f7f6f2; border-radius: 8px;
       padding: 10px; text-align: center; font-family: ui-monospace, monospace; font-size: 0.74rem;
     }
     .nb-port .icon { font-size: 1.4rem; }
-    .nb-port .name { color: #fff; font-weight: 800; margin: 4px 0 2px; }
+    .nb-port .name { color: #1c231d; font-weight: 800; margin: 4px 0 2px; }
     .nb-port .mac { color: var(--nb-muted); }
-    .nb-port.tx { border-color: var(--nb-b); background: rgba(56,189,248,0.15); }
-    .nb-port.rx { border-color: var(--nb-a); background: rgba(74,222,128,0.15); }
+    .nb-port.tx { border-color: var(--nb-b); background: rgba(47,93,138,0.112); }
+    .nb-port.rx { border-color: var(--nb-a); background: rgba(61,92,61,0.112); }
 
     .nb-bridge-box {
       border: 2px solid var(--nb-orange); background: rgba(251,146,60,0.12); border-radius: 10px;
@@ -59,11 +59,11 @@
     .nb-mac-table { width: 100%; border-collapse: collapse; font-family: ui-monospace, monospace; font-size: 0.76rem; }
     .nb-mac-table th, .nb-mac-table td { border: 1px solid var(--nb-border); padding: 5px 9px; text-align: left; }
     .nb-mac-table th { color: var(--nb-muted); font-weight: 600; }
-    .nb-mac-table td.updated { background: rgba(251,191,36,0.18); }
+    .nb-mac-table td.updated { background: rgba(166,124,31,0.135); }
 
     .nb-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 10px; }
-    .nb-banner.ok { background: rgba(74,222,128,0.12); color: var(--nb-a); }
-    .nb-banner.warn { background: rgba(251,191,36,0.15); color: var(--nb-warn); }
+    .nb-banner.ok { background: rgba(61,92,61,0.09); color: var(--nb-a); }
+    .nb-banner.warn { background: rgba(166,124,31,0.112); color: var(--nb-warn); }
 
     .nb-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 800px; }
     .nb-explain-panel, .nb-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -79,9 +79,9 @@
       margin-top: 14px; background: var(--nb-panel); border: 1px solid var(--nb-border); border-radius: 10px;
       padding: 12px 16px; min-width: 800px; font-size: 0.85rem; line-height: 1.6;
     }
-    details.nb-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.nb-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.nb-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--nb-muted); }
-    details.nb-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--nb-b); }
+    details.nb-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--nb-b); }
   </style>
 
   <h3>Bridge Interfaces: Play With It</h3>

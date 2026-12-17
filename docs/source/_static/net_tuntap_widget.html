@@ -1,16 +1,16 @@
 <div class="nt-root" id="ntWidget">
   <style>
     #ntWidget {
-      --nt-bg: #0f172a;
-      --nt-panel: #16213e;
-      --nt-border: #2a3655;
-      --nt-text: #e2e8f0;
-      --nt-muted: #94a3b8;
-      --nt-a: #4ade80;
-      --nt-b: #38bdf8;
-      --nt-bad: #f87171;
-      --nt-warn: #fbbf24;
-      --nt-pink: #f472b6;
+      --nt-bg: #e9eee8;
+      --nt-panel: #ffffff;
+      --nt-border: #cdd6cc;
+      --nt-text: #1c231d;
+      --nt-muted: #5c675d;
+      --nt-a: #3d5c3d;
+      --nt-b: #2f5d8a;
+      --nt-bad: #b0432a;
+      --nt-warn: #a67c1f;
+      --nt-pink: #a8416b;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--nt-bg);
       color: var(--nt-text);
@@ -21,7 +21,7 @@
       overflow-x: auto;
     }
     #ntWidget * { box-sizing: border-box; }
-    #ntWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #ntWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #ntWidget .nt-sub { color: var(--nt-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .nt-controls {
@@ -33,8 +33,8 @@
     .nt-controls input[type="range"] { width: 110px; accent-color: var(--nt-b); }
     .nt-toggle { display: inline-flex; border: 1px solid var(--nt-border); border-radius: 8px; overflow: hidden; }
     .nt-toggle button { background: transparent; color: var(--nt-muted); border: none; padding: 8px 16px; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
-    .nt-toggle button.active { background: var(--nt-pink); color: #2a0e1c; }
-    .nt-btn { background: var(--nt-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .nt-toggle button.active { background: var(--nt-pink); color: #ffffff; }
+    .nt-btn { background: var(--nt-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .nt-btn.secondary { background: transparent; color: var(--nt-text); border: 1px solid var(--nt-border); }
     .nt-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -42,27 +42,27 @@
 
     .nt-path-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
     .nt-path-box {
-      border: 2px solid var(--nt-border); background: #10182e; border-radius: 8px; padding: 12px 16px;
+      border: 2px solid var(--nt-border); background: #f7f6f2; border-radius: 8px; padding: 12px 16px;
       text-align: center; font-family: ui-monospace, monospace; font-size: 0.78rem; min-width: 130px;
     }
     .nt-path-box .icon { font-size: 1.5rem; }
-    .nt-path-box.active { border-color: var(--nt-pink); background: rgba(244,114,182,0.15); }
+    .nt-path-box.active { border-color: var(--nt-pink); background: rgba(168,65,107,0.112); }
     .nt-arrow { font-size: 1.4rem; color: var(--nt-muted); }
 
     .nt-frame-diagram { display: flex; gap: 2px; justify-content: center; margin-bottom: 16px; flex-wrap: wrap; }
     .nt-frame-field {
-      border: 2px solid var(--nt-border); background: #10182e; border-radius: 5px; padding: 8px 12px;
+      border: 2px solid var(--nt-border); background: #f7f6f2; border-radius: 5px; padding: 8px 12px;
       font-family: ui-monospace, monospace; font-size: 0.72rem; text-align: center; color: var(--nt-muted);
     }
-    .nt-frame-field.eth { border-color: var(--nt-warn); background: rgba(251,191,36,0.18); color: var(--nt-warn); font-weight: 800; }
+    .nt-frame-field.eth { border-color: var(--nt-warn); background: rgba(166,124,31,0.135); color: var(--nt-warn); font-weight: 800; }
     .nt-frame-field.ip { border-color: var(--nt-b); color: var(--nt-b); font-weight: 800; }
 
     .nt-bridge-check { text-align: center; margin-top: 10px; }
     .nt-bridge-btn { background: transparent; border: 2px dashed var(--nt-border); color: var(--nt-muted); border-radius: 8px; padding: 8px 18px; font-size: 0.8rem; cursor: pointer; font-weight: 700; }
 
     .nt-banner { text-align: center; padding: 10px; border-radius: 8px; font-weight: 800; margin-top: 12px; }
-    .nt-banner.ok { background: rgba(74,222,128,0.12); color: var(--nt-a); }
-    .nt-banner.bad { background: rgba(248,113,113,0.18); color: var(--nt-bad); }
+    .nt-banner.ok { background: rgba(61,92,61,0.09); color: var(--nt-a); }
+    .nt-banner.bad { background: rgba(176,67,42,0.135); color: var(--nt-bad); }
 
     .nt-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 800px; }
     .nt-explain-panel, .nt-side-panel-col { flex: 1; min-width: 280px; display: flex; flex-direction: column; gap: 14px; }
@@ -78,9 +78,9 @@
       margin-top: 14px; background: var(--nt-panel); border: 1px solid var(--nt-border); border-radius: 10px;
       padding: 12px 16px; min-width: 800px; font-size: 0.85rem; line-height: 1.6;
     }
-    details.nt-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.nt-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.nt-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--nt-muted); }
-    details.nt-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--nt-b); }
+    details.nt-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--nt-b); }
   </style>
 
   <h3>TUN/TAP Interfaces: Play With It</h3>

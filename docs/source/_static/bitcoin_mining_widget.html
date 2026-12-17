@@ -1,15 +1,15 @@
 <div class="bc-root" id="bcWidget">
   <style>
     #bcWidget {
-      --bc-bg: #0f172a;
-      --bc-panel: #16213e;
-      --bc-border: #2a3655;
-      --bc-text: #e2e8f0;
-      --bc-muted: #94a3b8;
-      --bc-accent: #38bdf8;
-      --bc-good: #4ade80;
-      --bc-bad: #f87171;
-      --bc-warn: #fbbf24;
+      --bc-bg: #e9eee8;
+      --bc-panel: #ffffff;
+      --bc-border: #cdd6cc;
+      --bc-text: #1c231d;
+      --bc-muted: #5c675d;
+      --bc-accent: #2f5d8a;
+      --bc-good: #3d5c3d;
+      --bc-bad: #b0432a;
+      --bc-warn: #a67c1f;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--bc-bg);
       color: var(--bc-text);
@@ -20,15 +20,15 @@
       overflow-x: auto;
     }
     #bcWidget * { box-sizing: border-box; }
-    #bcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #bcWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #bcWidget .bc-sub { color: var(--bc-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .bc-controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: var(--bc-panel); border: 1px solid var(--bc-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 900px; }
     .bc-controls label { font-size: 0.8rem; color: var(--bc-muted); display: flex; align-items: center; gap: 8px; }
     .bc-controls input[type="range"] { width: 130px; accent-color: var(--bc-accent); }
-    .bc-btn { background: var(--bc-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .bc-btn { background: var(--bc-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .bc-btn.secondary { background: transparent; color: var(--bc-text); border: 1px solid var(--bc-border); }
-    .bc-btn.danger { background: var(--bc-bad); color: #2a0505; }
+    .bc-btn.danger { background: var(--bc-bad); color: #ffffff; }
     .bc-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
     .bc-mining-status { background: var(--bc-panel); border: 1px solid var(--bc-accent); border-radius: 10px; padding: 10px 16px; margin-bottom: 14px; min-width: 900px; font-family: ui-monospace, monospace; font-size: 0.78rem; display: none; }
@@ -42,14 +42,14 @@
     .bc-card.invalid { border-color: var(--bc-bad); }
     .bc-card.placeholder { border-style: dashed; opacity: 0.55; }
     .bc-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
-    .bc-card-title { font-weight: 800; color: #fff; font-size: 0.85rem; }
+    .bc-card-title { font-weight: 800; color: #1c231d; font-size: 0.85rem; }
     .bc-card-badge { font-size: 0.68rem; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
-    .bc-card-badge.valid { background: rgba(74,222,128,0.15); color: var(--bc-good); }
-    .bc-card-badge.invalid { background: rgba(248,113,113,0.15); color: var(--bc-bad); }
+    .bc-card-badge.valid { background: rgba(61,92,61,0.112); color: var(--bc-good); }
+    .bc-card-badge.invalid { background: rgba(176,67,42,0.112); color: var(--bc-bad); }
     .bc-field { margin-bottom: 6px; }
     .bc-field-label { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--bc-muted); margin-bottom: 2px; }
-    .bc-field textarea { width: 100%; resize: vertical; min-height: 40px; background: #0a1128; color: var(--bc-text); border: 1px solid var(--bc-border); border-radius: 6px; padding: 5px 7px; font-size: 0.76rem; font-family: -apple-system, sans-serif; }
-    .bc-field .bc-mono { font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--bc-text); word-break: break-all; background: #0a1128; border: 1px solid var(--bc-border); border-radius: 6px; padding: 5px 7px; }
+    .bc-field textarea { width: 100%; resize: vertical; min-height: 40px; background: #f2f0ea; color: var(--bc-text); border: 1px solid var(--bc-border); border-radius: 6px; padding: 5px 7px; font-size: 0.76rem; font-family: -apple-system, sans-serif; }
+    .bc-field .bc-mono { font-family: ui-monospace, monospace; font-size: 0.72rem; color: var(--bc-text); word-break: break-all; background: #f2f0ea; border: 1px solid var(--bc-border); border-radius: 6px; padding: 5px 7px; }
     .bc-field .bc-mono.bad { color: var(--bc-bad); }
     .bc-reason { font-size: 0.72rem; color: var(--bc-bad); margin: 6px 0; }
     .bc-card-actions { margin-top: 8px; }
@@ -66,9 +66,9 @@
     .bc-log div.bad { color: var(--bc-bad); }
 
     details.bc-notes { margin-top: 14px; background: var(--bc-panel); border: 1px solid var(--bc-border); border-radius: 10px; padding: 12px 16px; min-width: 900px; font-size: 0.85rem; line-height: 1.6; }
-    details.bc-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.bc-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.bc-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--bc-muted); }
-    details.bc-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--bc-accent); }
+    details.bc-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--bc-accent); }
   </style>
 
   <h3>Bitcoin Mining &amp; the Blockchain: Play With It</h3>
@@ -126,7 +126,7 @@
   (function () {
     const root = document.getElementById('bcWidget');
     if (!window.crypto || !window.crypto.subtle) {
-      root.innerHTML = '<p style="color:#f87171;">This widget needs the Web Crypto API (crypto.subtle), which requires a modern browser and a secure context (https).</p>';
+      root.innerHTML = '<p style="color:#b0432a;">This widget needs the Web Crypto API (crypto.subtle), which requires a modern browser and a secure context (https).</p>';
       return;
     }
 

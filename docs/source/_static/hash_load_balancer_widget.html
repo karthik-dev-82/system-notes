@@ -1,16 +1,16 @@
 <div class="hlb-root" id="hlbWidget">
   <style>
     #hlbWidget {
-      --hlb-bg: #0f172a;
-      --hlb-panel: #16213e;
-      --hlb-border: #2a3655;
-      --hlb-text: #e2e8f0;
-      --hlb-muted: #94a3b8;
-      --hlb-a: #4ade80;
-      --hlb-b: #38bdf8;
-      --hlb-bad: #f87171;
-      --hlb-warn: #fbbf24;
-      --hlb-purple: #c084fc;
+      --hlb-bg: #e9eee8;
+      --hlb-panel: #ffffff;
+      --hlb-border: #cdd6cc;
+      --hlb-text: #1c231d;
+      --hlb-muted: #5c675d;
+      --hlb-a: #3d5c3d;
+      --hlb-b: #2f5d8a;
+      --hlb-bad: #b0432a;
+      --hlb-warn: #a67c1f;
+      --hlb-purple: #7c4a9e;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--hlb-bg);
       color: var(--hlb-text);
@@ -21,12 +21,12 @@
       overflow-x: auto;
     }
     #hlbWidget * { box-sizing: border-box; }
-    #hlbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
-    #hlbWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #fff; }
+    #hlbWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
+    #hlbWidget h4 { margin: 0 0 10px; font-size: 0.95rem; color: #1c231d; }
     #hlbWidget .hlb-sub { color: var(--hlb-muted); font-size: 0.85rem; margin-bottom: 12px; }
 
     .hlb-naive-badge {
-      display: inline-block; background: rgba(251,191,36,0.15); color: var(--hlb-warn);
+      display: inline-block; background: rgba(166,124,31,0.112); color: var(--hlb-warn);
       border: 1px solid var(--hlb-warn); border-radius: 6px; padding: 4px 10px;
       font-size: 0.75rem; font-weight: 800; margin-bottom: 16px;
     }
@@ -38,7 +38,7 @@
     }
     .hlb-controls label { font-size: 0.8rem; color: var(--hlb-muted); display: flex; align-items: center; gap: 8px; }
     .hlb-controls input[type="range"] { width: 120px; accent-color: var(--hlb-b); }
-    .hlb-btn { background: var(--hlb-b); color: #041322; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
+    .hlb-btn { background: var(--hlb-b); color: #ffffff; border: none; border-radius: 7px; padding: 8px 16px; font-weight: 700; font-size: 0.85rem; cursor: pointer; }
     .hlb-btn.secondary { background: transparent; color: var(--hlb-text); border: 1px solid var(--hlb-border); }
     .hlb-btn:disabled { opacity: 0.35; cursor: not-allowed; }
 
@@ -47,38 +47,38 @@
     .hlb-client-row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
     .hlb-client {
       width: 78px; padding: 8px 4px; border-radius: 8px; text-align: center; cursor: pointer;
-      border: 2px solid var(--hlb-border); background: #10182e; color: var(--hlb-muted);
+      border: 2px solid var(--hlb-border); background: #f7f6f2; color: var(--hlb-muted);
       font-size: 0.68rem; font-family: ui-monospace, monospace;
     }
     .hlb-client .icon { font-size: 1.3rem; }
     .hlb-client .ip { color: var(--hlb-text); margin-top: 2px; }
     .hlb-client .last { margin-top: 3px; font-weight: 800; }
-    .hlb-client.active { border-color: var(--hlb-b); background: rgba(56,189,248,0.15); }
+    .hlb-client.active { border-color: var(--hlb-b); background: rgba(47,93,138,0.112); }
     .hlb-client.flip { border-color: var(--hlb-warn); }
 
     .hlb-flow-line { text-align: center; margin-bottom: 14px; }
     .hlb-flow-box {
-      display: inline-block; background: #0a1128; border: 1px solid var(--hlb-border); border-radius: 8px;
+      display: inline-block; background: #f2f0ea; border: 1px solid var(--hlb-border); border-radius: 8px;
       padding: 8px 16px; font-family: ui-monospace, monospace; font-size: 0.78rem; color: var(--hlb-text);
       min-width: 380px;
     }
 
     .hlb-lb-row { text-align: center; margin-bottom: 20px; }
     .hlb-lb-box {
-      display: inline-block; border: 2px solid var(--hlb-purple); background: rgba(192,132,252,0.12);
+      display: inline-block; border: 2px solid var(--hlb-purple); background: rgba(124,74,158,0.09);
       border-radius: 10px; padding: 10px 22px; font-weight: 800; color: var(--hlb-purple); font-size: 0.9rem;
     }
-    .hlb-lb-box.active { background: rgba(192,132,252,0.3); }
+    .hlb-lb-box.active { background: rgba(124,74,158,0.225); }
     .hlb-lb-formula { font-size: 0.72rem; color: var(--hlb-muted); font-family: ui-monospace, monospace; margin-top: 4px; }
 
     .hlb-server-row { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; }
     .hlb-server {
-      width: 170px; border: 2px solid var(--hlb-a); background: #10182e; border-radius: 10px; padding: 12px; text-align: center;
+      width: 170px; border: 2px solid var(--hlb-a); background: #f7f6f2; border-radius: 10px; padding: 12px; text-align: center;
     }
-    .hlb-server.hit { border-color: var(--hlb-warn); background: rgba(251,191,36,0.15); }
+    .hlb-server.hit { border-color: var(--hlb-warn); background: rgba(166,124,31,0.112); }
     .hlb-server .name { font-weight: 800; color: var(--hlb-a); margin-bottom: 6px; }
-    .hlb-server .count { font-size: 1.6rem; font-weight: 800; font-family: ui-monospace, monospace; color: #fff; }
-    .hlb-server .bar-track { height: 8px; background: #0a1128; border-radius: 4px; margin-top: 8px; overflow: hidden; }
+    .hlb-server .count { font-size: 1.6rem; font-weight: 800; font-family: ui-monospace, monospace; color: #1c231d; }
+    .hlb-server .bar-track { height: 8px; background: #f2f0ea; border-radius: 4px; margin-top: 8px; overflow: hidden; }
     .hlb-server .bar-fill { height: 100%; background: var(--hlb-a); width: 0%; }
 
     .hlb-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 820px; margin-top: 14px; }
@@ -95,9 +95,9 @@
       margin-top: 14px; background: var(--hlb-panel); border: 1px solid var(--hlb-border); border-radius: 10px;
       padding: 12px 16px; min-width: 820px; font-size: 0.85rem; line-height: 1.6;
     }
-    details.hlb-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.hlb-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.hlb-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--hlb-muted); }
-    details.hlb-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--hlb-b); }
+    details.hlb-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--hlb-b); }
   </style>
 
   <h3>Hash Load Balancer: Play With It</h3>

@@ -1,16 +1,16 @@
 <div class="ag-root" id="agWidget">
   <style>
     #agWidget {
-      --ag-bg: #0f172a;
-      --ag-panel: #16213e;
-      --ag-border: #2a3655;
-      --ag-text: #e2e8f0;
-      --ag-muted: #94a3b8;
-      --ag-accent: #38bdf8;
-      --ag-warn: #fbbf24;
-      --ag-a: #38bdf8;
-      --ag-b: #4ade80;
-      --ag-c: #f472b6;
+      --ag-bg: #e9eee8;
+      --ag-panel: #ffffff;
+      --ag-border: #cdd6cc;
+      --ag-text: #1c231d;
+      --ag-muted: #5c675d;
+      --ag-accent: #2f5d8a;
+      --ag-warn: #a67c1f;
+      --ag-a: #2f5d8a;
+      --ag-b: #3d5c3d;
+      --ag-c: #a8416b;
       font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
       background: var(--ag-bg);
       color: var(--ag-text);
@@ -21,7 +21,7 @@
       overflow-x: auto;
     }
     #agWidget * { box-sizing: border-box; }
-    #agWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #fff; }
+    #agWidget h3 { margin: 0 0 4px; font-size: 1.15rem; color: #1c231d; }
     #agWidget .ag-sub { color: var(--ag-muted); font-size: 0.85rem; margin-bottom: 16px; }
 
     .ag-controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--ag-panel); border: 1px solid var(--ag-border); border-radius: 10px; padding: 12px 16px; margin-bottom: 16px; min-width: 940px; }
@@ -30,7 +30,7 @@
     .ag-delay-a input { accent-color: var(--ag-a); }
     .ag-delay-b input { accent-color: var(--ag-b); }
     .ag-delay-c input { accent-color: var(--ag-c); }
-    .ag-btn { background: var(--ag-accent); color: #041322; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+    .ag-btn { background: var(--ag-accent); color: #ffffff; border: none; border-radius: 7px; padding: 8px 14px; font-weight: 700; font-size: 0.8rem; cursor: pointer; }
     .ag-btn.secondary { background: transparent; color: var(--ag-text); border: 1px solid var(--ag-border); }
     .ag-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
@@ -41,10 +41,10 @@
     .ag-box { background: var(--ag-panel); border: 1px solid var(--ag-border); border-radius: 10px; padding: 12px 14px; }
     .ag-panel-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ag-muted); margin-bottom: 8px; }
 
-    .ag-code { font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.85; background: #0a1128; border-radius: 8px; padding: 8px 0; }
+    .ag-code { font-family: ui-monospace, monospace; font-size: 0.78rem; line-height: 1.85; background: #f2f0ea; border-radius: 8px; padding: 8px 0; }
     .ag-code-line { display: flex; align-items: center; padding: 1px 12px; white-space: pre; color: var(--ag-text); }
     .ag-gutter { display: inline-flex; gap: 3px; width: 54px; flex-shrink: 0; }
-    .ag-badge { width: 15px; height: 15px; border-radius: 50%; font-size: 0.58rem; font-weight: 800; display: flex; align-items: center; justify-content: center; color: #04121f; }
+    .ag-badge { width: 15px; height: 15px; border-radius: 50%; font-size: 0.58rem; font-weight: 800; display: flex; align-items: center; justify-content: center; color: #ffffff; }
     .ag-badge.a { background: var(--ag-a); }
     .ag-badge.b { background: var(--ag-b); }
     .ag-badge.c { background: var(--ag-c); }
@@ -55,28 +55,28 @@
     .ag-lane-label.a { color: var(--ag-a); }
     .ag-lane-label.b { color: var(--ag-b); }
     .ag-lane-label.c { color: var(--ag-c); }
-    .ag-lane-track { position: relative; flex: 1; height: 20px; background: #0a1128; border-radius: 4px; border: 1px solid var(--ag-border); overflow: hidden; }
+    .ag-lane-track { position: relative; flex: 1; height: 20px; background: #f2f0ea; border-radius: 4px; border: 1px solid var(--ag-border); overflow: hidden; }
     .ag-seg { position: absolute; top: 0; bottom: 0; }
     .ag-seg.run { background: var(--ag-accent); }
-    .ag-seg.wait { background: repeating-linear-gradient(45deg, rgba(148,163,184,0.25), rgba(148,163,184,0.25) 5px, rgba(148,163,184,0.1) 5px, rgba(148,163,184,0.1) 10px); border-top: 1px solid var(--ag-border); border-bottom: 1px solid var(--ag-border); }
+    .ag-seg.wait { background: repeating-linear-gradient(45deg, rgba(92,103,93,0.188), rgba(92,103,93,0.188) 5px, rgba(92,103,93,0.075) 5px, rgba(92,103,93,0.075) 10px); border-top: 1px solid var(--ag-border); border-bottom: 1px solid var(--ag-border); }
 
-    .ag-console { height: 170px; overflow-y: auto; font-size: 0.76rem; line-height: 1.6; font-family: ui-monospace, monospace; background: #0a1128; border-radius: 6px; padding: 8px 10px; }
+    .ag-console { height: 170px; overflow-y: auto; font-size: 0.76rem; line-height: 1.6; font-family: ui-monospace, monospace; background: #f2f0ea; border-radius: 6px; padding: 8px 10px; }
     .ag-console div { color: var(--ag-muted); }
     .ag-console div.a { color: var(--ag-a); }
     .ag-console div.b { color: var(--ag-b); }
     .ag-console div.c { color: var(--ag-c); }
     .ag-console div.sys { color: var(--ag-warn); font-weight: 700; }
 
-    .ag-results { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #0a1128; border-radius: 6px; padding: 10px 12px; min-height: 24px; }
+    .ag-results { font-family: ui-monospace, monospace; font-size: 0.8rem; background: #f2f0ea; border-radius: 6px; padding: 10px 12px; min-height: 24px; }
     .ag-results .ag-result-row { color: var(--ag-muted); }
-    .ag-results .ag-result-row b { color: #fff; }
+    .ag-results .ag-result-row b { color: #1c231d; }
 
     .ag-panels { display: flex; gap: 14px; flex-wrap: wrap; min-width: 940px; }
     .ag-explain-panel { flex: 1; min-width: 300px; }
     details.ag-notes { margin-top: 4px; background: var(--ag-panel); border: 1px solid var(--ag-border); border-radius: 10px; padding: 12px 16px; min-width: 940px; font-size: 0.85rem; line-height: 1.6; }
-    details.ag-notes summary { cursor: pointer; font-weight: 700; color: #fff; }
+    details.ag-notes summary { cursor: pointer; font-weight: 700; color: #1c231d; }
     details.ag-notes ul { margin: 10px 0 0; padding-left: 20px; color: var(--ag-muted); }
-    details.ag-notes code { background: #0a1128; padding: 1px 5px; border-radius: 4px; color: var(--ag-accent); }
+    details.ag-notes code { background: #f2f0ea; padding: 1px 5px; border-radius: 4px; color: var(--ag-accent); }
   </style>
 
   <h3>asyncio.gather(): Play With It</h3>
@@ -133,7 +133,7 @@
       <li><b>Coroutines use <code>await</code>, not <code>yield</code>.</b> If you've seen Python asyncio tutorials using <code>yield</code> inside a coroutine, that's the old generator-based coroutine style (<code>@asyncio.coroutine</code> + <code>yield from</code>), removed in Python 3.11. <code>yield</code> in modern <code>async def</code> code means something different entirely: it turns the function into an <em>async generator</em>, consumed with <code>async for</code>, not <code>await</code> -- a related but separate tool from what <code>gather()</code> works with. Every coroutine passed to <code>gather()</code> should use <code>await</code>, never <code>yield</code>.</li>
       <li><b>The order-preservation guarantee is the whole point of this widget.</b> <code>asyncio.gather()</code> always returns results in the order its arguments were given, never in the order the tasks actually finished. Set B's delay to 1 and A's to 5 and watch it happen: B finishes first by a wide margin, but its result still lands in the <em>second</em> slot of the returned list, because that's where <code>fetch_data("B", ...)</code> was positioned in the original call.</li>
       <li><b><code>asyncio.TaskGroup</code> (Python 3.11+) is the newer recommended alternative</b> for exactly this pattern, with better error handling: if one task raises, <code>gather()</code> by default lets the others keep running silently in the background, while <code>TaskGroup</code> cancels its siblings immediately and reports the failure clearly. Same ordering guarantee, safer failure behavior:
-      <pre style="background:#0a1128;padding:8px 10px;border-radius:6px;overflow-x:auto;">async def main():
+      <pre style="background:#f2f0ea;padding:8px 10px;border-radius:6px;overflow-x:auto;">async def main():
     async with asyncio.TaskGroup() as tg:
         a = tg.create_task(fetch_data("A", 2))
         b = tg.create_task(fetch_data("B", 1))
