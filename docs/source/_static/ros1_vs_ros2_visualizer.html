@@ -18,11 +18,16 @@
           },
           colors: {
             slate: {
-              950: '#070b14',
-              900: '#0d1322',
-              850: '#131c31',
-              800: '#1b2640',
-            }
+              950: '#eef1ee', 900: '#ffffff', 850: '#f7f6f2', 800: '#cdd6cc',
+              700: '#cdd6cc', 600: '#9aa39b', 500: '#7a857b', 400: '#5c675d',
+              300: '#3b463c', 200: '#2a332b', 100: '#1c231d', 50: '#1c231d',
+            },
+            emerald: { 100: '#2d5a3d', 200: '#2d5a3d', 300: '#2d5a3d', 400: '#3d5c3d', 500: '#3d7a4d', 950: '#dfeedd' },
+            sky: { 100: '#2f5d8a', 200: '#2f5d8a', 300: '#2f5d8a', 400: '#2f5d8a', 500: '#2f5d8a' },
+            amber: { 100: '#8a6a1c', 200: '#8a6a1c', 300: '#8a6a1c', 400: '#a67c1f', 500: '#b8861f' },
+            purple: { 100: '#6b4a94', 300: '#7c4a9e', 200: '#6b4a94', 400: '#7c4a9e', 500: '#7c4a9e' },
+            rose: { 200: '#b0432a', 300: '#b0432a', 400: '#b0432a', 500: '#b0432a' },
+            cyan: { 100: '#23766a', 300: '#23766a', 200: '#23766a', 400: '#23766a', 500: '#23766a' }
           }
         }
       }
@@ -30,8 +35,8 @@
   </script>
   <style>
     body {
-      background-color: #070b14;
-      color: #f8fafc;
+      background-color: #eef1ee;
+      color: #1c231d;
       overflow-x: hidden;
     }
 
@@ -39,8 +44,8 @@
     .bg-tech-grid {
       background-size: 32px 32px;
       background-image: 
-        linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+        linear-gradient(to right, rgba(92, 103, 93, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(92, 103, 93, 0.08) 1px, transparent 1px);
     }
 
     /* Custom scrollbar */
@@ -49,18 +54,18 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
-      background: #0d1322;
+      background: #ffffff;
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #cdd6cc;
       border-radius: 9999px;
     }
 
     /* Glowing pulse for active tabs */
     .tab-active {
-      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(16, 185, 129, 0.16));
-      border-color: rgba(56, 189, 248, 0.6);
-      box-shadow: 0 0 20px rgba(56, 189, 248, 0.15);
+      background: linear-gradient(135deg, rgba(47, 93, 138, 0.13), rgba(61, 122, 77, 0.16));
+      border-color: rgba(47, 93, 138, 0.48);
+      box-shadow: 0 0 20px rgba(47, 93, 138, 0.12);
     }
 
     canvas {
@@ -83,7 +88,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">ROS 1 &rarr; ROS 2 Architecture Visualizer</h1>
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-100">ROS 1 &rarr; ROS 2 Architecture Visualizer</h1>
             <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
               Interactive Migration Guide
             </span>
@@ -94,7 +99,7 @@
 
       <!-- Interactive Mode Tabs -->
       <nav class="flex flex-wrap items-center gap-1.5" aria-label="Architecture Modes">
-        <button data-mode="overview" class="mode-tab tab-active px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium text-white transition-all flex items-center gap-1.5 cursor-pointer">
+        <button data-mode="overview" class="mode-tab tab-active px-3 py-2 rounded-xl border border-slate-700/80 text-xs font-medium text-slate-100 transition-all flex items-center gap-1.5 cursor-pointer">
           <span class="w-2 h-2 rounded-full bg-sky-400"></span>
           <span>1. Discovery &amp; Core</span>
         </button>
@@ -124,12 +129,12 @@
           <span id="mode-badge" class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-semibold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30">
             01 // Architecture &amp; Discovery
           </span>
-          <h2 id="mode-title" class="text-sm sm:text-base font-semibold text-white">
+          <h2 id="mode-title" class="text-sm sm:text-base font-semibold text-slate-100">
             Centralized Master (roscore) vs. Decentralized DDS Discovery
           </h2>
         </div>
         <p id="mode-description" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-          In ROS 1, every node must register with a single <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC before finding peers. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is eliminated—nodes automatically discover each other peer-to-peer over the network using <strong class="text-white">DDS (Data Distribution Service)</strong> multicast.
+          In ROS 1, every node must register with a single <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC before finding peers. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is eliminated—nodes automatically discover each other peer-to-peer over the network using <strong class="text-slate-100">DDS (Data Distribution Service)</strong> multicast.
         </p>
       </div>
 
@@ -323,7 +328,7 @@
           badge: '01 // Architecture & Discovery',
           badgeColor: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
           title: 'Centralized Master (roscore) vs. Decentralized DDS Discovery',
-          desc: 'In ROS 1, every node registers with a central <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is gone—nodes dynamically discover peers over the network using <strong class="text-white">DDS RTPS multicast</strong>.',
+          desc: 'In ROS 1, every node registers with a central <code class="text-sky-400 font-mono">roscore</code> master via XML-RPC. In ROS 2, <code class="text-emerald-400 font-mono">roscore</code> is gone—nodes dynamically discover peers over the network using <strong class="text-slate-100">DDS RTPS multicast</strong>.',
           renderControls: () => `
             <button id="btn-toggle-roscore" class="px-3.5 py-2 rounded-xl text-xs font-mono font-semibold transition-all cursor-pointer flex items-center gap-2 ${
               state.roscoreAlive
@@ -518,10 +523,10 @@
 
         tabButtons.forEach((btn) => {
           if (btn.dataset.mode === newMode) {
-            btn.classList.add('tab-active', 'text-white');
+            btn.classList.add('tab-active', 'text-slate-100');
             btn.classList.remove('bg-slate-900/80', 'text-slate-300', 'border-slate-800');
           } else {
-            btn.classList.remove('tab-active', 'text-white');
+            btn.classList.remove('tab-active', 'text-slate-100');
             btn.classList.add('bg-slate-900/80', 'text-slate-300', 'border-slate-800');
           }
         });
@@ -583,7 +588,7 @@
           cy: options.cy !== undefined ? options.cy : null,
           progress: 0,
           speed: (options.speed || 0.85) * state.speedMultiplier,
-          color: options.color || '#38bdf8',
+          color: options.color || '#2f5d8a',
           label: options.label || '',
           failAtMid: options.failAtMid || false,
           failed: false,
@@ -608,14 +613,14 @@
             if (generation !== state.generation) return;
             spawnPacket(state.packets1, n1[key], n1.master, {
               speed: 0.95,
-              color: state.roscoreAlive ? '#fbbf24' : '#f43f5e',
+              color: state.roscoreAlive ? '#a67c1f' : '#b0432a',
               label: 'register()',
               failAtMid: !state.roscoreAlive,
               onComplete: () => {
                 if (state.roscoreAlive) {
                   spawnPacket(state.packets1, n1.master, n1[key], {
                     speed: 1.1,
-                    color: '#38bdf8',
+                    color: '#2f5d8a',
                     label: 'URI OK'
                   });
                 }
@@ -631,12 +636,12 @@
         ['cam', 'lidar', 'ctrl'].forEach((key, idx) => {
           setTimeout(() => {
             if (generation !== state.generation) return;
-            spawnRipple(state.ripples2, n2[key].x, n2[key].y, '#10b981');
+            spawnRipple(state.ripples2, n2[key].x, n2[key].y, '#3d7a4d');
             const peers = ['cam', 'lidar', 'ctrl'].filter((p) => p !== key);
             peers.forEach((peerKey) => {
               spawnPacket(state.packets2, n2[key], n2[peerKey], {
                 speed: 1.15,
-                color: '#2dd4bf',
+                color: '#23766a',
                 label: idx === 0 ? 'RTPS SPDP' : ''
               });
             });
@@ -659,14 +664,14 @@
         // Step 1: Publisher (/camera_node) & Subscriber (/planner_node) register with roscore
         spawnPacket(state.packets1, n1.cam, n1.master, {
           speed: 1.1,
-          color: '#fbbf24',
+          color: '#a67c1f',
           label: 'registerPub(/image)',
           failAtMid: !state.roscoreAlive
         });
 
         spawnPacket(state.packets1, n1.lidar, n1.master, {
           speed: 1.0,
-          color: '#fbbf24',
+          color: '#a67c1f',
           label: 'registerSub(/image)',
           failAtMid: !state.roscoreAlive,
           onComplete: () => {
@@ -678,19 +683,19 @@
             state.topicPhaseLabel1 = 'Step 2/3: Master replies to Sub with publisher URIs';
             spawnPacket(state.packets1, n1.master, n1.lidar, {
               speed: 1.1,
-              color: '#fbbf24',
+              color: '#a67c1f',
               label: 'reply: [cam_URI]',
               onComplete: () => {
                 // Step 3: Subscriber negotiates TCPROS port directly with Publisher via requestTopic()
                 state.topicPhaseLabel1 = 'Step 3/3: Direct requestTopic() -> TCPROS Port';
                 spawnPacket(state.packets1, n1.lidar, n1.cam, {
                   speed: 1.15,
-                  color: '#fbbf24',
+                  color: '#a67c1f',
                   label: 'requestTopic(TCPROS)',
                   onComplete: () => {
                     spawnPacket(state.packets1, n1.cam, n1.lidar, {
                       speed: 1.2,
-                      color: '#fbbf24',
+                      color: '#a67c1f',
                       label: 'reply: TCP port',
                       onComplete: () => {
                         state.topicHandshakeDone1 = true;
@@ -706,15 +711,15 @@
 
         // --- ROS 2 Topic Discovery & QoS Match Sequence ---
         // Step 1: Direct DDS endpoint discovery & QoS compatibility check (no master!)
-        spawnRipple(state.ripples2, n2.cam.x, n2.cam.y, '#2dd4bf');
+        spawnRipple(state.ripples2, n2.cam.x, n2.cam.y, '#23766a');
         spawnPacket(state.packets2, n2.cam, n2.lidar, {
           speed: 1.05,
-          color: '#2dd4bf',
+          color: '#23766a',
           label: `DDS Pub Offer [${state.qosProfile}]`
         });
         spawnPacket(state.packets2, n2.lidar, n2.cam, {
           speed: 1.05,
-          color: '#2dd4bf',
+          color: '#23766a',
           label: `DDS Sub Match [${state.qosProfile}]`,
           onComplete: () => {
             state.topicHandshakeDone2 = true;
@@ -730,25 +735,25 @@
         // ROS 1: Client (/planner_node) first queries roscore for /ik_service URI, then calls server directly
         spawnPacket(state.packets1, n1.lidar, n1.master, {
           speed: 1.15,
-          color: '#fbbf24',
+          color: '#a67c1f',
           label: 'lookupService(/ik)',
           failAtMid: !state.roscoreAlive,
           onComplete: () => {
             if (!state.roscoreAlive) return;
             spawnPacket(state.packets1, n1.master, n1.lidar, {
               speed: 1.2,
-              color: '#38bdf8',
+              color: '#2f5d8a',
               label: 'srv_URI',
               onComplete: () => {
                 // Direct TCPROS service call from /planner_node to /ik_service
                 spawnPacket(state.packets1, n1.lidar, n1.ctrl, {
                   speed: 1.1,
-                  color: '#c084fc',
+                  color: '#7c4a9e',
                   label: 'TCP Req: get_ik',
                   onComplete: () => {
                     spawnPacket(state.packets1, n1.ctrl, n1.lidar, {
                       speed: 1.1,
-                      color: '#38bdf8',
+                      color: '#2f5d8a',
                       label: 'Res: joints[]'
                     });
                   }
@@ -761,12 +766,12 @@
         // ROS 2: No master lookup — direct DDS request/response topics (rq/ and rr/)
         spawnPacket(state.packets2, n2.lidar, n2.ctrl, {
           speed: 1.1,
-          color: '#c084fc',
+          color: '#7c4a9e',
           label: 'DDS rq/compute_ik',
           onComplete: () => {
             spawnPacket(state.packets2, n2.ctrl, n2.lidar, {
               speed: 1.1,
-              color: '#10b981',
+              color: '#3d7a4d',
               label: 'DDS rr/joints[]'
             });
           }
@@ -780,22 +785,22 @@
         // ROS 1: Planner writes to Central Parameter Server in roscore, then /ik_service reads it from roscore
         spawnPacket(state.packets1, n1.lidar, n1.master, {
           speed: 1.1,
-          color: '#fbbf24',
+          color: '#a67c1f',
           label: `setParam(${state.paramValue})`,
           failAtMid: !state.roscoreAlive,
           onComplete: () => {
             if (!state.roscoreAlive) return;
-            spawnRipple(state.ripples1, n1.master.x, n1.master.y, '#fbbf24');
+            spawnRipple(state.ripples1, n1.master.x, n1.master.y, '#a67c1f');
             spawnPacket(state.packets1, n1.ctrl, n1.master, {
               speed: 1.15,
-              color: '#fbbf24',
+              color: '#a67c1f',
               label: 'getParam(max_vel)?',
               failAtMid: !state.roscoreAlive,
               onComplete: () => {
                 if (!state.roscoreAlive) return;
                 spawnPacket(state.packets1, n1.master, n1.ctrl, {
                   speed: 1.15,
-                  color: '#38bdf8',
+                  color: '#2f5d8a',
                   label: `value: ${state.paramValue}`
                 });
               }
@@ -806,13 +811,13 @@
         // ROS 2: Planner directly calls /ik_service/set_parameters service; parameter lives inside /ik_service
         spawnPacket(state.packets2, n2.lidar, n2.ctrl, {
           speed: 1.1,
-          color: '#fbbf24',
+          color: '#a67c1f',
           label: `srv: set_params(${state.paramValue})`,
           onComplete: () => {
-            spawnRipple(state.ripples2, n2.ctrl.x, n2.ctrl.y, '#fbbf24');
+            spawnRipple(state.ripples2, n2.ctrl.x, n2.ctrl.y, '#a67c1f');
             spawnPacket(state.packets2, n2.ctrl, n2.lidar, {
               speed: 1.2,
-              color: '#10b981',
+              color: '#3d7a4d',
               label: 'result: success'
             });
           }
@@ -860,22 +865,22 @@
         ctx.shadowBlur = isMaster ? 18 : 10;
 
         drawRoundedRect(ctx, left, top, node.w, node.h, 12);
-        ctx.fillStyle = isDead ? 'rgba(76, 5, 25, 0.85)' : isMaster ? 'rgba(15, 23, 42, 0.96)' : 'rgba(15, 23, 42, 0.92)';
+        ctx.fillStyle = isDead ? 'rgba(245, 221, 214, 0.92)' : isMaster ? 'rgba(255, 255, 255, 0.96)' : 'rgba(255, 255, 255, 0.92)';
         ctx.fill();
 
         ctx.shadowBlur = 0;
         ctx.lineWidth = isMaster ? 2 : 1.5;
-        ctx.strokeStyle = isDead ? '#f43f5e' : accentColor;
+        ctx.strokeStyle = isDead ? '#b0432a' : accentColor;
         ctx.stroke();
 
         // Title
-        ctx.fillStyle = isDead ? '#fda4af' : '#f8fafc';
+        ctx.fillStyle = isDead ? '#b0432a' : '#1c231d';
         ctx.font = '600 12px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
         ctx.fillText(node.label, node.x, top + 21);
 
         // Subtitle
-        ctx.fillStyle = isDead ? '#fb7185' : '#94a3b8';
+        ctx.fillStyle = isDead ? '#b0432a' : '#5c675d';
         ctx.font = '400 10px "Inter", sans-serif';
         ctx.fillText(isDead ? 'OFFLINE (No Discovery)' : node.sub, node.x, top + 36);
 
@@ -886,13 +891,13 @@
           const pillX = node.x - pillW / 2;
           const pillY = top + node.h - 22;
           drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 6);
-          ctx.fillStyle = 'rgba(245, 158, 11, 0.16)';
+          ctx.fillStyle = 'rgba(166, 124, 31, 0.13)';
           ctx.fill();
-          ctx.strokeStyle = 'rgba(245, 158, 11, 0.45)';
+          ctx.strokeStyle = 'rgba(166, 124, 31, 0.36)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          ctx.fillStyle = '#fcd34d';
+          ctx.fillStyle = '#8a6a1c';
           ctx.font = '600 9.5px "JetBrains Mono", monospace';
           ctx.fillText(`param: ${node.param}`, node.x, pillY + 12);
         }
@@ -907,13 +912,13 @@
           const badgeX = node.x - badgeW / 2;
           const badgeY = top + node.h - 23;
           drawRoundedRect(ctx, badgeX, badgeY, badgeW, badgeH, 6);
-          ctx.fillStyle = state.mode === 'parameters' ? 'rgba(245, 158, 11, 0.22)' : 'rgba(56, 189, 248, 0.12)';
+          ctx.fillStyle = state.mode === 'parameters' ? 'rgba(166, 124, 31, 0.18)' : 'rgba(47, 93, 138, 0.10)';
           ctx.fill();
-          ctx.strokeStyle = state.mode === 'parameters' ? 'rgba(245, 158, 11, 0.6)' : 'rgba(56, 189, 248, 0.35)';
+          ctx.strokeStyle = state.mode === 'parameters' ? 'rgba(166, 124, 31, 0.48)' : 'rgba(47, 93, 138, 0.28)';
           ctx.lineWidth = 1;
           ctx.stroke();
 
-          ctx.fillStyle = state.mode === 'parameters' ? '#fde68a' : '#7dd3fc';
+          ctx.fillStyle = state.mode === 'parameters' ? '#8a6a1c' : '#2f5d8a';
           ctx.font = '500 9.5px "JetBrains Mono", monospace';
           ctx.fillText(badgeText, node.x, badgeY + 12.5);
         }
@@ -978,7 +983,7 @@
           ctx.save();
           if (p.failed) {
             // Draw red X explosion where packet failed due to dead roscore
-            ctx.strokeStyle = '#f43f5e';
+            ctx.strokeStyle = '#b0432a';
             ctx.lineWidth = 2.5;
             ctx.beginPath();
             ctx.moveTo(curX - 7, curY - 7);
@@ -987,7 +992,7 @@
             ctx.lineTo(curX - 7, curY + 7);
             ctx.stroke();
 
-            ctx.fillStyle = '#fda4af';
+            ctx.fillStyle = '#b0432a';
             ctx.font = '600 10px "JetBrains Mono", monospace';
             ctx.textAlign = 'center';
             ctx.fillText('ERR: No Master', curX, curY - 12);
@@ -1008,13 +1013,13 @@
               const pillW = textW + 10;
               const pillH = 16;
               drawRoundedRect(ctx, curX - pillW / 2, curY - 22, pillW, pillH, 5);
-              ctx.fillStyle = 'rgba(7, 11, 20, 0.88)';
+              ctx.fillStyle = 'rgba(238, 241, 238, 0.9)';
               ctx.fill();
               ctx.strokeStyle = p.color;
               ctx.lineWidth = 1;
               ctx.stroke();
 
-              ctx.fillStyle = '#f8fafc';
+              ctx.fillStyle = '#1c231d';
               ctx.textAlign = 'center';
               ctx.fillText(p.label, curX, curY - 11);
             }
@@ -1050,13 +1055,13 @@
           if (state.topicHandshakeDone1) {
             spawnPacket(state.packets1, n1.cam, n1.lidar, {
               speed: 1.05,
-              color: '#38bdf8',
+              color: '#2f5d8a',
               label: 'TCPROS /image'
             });
           }
 
           if (state.topicHandshakeDone2) {
-            const qosColor = state.qosProfile === 'RELIABLE' ? '#10b981' : '#fbbf24';
+            const qosColor = state.qosProfile === 'RELIABLE' ? '#3d7a4d' : '#a67c1f';
             const qosTag = state.qosProfile === 'RELIABLE' ? 'DDS /image [Reliable]' : 'DDS /image [BestEffort]';
             spawnPacket(state.packets2, n2.cam, n2.lidar, {
               speed: 1.15,
@@ -1084,7 +1089,7 @@
           ctx1.save();
           ctx1.font = '600 10.5px "JetBrains Mono", monospace';
           ctx1.textAlign = 'center';
-          ctx1.fillStyle = state.topicHandshakeDone1 ? '#38bdf8' : '#fbbf24';
+          ctx1.fillStyle = state.topicHandshakeDone1 ? '#2f5d8a' : '#a67c1f';
           ctx1.fillText(state.topicPhaseLabel1, w1 * 0.5, 20);
           ctx1.restore();
         }
@@ -1095,7 +1100,7 @@
             ctx1,
             n1[key],
             n1.master,
-            state.roscoreAlive ? 'rgba(251, 191, 36, 0.25)' : 'rgba(244, 63, 94, 0.2)',
+            state.roscoreAlive ? 'rgba(166, 124, 31, 0.20)' : 'rgba(244, 63, 94, 0.2)',
             true,
             1.4
           );
@@ -1107,7 +1112,7 @@
             ctx1,
             n1.cam,
             n1.lidar,
-            state.topicHandshakeDone1 ? 'rgba(56, 189, 248, 0.55)' : 'rgba(56, 189, 248, 0.18)',
+            state.topicHandshakeDone1 ? 'rgba(47, 93, 138, 0.44)' : 'rgba(47, 93, 138, 0.14)',
             !state.topicHandshakeDone1,
             2
           );
@@ -1116,10 +1121,10 @@
         }
 
         // Draw ROS 1 Nodes (3 nodes + center master)
-        drawNodeBox(ctx1, n1.master, '#38bdf8', true, !state.roscoreAlive);
-        drawNodeBox(ctx1, n1.cam, state.mode === 'topics' ? '#22d3ee' : '#0284c7');
-        drawNodeBox(ctx1, n1.lidar, state.mode === 'services' ? '#c084fc' : '#0284c7');
-        drawNodeBox(ctx1, n1.ctrl, state.mode === 'services' ? '#c084fc' : '#0284c7');
+        drawNodeBox(ctx1, n1.master, '#2f5d8a', true, !state.roscoreAlive);
+        drawNodeBox(ctx1, n1.cam, state.mode === 'topics' ? '#23766a' : '#0284c7');
+        drawNodeBox(ctx1, n1.lidar, state.mode === 'services' ? '#7c4a9e' : '#0284c7');
+        drawNodeBox(ctx1, n1.ctrl, state.mode === 'services' ? '#7c4a9e' : '#0284c7');
 
         drawPacketsAndRipples(ctx1, state.packets1, state.ripples1, dt);
 
@@ -1131,7 +1136,7 @@
           ctx2.save();
           ctx2.font = '600 10.5px "JetBrains Mono", monospace';
           ctx2.textAlign = 'center';
-          ctx2.fillStyle = state.topicHandshakeDone2 ? '#34d399' : '#2dd4bf';
+          ctx2.fillStyle = state.topicHandshakeDone2 ? '#3d7a4d' : '#23766a';
           ctx2.fillText(state.topicPhaseLabel2, w2 * 0.5, 20);
           ctx2.restore();
         }
@@ -1140,7 +1145,7 @@
         const peerKeys = ['cam', 'lidar', 'ctrl'];
         for (let i = 0; i < peerKeys.length; i++) {
           for (let j = i + 1; j < peerKeys.length; j++) {
-            drawLine(ctx2, n2[peerKeys[i]], n2[peerKeys[j]], 'rgba(45, 212, 191, 0.18)', true, 1.2);
+            drawLine(ctx2, n2[peerKeys[i]], n2[peerKeys[j]], 'rgba(35, 118, 106, 0.14)', true, 1.2);
           }
         }
 
@@ -1148,40 +1153,40 @@
         ctx2.save();
         ctx2.beginPath();
         ctx2.arc(n2.ddsBus.x, n2.ddsBus.y, 44, 0, Math.PI * 2);
-        ctx2.fillStyle = 'rgba(16, 185, 129, 0.06)';
+        ctx2.fillStyle = 'rgba(61, 122, 77, 0.06)';
         ctx2.fill();
         ctx2.setLineDash([4, 4]);
-        ctx2.strokeStyle = 'rgba(16, 185, 129, 0.35)';
+        ctx2.strokeStyle = 'rgba(61, 122, 77, 0.35)';
         ctx2.lineWidth = 1.2;
         ctx2.stroke();
         ctx2.setLineDash([]);
 
-        ctx2.fillStyle = '#34d399';
+        ctx2.fillStyle = '#3d7a4d';
         ctx2.font = '700 10.5px "JetBrains Mono", monospace';
         ctx2.textAlign = 'center';
         ctx2.fillText('DDS BUS', n2.ddsBus.x, n2.ddsBus.y - 3);
-        ctx2.fillStyle = '#6ee7b7';
+        ctx2.fillStyle = '#3d5c3d';
         ctx2.font = '400 9px "Inter", sans-serif';
         ctx2.fillText('Peer-to-Peer', n2.ddsBus.x, n2.ddsBus.y + 10);
         ctx2.restore();
 
         // Highlight active channels per mode
         if (state.mode === 'topics') {
-          const lineCol = state.qosProfile === 'RELIABLE' ? 'rgba(16, 185, 129, 0.55)' : 'rgba(251, 191, 36, 0.55)';
+          const lineCol = state.qosProfile === 'RELIABLE' ? 'rgba(61, 122, 77, 0.55)' : 'rgba(166, 124, 31, 0.44)';
           drawLine(ctx2, n2.cam, n2.lidar, lineCol, !state.topicHandshakeDone2, 2);
         } else if (state.mode === 'services') {
           drawLine(ctx2, n2.lidar, n2.ctrl, 'rgba(192, 132, 252, 0.5)', false, 2);
         } else if (state.mode === 'parameters') {
-          drawLine(ctx2, n2.lidar, n2.ctrl, 'rgba(251, 191, 36, 0.5)', true, 2);
+          drawLine(ctx2, n2.lidar, n2.ctrl, 'rgba(166, 124, 31, 0.40)', true, 2);
         }
 
         // Draw ROS 2 Nodes (3 nodes in a clean triangle)
         const nodeH = state.mode === 'parameters' ? 68 : 54;
         peerKeys.forEach((key) => {
           n2[key].h = nodeH;
-          let borderCol = '#10b981';
-          if (state.mode === 'services' && (key === 'lidar' || key === 'ctrl')) borderCol = '#c084fc';
-          if (state.mode === 'parameters' && key === 'ctrl') borderCol = '#fbbf24';
+          let borderCol = '#3d7a4d';
+          if (state.mode === 'services' && (key === 'lidar' || key === 'ctrl')) borderCol = '#7c4a9e';
+          if (state.mode === 'parameters' && key === 'ctrl') borderCol = '#a67c1f';
           drawNodeBox(ctx2, n2[key], borderCol, false, false);
         });
 

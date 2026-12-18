@@ -30,14 +30,7 @@
     --body: "IBM Plex Sans", system-ui, sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --bg: #0f161b; --surface: #18222a; --ink: #e5edf2; --muted: #94a5b1; --line: #2e3b45;
-      --shade: rgba(185, 154, 224, 0.17); --modbody: #29404f; --term: #3f8f5a;
-      --in: #6fb5e3; --out: #f0975a; --net: #5fc4b2; --deb: #b99ae0; --rpm: #e0b04a; --warn: #f07a70; --lamp: #ffd24a;
-      color-scheme: dark;
-    }
-  }
+  /* Notes are light-only: no automatic dark mode. */
   :root[data-theme="dark"] {
     --bg: #0f161b; --surface: #18222a; --ink: #e5edf2; --muted: #94a5b1; --line: #2e3b45;
     --shade: rgba(185, 154, 224, 0.17); --modbody: #29404f; --term: #3f8f5a;
